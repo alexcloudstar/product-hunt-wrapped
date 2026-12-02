@@ -7,15 +7,22 @@ import Image from 'next/image';
 import type { WrapProfile } from '@/app/actions/getUserData';
 import { removeMyStats } from '@/app/actions/removeMyStats';
 import { STATS_MESSAGES, getResultErrorMessage } from '@/lib/auth-messages';
+import {
+  FINAL_CARD_ACTIONS_CLASS,
+  FINAL_CARD_WIDTH_CLASS,
+  getFinalCardButtonClass,
+} from '@/lib/final-card-styles';
+import { getStatSize } from '@/lib/stat-size';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
 import type { YearStats } from '@/lib/year-stats';
 
 const LOGOUT_PATH = '/api/auth/logout';
 const AVATAR_SIZE = 40;
+const SAVE_ICON_SIZE = 16;
 const NO_RANK_LABEL = '-';
 const FOOTER_BUTTON_CLASS =
-  'text-xs font-bold text-white/40 underline underline-offset-4 decoration-white/20 hover:text-white/70 transition-colors';
+  'min-h-11 inline-flex items-center px-2 text-xs font-bold text-white/40 underline underline-offset-4 decoration-white/20 hover:text-white/70 transition-colors';
 
 type RemoveFailure = 'failed' | 'rate_limited' | 'unauthenticated';
 
@@ -49,6 +56,7 @@ const FinalCard = ({
   const ref = useRef<HTMLDivElement>(null);
   const { username, profileImage: avatar } = profile;
   const totalVotes = stats.upvotesReceived;
+  const statSize = getStatSize(totalVotes);
   const bestDailyRank = stats.bestLaunch?.dailyRank ?? null;
   const bestYearlyRank = stats.bestLaunch?.yearlyRank ?? null;
   const bestRank =
@@ -108,9 +116,12 @@ const FinalCard = ({
     <div className='flex flex-col items-center'>
       <div
         ref={ref}
-        className='w-[320px] bg-white text-black p-10 rounded-[3rem] shadow-2xl'
+        className={cn(
+          FINAL_CARD_WIDTH_CLASS,
+          'bg-white text-black p-[clamp(1.25rem,4dvh,2.5rem)] rounded-[3rem] shadow-2xl'
+        )}
       >
-        <div className='flex items-center gap-3 mb-10'>
+        <div className='flex items-center gap-3 mb-[clamp(1rem,3.5dvh,2.5rem)]'>
           {avatar && (
             <Image
               src={avatar}
@@ -126,13 +137,18 @@ const FinalCard = ({
             @{username || 'john doe'}
           </div>
         </div>
-        <div className='text-8xl font-black leading-none tracking-tighter mb-2'>
+        <div
+          className={cn(
+            'font-black leading-none tracking-tighter mb-2',
+            statSize === 'long' ? 'text-card-stat-long' : 'text-card-stat'
+          )}
+        >
           {totalVotes}
         </div>
-        <div className='text-[10px] font-black uppercase opacity-20 tracking-widest mb-10'>
+        <div className='text-[10px] font-black uppercase opacity-20 tracking-widest mb-[clamp(1rem,3.5dvh,2.5rem)]'>
           Total Votes {WRAP_YEAR}
         </div>
-        <div className='space-y-2 mb-10'>
+        <div className='space-y-2 mb-[clamp(1rem,3.5dvh,2.5rem)]'>
           <div className='flex justify-between border-b pb-1'>
             <span className='text-[9px] font-bold opacity-30 uppercase'>
               Best Rank
@@ -163,28 +179,28 @@ const FinalCard = ({
           </div>
         </div>
       </div>
-      <div className='flex gap-4 mt-8 w-full'>
+      <div className={FINAL_CARD_ACTIONS_CLASS}>
         <button
           onClick={downloadImage}
           disabled={downloading}
-          className='flex-1 bg-white text-black px-6 py-5 rounded-2xl font-black shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-all'
+          className={getFinalCardButtonClass('secondary')}
         >
           {downloading ? (
             'Saving...'
           ) : (
             <>
-              <Download size={18} /> Save
+              <Download size={SAVE_ICON_SIZE} /> Save
             </>
           )}
         </button>
         <button
           onClick={onReset}
-          className='flex-1 bg-[#FF6154] text-white px-6 py-5 rounded-2xl font-black shadow-xl active:scale-95 transition-all'
+          className={getFinalCardButtonClass('primary')}
         >
           Start Over
         </button>
       </div>
-      <div className='flex items-center gap-6 mt-4'>
+      <div className='flex items-center gap-2 mt-2'>
         <form action={LOGOUT_PATH} method='post'>
           <button type='submit' className={FOOTER_BUTTON_CLASS}>
             Sign out
@@ -208,7 +224,10 @@ const FinalCard = ({
           {needsSignIn && (
             <>
               {' '}
-              <a href={loginPath} className='underline underline-offset-4'>
+              <a
+                href={loginPath}
+                className='min-h-11 inline-flex items-center px-2 underline underline-offset-4'
+              >
                 {SIGN_IN_LINK_LABEL}
               </a>
             </>

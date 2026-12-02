@@ -101,7 +101,7 @@ const WrapSlides = ({
           size={80}
           className='mx-auto mb-8 text-[#FF6154] animate-pulse'
         />
-        <div className='text-8xl font-black italic'>
+        <div className='text-rank font-black italic'>
           {headlineRank !== null ? `#${headlineRank}` : NO_VALUE_LABEL}
         </div>
         <div className='text-white/40 font-bold uppercase tracking-widest mt-4 text-xs'>

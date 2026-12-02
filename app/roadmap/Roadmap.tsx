@@ -65,7 +65,7 @@ export default function Roadmap({
   };
 
   return (
-    <main className='min-h-screen bg-black text-white font-mono selection:bg-[#FF6154] selection:text-white'>
+    <main className='min-h-dvh bg-black text-white font-mono selection:bg-[#FF6154] selection:text-white'>
       <div
         className='fixed inset-0 opacity-[0.05] pointer-events-none'
         style={{
@@ -101,7 +101,7 @@ export default function Roadmap({
 
         <section className='grid grid-cols-1 lg:grid-cols-2 gap-20 mb-40'>
           <div>
-            <h1 className='text-8xl md:text-[10rem] font-black italic uppercase leading-[0.8] tracking-tighter'>
+            <h1 className='text-hero font-black italic uppercase leading-[0.8] tracking-tighter'>
               Build <br /> <span className='text-[#FF6154]'>Next.</span>
             </h1>
           </div>

@@ -5,7 +5,7 @@ type TLoadingScreenProps = {
 };
 
 const LoadingScreen = ({ text }: TLoadingScreenProps) => (
-  <div className='h-screen flex flex-col items-center justify-center p-8'>
+  <div className='h-dvh flex flex-col items-center justify-center p-8'>
     <div className='w-16 h-16 border-4 border-[#FF6154] border-t-transparent rounded-full animate-spin mb-8' />
     <motion.div
       key={text}
