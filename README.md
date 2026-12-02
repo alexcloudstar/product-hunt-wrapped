@@ -44,8 +44,7 @@
 	```bash
 	git clone https://github.com/alexcloudstar/product-hunt-wrap.git
 	cd product-hunt-wrap
-	npm install
-	# or yarn / pnpm / bun
+	bun install
 	```
 2. **Set up your environment**
 	- Register an OAuth app at [producthunt.com/v2/oauth/applications](https://www.producthunt.com/v2/oauth/applications) and add `https://localhost:3000/api/auth/callback` as the redirect URI. Product Hunt only accepts HTTPS redirect URIs, and each app takes one, so use a separate app for production.
@@ -60,7 +59,7 @@
 	| `SESSION_SECRET` | 32 random bytes, base64. Encrypts the session cookies. Generate one with `openssl rand -base64 32`. |
 3. **Run the app**
 	```bash
-	npm run dev:https
+	bun run dev:https
 	```
 	This runs `next dev --experimental-https`. The first run creates a local certificate and may ask for your password.
 4. **Open in your browser**
