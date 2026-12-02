@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useMemo } from 'react';
+import type { MouseEvent, PointerEvent } from 'react';
 
 import { getMakers } from '@/app/actions/getMakers';
 import { getUserData } from '@/app/actions/getUserData';
@@ -23,6 +24,7 @@ import {
 } from '@/lib/auth-messages';
 import type { AuthErrorCode } from '@/lib/oauth';
 import { selectPersona } from '@/lib/personas';
+import { getSwipeDirection } from '@/lib/swipe';
 import { WRAP_YEAR } from '@/lib/year';
 import { getYearStats } from '@/lib/year-stats';
 
@@ -32,7 +34,19 @@ type TWrappedAppProps = {
   loginPath: string;
 };
 
+type PointerStart = {
+  x: number;
+  y: number;
+  isInteractive: boolean;
+};
+
 const HOME_PATH = '/';
+const PRIMARY_POINTER_BUTTON = 0;
+const TAP_SPLIT_RATIO = 0.5;
+
+const isInteractiveTarget = (target: EventTarget) =>
+  target instanceof Element &&
+  (target.closest('button') !== null || target.closest('a') !== null);
 
 const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
   const router = useRouter();
@@ -46,6 +60,9 @@ const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
   const [analysisText, setAnalysisText] = useState('Scanning API...');
   const [recentMakers, setRecentMakers] = useState<string[]>([]);
   const hasStartedFetch = useRef(false);
+  const didSwipeRef = useRef(false);
+  const pointerStartRef = useRef<PointerStart | null>(null);
+  const storyAreaRef = useRef<HTMLDivElement>(null);
 
   const stats = useMemo(
     () => (wrapData ? getYearStats(wrapData.launches, WRAP_YEAR) : null),
@@ -112,6 +129,60 @@ const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
     });
   };
 
+  const currentSlideType = slides[step] || '';
+
+  const goNext = () => {
+    if (currentSlideType === SLIDE.personaTrigger) startAnalysis();
+    else next();
+  };
+
+  const clearPointerStart = () => {
+    pointerStartRef.current = null;
+  };
+
+  const resetStoryScroll = () => {
+    if (storyAreaRef.current) storyAreaRef.current.scrollTop = 0;
+  };
+
+  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    didSwipeRef.current = false;
+    if (!e.isPrimary || e.button !== PRIMARY_POINTER_BUTTON) {
+      clearPointerStart();
+      return;
+    }
+    pointerStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      isInteractive: isInteractiveTarget(e.target),
+    };
+  };
+
+  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary) return;
+    const start = pointerStartRef.current;
+    pointerStartRef.current = null;
+    if (!start) return;
+    const direction = getSwipeDirection(
+      e.clientX - start.x,
+      e.clientY - start.y
+    );
+    if (!direction) return;
+    didSwipeRef.current = true;
+    if (start.isInteractive) return;
+    if (direction === 'next') goNext();
+    else prev();
+  };
+
+  const handleStoryClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (didSwipeRef.current) {
+      didSwipeRef.current = false;
+      return;
+    }
+    if (isInteractiveTarget(e.target)) return;
+    if (e.clientX > window.innerWidth * TAP_SPLIT_RATIO) goNext();
+    else prev();
+  };
+
   useEffect(() => {
     if (!hasSession || hasStartedFetch.current) return;
     hasStartedFetch.current = true;
@@ -152,10 +223,8 @@ const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
     fetchMakers();
   }, []);
 
-  const currentSlideType = slides[step] || '';
-
   return (
-    <main className='relative min-h-screen bg-black text-white font-sans overflow-hidden select-none'>
+    <main className='relative min-h-dvh bg-black text-white font-sans overflow-hidden select-none'>
       <AnimatePresence mode='wait'>
         {step === -2 ? (
           <div key='input-container' className='relative w-full h-full'>
@@ -196,33 +265,25 @@ const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
         ) : (
           <motion.div
             key='story'
-            className='relative z-10 h-screen flex flex-col'
+            className='relative z-10 h-dvh flex flex-col'
           >
             <ProgressBar current={step} total={TOTAL_STEPS} />
 
             <div
-              className='flex-1 flex items-center justify-center p-6'
-              onClick={e => {
-                const target = e.target as HTMLElement;
-                if (target.closest('button') || target.closest('a')) return;
-                if (e.clientX > window.innerWidth / 2) {
-                  if (currentSlideType === SLIDE.personaTrigger) {
-                    startAnalysis();
-                  } else {
-                    next();
-                  }
-                } else {
-                  prev();
-                }
-              }}
+              ref={storyAreaRef}
+              className='flex-1 flex justify-center px-6 pt-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto touch-pan-y touch-pinch-zoom'
+              onPointerDownCapture={handlePointerDown}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={clearPointerStart}
+              onClick={handleStoryClick}
             >
-              <AnimatePresence mode='wait'>
+              <AnimatePresence mode='wait' onExitComplete={resetStoryScroll}>
                 <motion.div
                   key={currentSlideType}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 1.1 }}
-                  className='w-full max-w-lg'
+                  className='my-auto w-full max-w-lg'
                 >
                   {wrapData && stats && (
                     <WrapSlides

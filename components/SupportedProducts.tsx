@@ -49,7 +49,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
         <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px]'>
           Community Karma
         </div>
-        <h2 className='text-7xl font-black italic uppercase leading-none tracking-tighter'>
+        <h2 className='text-display font-black italic uppercase leading-none tracking-tighter'>
           {count.toLocaleString()}
         </h2>
         <div className='text-white/30 font-bold uppercase text-xs tracking-widest'>

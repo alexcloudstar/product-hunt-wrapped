@@ -65,7 +65,7 @@ const SignIn = ({ recentMakers, loginPath }: TSignInProps) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className='min-h-screen flex flex-col items-center justify-between gap-16 bg-black relative overflow-hidden'
+      className='min-h-dvh flex flex-col items-center justify-between gap-16 bg-black relative overflow-hidden'
     >
       <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none'>
         <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#FF6154]/5 blur-[120px] rounded-full' />

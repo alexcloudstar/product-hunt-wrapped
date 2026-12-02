@@ -16,6 +16,21 @@
   --font-mono: var(--font-geist-mono);
 }
 
+@theme {
+  --text-stat: clamp(3.5rem, min(22vw, 16dvh), 8rem);
+  --text-stat--line-height: 1;
+  --text-rank: clamp(3rem, min(20vw, 14dvh), 6rem);
+  --text-rank--line-height: 1;
+  --text-display: clamp(2.5rem, min(15vw, 11dvh), 4.5rem);
+  --text-display--line-height: 1;
+  --text-card-stat: clamp(2.75rem, min(16vw, 10dvh), 6rem);
+  --text-card-stat--line-height: 1;
+  --text-card-stat-long: clamp(2rem, min(12vw, 7.5dvh), 4.5rem);
+  --text-card-stat-long--line-height: 1;
+  --text-hero: clamp(3.5rem, 14vw, 10rem);
+  --text-hero--line-height: 1;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
