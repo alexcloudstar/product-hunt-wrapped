@@ -6,6 +6,7 @@ import {
   RECAP_MARQUEE_SECONDS_PER_ITEM,
 } from '@/lib/marquee';
 import { cn } from '@/lib/utils';
+import { WRAP_YEAR } from '@/lib/year';
 
 type TUserMarqueeProps = {
   items: string[];
@@ -47,7 +48,7 @@ const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
               </Link>
             )}
 
-            {reverse ? '2025 RECAP' : null}
+            {reverse ? `${WRAP_YEAR} RECAP` : null}
             {!reverse && (
               <span className='h-1 w-1 bg-white/20 rounded-full' />
             )}

@@ -1,4 +1,4 @@
-import type { TUserData } from '@/app/actions/getUserData';
+import { WRAP_YEAR } from './year';
 
 export const PERSONAS = {
   LEGEND: {
@@ -31,37 +31,58 @@ export const PERSONAS = {
   },
   NEWBIE: {
     name: 'The Rising Star',
-    desc: '2025 was just the beginning. The ecosystem is starting to notice.',
+    desc: `${WRAP_YEAR} was just the beginning. The ecosystem is starting to notice.`,
   },
 };
 
+export type Persona = (typeof PERSONAS)[keyof typeof PERSONAS];
+
 export const NARRATIVES = [
   "You didn't just build, you dominated.",
-  '2025: The year your roadmap met reality.',
+  `${WRAP_YEAR}: The year your roadmap met reality.`,
   'The leaderboard is starting to recognize your name.',
   'A year of grit, shipping, and 5-star reviews.',
   "You turned 'Hello World' into a movement this year.",
-  'Your 2025 stats are looking like a hockey stick growth curve.',
+  `Your ${WRAP_YEAR} stats are looking like a hockey stick growth curve.`,
   "The ecosystem is louder because you're in it.",
   'Calculated moves. Relentless shipping.',
 ];
 
-export const selectPersona = (data: TUserData | null) => {
-  if (!data) return PERSONAS.NEWBIE;
-  const user = data.data.viewer.user;
-  const madePosts = user.madePosts.nodes ?? [];
-  const totalVotes = madePosts.reduce((sum, p) => sum + (p.votesCount || 0), 0);
-  const hunts = user.submittedPosts.totalCount || 0;
-  const products = user.madePosts.totalCount || 0;
-  const bestYearly = Math.min(...madePosts.map(p => p.yearlyRank || 9999));
+export type PersonaInput = {
+  launches: number;
+  upvotes: number;
+  bestYearlyRank: number | null;
+  hunted: number;
+  supported: number;
+};
 
-  if (products > 3 && totalVotes > 2000 && bestYearly < 500)
+const NO_RANK_FALLBACK = 9999;
+const LEGEND_MIN_LAUNCHES = 3;
+const LEGEND_MIN_UPVOTES = 2000;
+const LEGEND_MAX_RANK_EXCLUSIVE = 500;
+const GLOBAL_MAX_RANK_EXCLUSIVE = 1000;
+const SERIAL_MIN_LAUNCHES = 5;
+const BLITZSCALER_MIN_UPVOTES = 1000;
+const HUNTER_MIN_HUNTED = 5;
+const PILLAR_MIN_SUPPORTED = 100;
+const ARCHITECT_MIN_LAUNCHES = 1;
+
+export const selectPersona = (input: PersonaInput | null) => {
+  if (!input) return PERSONAS.NEWBIE;
+  const { launches, upvotes, hunted, supported } = input;
+  const bestYearly = input.bestYearlyRank ?? NO_RANK_FALLBACK;
+
+  if (
+    launches > LEGEND_MIN_LAUNCHES &&
+    upvotes > LEGEND_MIN_UPVOTES &&
+    bestYearly < LEGEND_MAX_RANK_EXCLUSIVE
+  )
     return PERSONAS.LEGEND;
-  if (bestYearly < 1000) return PERSONAS.GLOBAL;
-  if (products >= 5) return PERSONAS.SERIAL;
-  if (totalVotes > 1000) return PERSONAS.BLITZSCALER;
-  if (hunts > products && hunts > 5) return PERSONAS.HUNTER;
-  if (user.votedPosts.totalCount > 100) return PERSONAS.PILLAR;
-  if (products >= 1) return PERSONAS.ARCHITECT;
+  if (bestYearly < GLOBAL_MAX_RANK_EXCLUSIVE) return PERSONAS.GLOBAL;
+  if (launches >= SERIAL_MIN_LAUNCHES) return PERSONAS.SERIAL;
+  if (upvotes > BLITZSCALER_MIN_UPVOTES) return PERSONAS.BLITZSCALER;
+  if (hunted > launches && hunted > HUNTER_MIN_HUNTED) return PERSONAS.HUNTER;
+  if (supported > PILLAR_MIN_SUPPORTED) return PERSONAS.PILLAR;
+  if (launches >= ARCHITECT_MIN_LAUNCHES) return PERSONAS.ARCHITECT;
   return PERSONAS.NEWBIE;
 };

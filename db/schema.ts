@@ -1,11 +1,40 @@
 import { relations } from 'drizzle-orm';
-import { pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 export const makers_table = pgTable('makers', {
   id: uuid('id').defaultRandom().primaryKey(),
   username: varchar('username', { length: 255 }).notNull().unique(),
   created_at: timestamp('created_at', { withTimezone: true }).defaultNow(),
+  leaderboard_opt_out: boolean('leaderboard_opt_out').default(false).notNull(),
 });
+
+export const wrap_snapshots = pgTable(
+  'wrap_snapshots',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    username: varchar('username', { length: 255 }).notNull(),
+    year: integer('year').notNull(),
+    avatarUrl: text('avatar_url'),
+    launches: integer('launches').notNull(),
+    votesReceived: integer('votes_received').notNull(),
+    comments: integer('comments').notNull(),
+    numberOneCount: integer('number_one_count').notNull(),
+    bestDailyRank: integer('best_daily_rank'),
+    bestYearlyRank: integer('best_yearly_rank'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex('wrap_snapshots_username_year_idx').on(table.username, table.year)],
+);
 
 export const suggestions = pgTable('suggestions', {
   id: uuid('id').defaultRandom().primaryKey(),

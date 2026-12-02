@@ -2,6 +2,11 @@ import React from 'react';
 import { Heart, Zap, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+import { cn } from '@/lib/utils';
+
+const SUPPORTED_LABEL = 'Products supported (all time)';
+const VERIFIED_LABEL = 'Verified all-time activity';
+
 type SupportedProductsProps = {
   count: number;
 };
@@ -48,7 +53,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
           {count.toLocaleString()}
         </h2>
         <div className='text-white/30 font-bold uppercase text-xs tracking-widest'>
-          Products Supported
+          {SUPPORTED_LABEL}
         </div>
       </div>
 
@@ -58,7 +63,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
           <p className='text-[10px] font-black uppercase text-white/20 tracking-widest'>
             Your Maker Identity
           </p>
-          <p className={`text-xl font-black italic uppercase ${tier.color}`}>
+          <p className={cn('text-xl font-black italic uppercase', tier.color)}>
             {tier.label}
           </p>
         </div>
@@ -66,7 +71,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
         <div className='bg-white/[0.03] border border-white/5 px-4 py-2 rounded-full flex items-center gap-2'>
           <ShieldCheck size={14} className='text-white/20' />
           <span className='text-[9px] font-bold text-white/40 uppercase tracking-tight'>
-            Verified 2025 Activity
+            {VERIFIED_LABEL}
           </span>
         </div>
       </div>

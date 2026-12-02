@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import { Trophy, ChevronRight } from 'lucide-react';
 import { Dispatch, SetStateAction } from 'react';
 
+import { WRAP_YEAR } from '@/lib/year';
+
 type TLandingProps = {
   setStep: Dispatch<SetStateAction<number>>;
 };
@@ -18,7 +20,7 @@ const Landing = ({ setStep }: TLandingProps) => (
       Wrapped<span className='text-[#FF6154]'>.</span>
     </h1>
     <p className='text-white/40 mb-12 font-medium tracking-wide max-w-xs'>
-      A data-driven deep dive into your 2025 Product Hunt performance.
+      A data-driven deep dive into your {WRAP_YEAR} Product Hunt performance.
     </p>
     <button
       onClick={() => setStep(0)}

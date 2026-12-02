@@ -16,7 +16,8 @@
 
 - 🔑 **Sign in with Product Hunt:** One click, read-only. You approve access on Product Hunt's own page.
 - 🛡️ **No stored token:** Your access token is kept only in an encrypted, httpOnly cookie for 1 hour. It is never written to a database or logs, and browser JavaScript can't read it.
-- 🗄️ **Only your username is saved:** The public username is stored so you can appear in the "Recently Wrapped" marquee. Nothing else is kept.
+- 🗄️ **What is saved:** Your public username and profile picture link, so you can appear in the "Recently Wrapped" marquee, and your launch stats for the year: launches, upvotes received, comments, #1 finishes and best ranks. Your login, private upvotes and hunts are never saved.
+- 🧹 **Remove it anytime:** Tap "Remove my stats" on the final card. It deletes your saved stats and stops future wraps from saving them.
 - 🔎 **Open Source:** Audit the code yourself privacy is built-in, not a promise.
 
 **Note:** Product Hunt doesn't expose other users' data, so your stats are fetched on the server with the token from your session, then discarded when the cookie expires or you sign out.
@@ -24,7 +25,7 @@
 
 ## ✨ Features
 
-- 🎬 **The Story Reel:** Animated journey through your 2025 launches, daily ranks, and global standing.
+- 🎬 **The Story Reel:** Animated journey through your launches for the year, daily ranks, and global standing.
 - 🧑‍🚀 **Maker Personas:** Get a custom personality type (e.g., "The Blitzscaler").
 - 📸 **Instant Export:** Share high-DPI PNGs of your stats to X/Twitter and LinkedIn.
 - ⚡ **Recently Wrapped:** A marquee shows the public usernames of makers who wrapped.
@@ -33,7 +34,7 @@
 ## 🛠 Tech Stack
 
 - 🖥️ **Frontend:** Next.js 16, Tailwind CSS, Framer Motion
-- 🗄️ **Database:** [Neon](https://neon.tech) (PostgreSQL) for marquee usernames and roadmap suggestions and votes
+- 🗄️ **Database:** [Neon](https://neon.tech) (PostgreSQL) for marquee usernames, yearly launch stats snapshots, and roadmap suggestions and votes
 - 🖼️ **Image Generation:** `html-to-image`
 - 🎉 **Animations:** Canvas Confetti
 
@@ -52,7 +53,7 @@
 
 	| Variable | Purpose |
 	| --- | --- |
-	| `DATABASE_URL` | Neon DB connection string. Required: the app stores public usernames for the marquee. |
+	| `DATABASE_URL` | Neon DB connection string. Required: the app stores public usernames for the marquee and yearly launch stats. |
 	| `PH_CLIENT_ID` | API key of your Product Hunt OAuth app. |
 	| `PH_CLIENT_SECRET` | API secret of your Product Hunt OAuth app. Server only. |
 	| `APP_URL` | Origin of the app, used to build the redirect URI (`APP_URL/api/auth/callback`). For example `https://localhost:3000`. |
