@@ -7,6 +7,11 @@ import Image from 'next/image';
 import type { WrapProfile } from '@/app/actions/getUserData';
 import { removeMyStats } from '@/app/actions/removeMyStats';
 import { STATS_MESSAGES, getResultErrorMessage } from '@/lib/auth-messages';
+import {
+  FINAL_CARD_ACTIONS_CLASS,
+  FINAL_CARD_WIDTH_CLASS,
+  getFinalCardButtonClass,
+} from '@/lib/final-card-styles';
 import { getStatSize } from '@/lib/stat-size';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
@@ -14,6 +19,7 @@ import type { YearStats } from '@/lib/year-stats';
 
 const LOGOUT_PATH = '/api/auth/logout';
 const AVATAR_SIZE = 40;
+const SAVE_ICON_SIZE = 16;
 const NO_RANK_LABEL = '-';
 const FOOTER_BUTTON_CLASS =
   'min-h-11 inline-flex items-center px-2 text-xs font-bold text-white/40 underline underline-offset-4 decoration-white/20 hover:text-white/70 transition-colors';
@@ -110,7 +116,10 @@ const FinalCard = ({
     <div className='flex flex-col items-center'>
       <div
         ref={ref}
-        className='w-[min(320px,100%)] bg-white text-black p-[clamp(1.25rem,4dvh,2.5rem)] rounded-[3rem] shadow-2xl'
+        className={cn(
+          FINAL_CARD_WIDTH_CLASS,
+          'bg-white text-black p-[clamp(1.25rem,4dvh,2.5rem)] rounded-[3rem] shadow-2xl'
+        )}
       >
         <div className='flex items-center gap-3 mb-[clamp(1rem,3.5dvh,2.5rem)]'>
           {avatar && (
@@ -170,23 +179,23 @@ const FinalCard = ({
           </div>
         </div>
       </div>
-      <div className='flex gap-4 mt-[clamp(1rem,3dvh,2rem)] w-full'>
+      <div className={FINAL_CARD_ACTIONS_CLASS}>
         <button
           onClick={downloadImage}
           disabled={downloading}
-          className='flex-1 bg-white text-black px-6 py-[clamp(0.75rem,2.2dvh,1.25rem)] rounded-2xl font-black shadow-xl flex items-center justify-center gap-2 active:scale-95 transition-all'
+          className={getFinalCardButtonClass('secondary')}
         >
           {downloading ? (
             'Saving...'
           ) : (
             <>
-              <Download size={18} /> Save
+              <Download size={SAVE_ICON_SIZE} /> Save
             </>
           )}
         </button>
         <button
           onClick={onReset}
-          className='flex-1 bg-[#FF6154] text-white px-6 py-[clamp(0.75rem,2.2dvh,1.25rem)] rounded-2xl font-black shadow-xl active:scale-95 transition-all'
+          className={getFinalCardButtonClass('primary')}
         >
           Start Over
         </button>
