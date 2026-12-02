@@ -6,7 +6,7 @@ import { MARQUEE_MAKER_LIMIT } from '@/lib/marquee';
 
 export const getMakers = async () => {
   const makers = await db
-    .select()
+    .select({ username: makers_table.username })
     .from(makers_table)
     .orderBy(desc(makers_table.created_at))
     .limit(MARQUEE_MAKER_LIMIT);

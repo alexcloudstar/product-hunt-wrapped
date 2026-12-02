@@ -10,6 +10,13 @@ export const AUTH_MESSAGES: Record<AuthMessageKey, string> = {
   rate_limited: 'Product Hunt is busy right now. Try again in a few minutes.',
 };
 
+export const STATS_MESSAGES = {
+  removed: 'Stats removed',
+  remove: 'Remove my stats',
+  failed: "Couldn't remove your stats. Try again.",
+  signInAgain: 'Your session expired. Sign in again to remove your stats.',
+};
+
 const RESULT_ERROR_KEYS: Record<ResultError, AuthMessageKey> = {
   unauthenticated: 'expired',
   rate_limited: 'rate_limited',
@@ -18,6 +25,10 @@ const RESULT_ERROR_KEYS: Record<ResultError, AuthMessageKey> = {
 
 export function getAuthErrorMessage(code: AuthErrorCode): string {
   return AUTH_MESSAGES[code];
+}
+
+export function getStatsDisclosure(year: number): string {
+  return `Your ${year} launch stats are saved for the leaderboard. Remove them anytime.`;
 }
 
 export function getResultErrorMessage(error: ResultError): string {
