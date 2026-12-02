@@ -11,6 +11,7 @@ import {
   PlayCircle,
   Loader2,
 } from 'lucide-react';
+import AnnouncementBar from './AnnouncementBar';
 import UserMarquee from './UserMarquee';
 import { Dispatch, SetStateAction, useState } from 'react';
 import Image from 'next/image';
@@ -51,6 +52,7 @@ const UserInput = ({
       exit={{ opacity: 0 }}
       className='h-screen flex flex-col items-center justify-between bg-black relative overflow-hidden'
     >
+      <AnnouncementBar />
       <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none'>
         <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#FF6154]/5 blur-[120px] rounded-full' />
       </div>
