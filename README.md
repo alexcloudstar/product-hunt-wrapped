@@ -48,7 +48,7 @@
 	# or yarn / pnpm / bun
 	```
 2. **Set up your environment**
-	- Register an OAuth app at [producthunt.com/v2/oauth/applications](https://www.producthunt.com/v2/oauth/applications) and add `http://localhost:3000/api/auth/callback` as a redirect URI.
+	- Register an OAuth app at [producthunt.com/v2/oauth/applications](https://www.producthunt.com/v2/oauth/applications) and add `https://localhost:3000/api/auth/callback` as the redirect URI. Product Hunt only accepts HTTPS redirect URIs, and each app takes one, so use a separate app for production.
 	- Copy `.env.example` to `.env.local` and fill in all five variables:
 
 	| Variable | Purpose |
@@ -56,14 +56,15 @@
 	| `DATABASE_URL` | Neon DB connection string. Required: the app stores public usernames for the marquee. |
 	| `PH_CLIENT_ID` | API key of your Product Hunt OAuth app. |
 	| `PH_CLIENT_SECRET` | API secret of your Product Hunt OAuth app. Server only. |
-	| `APP_URL` | Origin of the app, used to build the redirect URI (`APP_URL/api/auth/callback`). For example `http://localhost:3000`. |
+	| `APP_URL` | Origin of the app, used to build the redirect URI (`APP_URL/api/auth/callback`). For example `https://localhost:3000`. |
 	| `SESSION_SECRET` | 32 random bytes, base64. Encrypts the session cookies. Generate one with `openssl rand -base64 32`. |
 3. **Run the app**
 	```bash
-	npm run dev
+	npm run dev:https
 	```
+	This runs `next dev --experimental-https`. The first run creates a local certificate and may ask for your password.
 4. **Open in your browser**
-	- Visit [http://localhost:3000](http://localhost:3000)
+	- Visit [https://localhost:3000](https://localhost:3000)
 
 ---
 
