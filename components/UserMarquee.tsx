@@ -1,5 +1,11 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import {
+  getMarqueeDurationSeconds,
+  NAME_MARQUEE_SECONDS_PER_ITEM,
+  RECAP_MARQUEE_SECONDS_PER_ITEM,
+} from '@/lib/marquee';
+import { cn } from '@/lib/utils';
 
 type TUserMarqueeProps = {
   items: string[];
@@ -8,21 +14,26 @@ type TUserMarqueeProps = {
 
 const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
   const duplicatedItems = [...items, ...items, ...items];
+  const duration = getMarqueeDurationSeconds(
+    items.length,
+    reverse ? RECAP_MARQUEE_SECONDS_PER_ITEM : NAME_MARQUEE_SECONDS_PER_ITEM
+  );
 
   return (
     <div className='relative flex overflow-hidden whitespace-nowrap py-4 border-y border-white/5 bg-white/[0.02]'>
       <motion.div
         initial={{ x: reverse ? '-33.33%' : 0 }}
         animate={{ x: reverse ? 0 : '-33.33%' }}
-        transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-        className='flex gap-8 px-4'
+        transition={{ duration, repeat: Infinity, ease: 'linear' }}
+        className={cn('flex px-4', reverse ? 'gap-16' : 'gap-10')}
       >
         {duplicatedItems.map((item, i) => (
           <span
             key={i}
-            className={`flex items-center gap-2 font-black italic uppercase tracking-widest ${
+            className={cn(
+              'flex items-center gap-10 font-black italic uppercase tracking-widest',
               reverse ? 'text-white/[0.05] text-4xl' : 'text-white/30 text-xs'
-            }`}
+            )}
           >
             {!reverse && (
               <Link
@@ -37,7 +48,7 @@ const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
 
             {reverse ? '2025 RECAP' : null}
             {!reverse && (
-              <span className='mx-4 h-1 w-1 bg-white/20 rounded-full' />
+              <span className='h-1 w-1 bg-white/20 rounded-full' />
             )}
           </span>
         ))}
