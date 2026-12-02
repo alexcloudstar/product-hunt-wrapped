@@ -1,6 +1,12 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 
+import {
+  getMarqueeDurationSeconds,
+  NAME_MARQUEE_SECONDS_PER_ITEM,
+  RECAP_MARQUEE_SECONDS_PER_ITEM,
+} from '@/lib/marquee';
+
 type TUserMarqueeProps = {
   items: string[];
   reverse?: boolean;
@@ -8,13 +14,18 @@ type TUserMarqueeProps = {
 
 const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
   const duplicatedItems = [...items, ...items, ...items];
+  const duration = getMarqueeDurationSeconds(
+    items.length,
+    reverse ? RECAP_MARQUEE_SECONDS_PER_ITEM : NAME_MARQUEE_SECONDS_PER_ITEM
+  );
 
   return (
     <div className='relative flex overflow-hidden whitespace-nowrap py-4 border-y border-white/5 bg-white/[0.02]'>
       <motion.div
+        key={duration}
         initial={{ x: reverse ? '-33.33%' : 0 }}
         animate={{ x: reverse ? 0 : '-33.33%' }}
-        transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration, repeat: Infinity, ease: 'linear' }}
         className='flex gap-8 px-4'
       >
         {duplicatedItems.map((item, i) => (
