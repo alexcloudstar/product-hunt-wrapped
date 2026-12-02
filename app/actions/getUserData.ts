@@ -1,8 +1,13 @@
 'use server';
 
-import { db, makers_table } from '@/db';
 import { revalidatePath } from 'next/cache';
-import { getMakerByUsername } from './getMakers';
+
+import { db, makers_table } from '@/db';
+import { classifyPhResponse } from '@/lib/ph-response';
+import type { GetUserDataResult } from '@/lib/ph-response';
+import { deleteSession, getSessionToken } from '@/lib/session';
+
+export type { GetUserDataResult, GetUserDataError } from '@/lib/ph-response';
 
 export type TUserData = {
   data: {
@@ -97,8 +102,30 @@ export type TUserData = {
   };
 };
 
-export const getUserData = async (token: string) => {
-  const baseUrl = 'https://api.producthunt.com/v2/api/graphql';
+const PH_GRAPHQL_URL = 'https://api.producthunt.com/v2/api/graphql';
+
+const recordMaker = async (username: string): Promise<void> => {
+  try {
+    const inserted = await db
+      .insert(makers_table)
+      .values({ username })
+      .onConflictDoNothing()
+      .returning({ id: makers_table.id });
+
+    if (inserted.length > 0) {
+      revalidatePath('/');
+    }
+  } catch (error) {
+    console.error('Failed to record maker', error);
+  }
+};
+
+export const getUserData = async (): Promise<GetUserDataResult> => {
+  const token = await getSessionToken();
+
+  if (token === null) {
+    return { ok: false, error: 'unauthenticated' };
+  }
 
   const query = `query User {
     viewer {
@@ -189,30 +216,41 @@ export const getUserData = async (token: string) => {
 }
 `;
 
-  const response = await fetch(baseUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ query }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Error fetching data: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-
-  const exists = await getMakerByUsername(data.data.viewer.user.username);
-
-  if (!exists.length) {
-    await db.insert(makers_table).values({
-      username: data.data.viewer.user.username,
+  let response: Response;
+  try {
+    response = await fetch(PH_GRAPHQL_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ query }),
     });
-
-    revalidatePath('/');
+  } catch (error) {
+    console.error('Product Hunt request failed', error);
+    return { ok: false, error: 'ph_error' };
   }
 
-  return data;
+  let body: unknown;
+  if (response.ok) {
+    try {
+      body = await response.json();
+    } catch (error) {
+      console.error('Product Hunt response was not valid JSON', response.status, error);
+      return { ok: false, error: 'ph_error' };
+    }
+  }
+
+  const result = classifyPhResponse(response.status, body);
+
+  if (!result.ok) {
+    if (result.error === 'unauthenticated') {
+      await deleteSession();
+    }
+    return result;
+  }
+
+  await recordMaker(result.data.data.viewer.user.username);
+
+  return result;
 };

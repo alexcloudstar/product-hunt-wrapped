@@ -2,6 +2,10 @@ import { toPng } from 'html-to-image';
 import { Download } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
+import Image from 'next/image';
+
+const LOGOUT_PATH = '/api/auth/logout';
+const AVATAR_SIZE = 40;
 
 type TFinalCardProps = {
   onReset: () => void;
@@ -55,11 +59,17 @@ const FinalCard = ({
         className='w-[320px] bg-white text-black p-10 rounded-[3rem] shadow-2xl'
       >
         <div className='flex items-center gap-3 mb-10'>
-          <img
-            src={avatar}
-            className='w-10 h-10 rounded-full'
-            crossOrigin='anonymous'
-          />
+          {avatar && (
+            <Image
+              src={avatar}
+              alt=''
+              width={AVATAR_SIZE}
+              height={AVATAR_SIZE}
+              unoptimized
+              className='w-10 h-10 rounded-full'
+              crossOrigin='anonymous'
+            />
+          )}
           <div className='font-black text-sm uppercase'>
             @{username || 'john doe'}
           </div>
@@ -122,6 +132,14 @@ const FinalCard = ({
           Start Over
         </button>
       </div>
+      <form action={LOGOUT_PATH} method='post' className='mt-4'>
+        <button
+          type='submit'
+          className='text-xs font-bold text-white/40 underline underline-offset-4 decoration-white/20 hover:text-white/70 transition-colors'
+        >
+          Sign out
+        </button>
+      </form>
     </div>
   );
 };

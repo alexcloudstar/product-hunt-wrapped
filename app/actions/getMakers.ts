@@ -1,20 +1,15 @@
 'use server';
 
+import { desc } from 'drizzle-orm';
 import { db, makers_table } from '@/db';
-import { eq } from 'drizzle-orm';
+import { MARQUEE_MAKER_LIMIT } from '@/lib/marquee';
 
 export const getMakers = async () => {
-  const makers = await db.select().from(makers_table);
-
-  return makers;
-};
-
-export const getMakerByUsername = async (username: string) => {
-  const maker = await db
+  const makers = await db
     .select()
     .from(makers_table)
-    .where(eq(makers_table.username, username))
-    .limit(1);
+    .orderBy(desc(makers_table.created_at))
+    .limit(MARQUEE_MAKER_LIMIT);
 
-  return maker;
+  return makers;
 };

@@ -14,12 +14,12 @@
 
 > **Your data, your control.**
 
-- 🛡️ **Zero Storage:** Your Product Hunt token is **never** stored or sent to any server it's used only in your browser.
-- 🖥️ **Client-Side Only:** All API requests are made directly from your device.
-- ⏳ **Ephemeral:** Refresh or close the page, and your token is gone.
+- 🔑 **Sign in with Product Hunt:** One click, read-only. You approve access on Product Hunt's own page.
+- 🛡️ **No stored token:** Your access token is kept only in an encrypted, httpOnly cookie for 1 hour. It is never written to a database or logs, and browser JavaScript can't read it.
+- 🗄️ **Only your username is saved:** The public username is stored so you can appear in the "Recently Wrapped" marquee. Nothing else is kept.
 - 🔎 **Open Source:** Audit the code yourself privacy is built-in, not a promise.
 
-**Note:** To provide deep insights without hitting public API limits, this tool requires your **Product Hunt Developer Token**.
+**Note:** Product Hunt doesn't expose other users' data, so your stats are fetched on the server with the token from your session, then discarded when the cookie expires or you sign out.
 
 
 ## ✨ Features
@@ -27,13 +27,13 @@
 - 🎬 **The Story Reel:** Animated journey through your 2025 launches, daily ranks, and global standing.
 - 🧑‍🚀 **Maker Personas:** Get a custom personality type (e.g., "The Blitzscaler").
 - 📸 **Instant Export:** Share high-DPI PNGs of your stats to X/Twitter and LinkedIn.
-- ⚡ **Smart Caching:** Neon DB caches public stats for the global leaderboard & marquee.
+- ⚡ **Recently Wrapped:** A marquee shows the public usernames of makers who wrapped.
 
 
 ## 🛠 Tech Stack
 
 - 🖥️ **Frontend:** Next.js 16, Tailwind CSS, Framer Motion
-- 🗄️ **Database:** [Neon](https://neon.tech) (PostgreSQL) for public stat caching
+- 🗄️ **Database:** [Neon](https://neon.tech) (PostgreSQL) for marquee usernames and roadmap suggestions and votes
 - 🖼️ **Image Generation:** `html-to-image`
 - 🎉 **Animations:** Canvas Confetti
 
@@ -48,13 +48,23 @@
 	# or yarn / pnpm / bun
 	```
 2. **Set up your environment**
-	- Add your Neon DB connection string to `.env` as `DATABASE_URL` (optional, for leaderboard caching)
+	- Register an OAuth app at [producthunt.com/v2/oauth/applications](https://www.producthunt.com/v2/oauth/applications) and add `https://localhost:3000/api/auth/callback` as the redirect URI. Product Hunt only accepts HTTPS redirect URIs, and each app takes one, so use a separate app for production.
+	- Copy `.env.example` to `.env.local` and fill in all five variables:
+
+	| Variable | Purpose |
+	| --- | --- |
+	| `DATABASE_URL` | Neon DB connection string. Required: the app stores public usernames for the marquee. |
+	| `PH_CLIENT_ID` | API key of your Product Hunt OAuth app. |
+	| `PH_CLIENT_SECRET` | API secret of your Product Hunt OAuth app. Server only. |
+	| `APP_URL` | Origin of the app, used to build the redirect URI (`APP_URL/api/auth/callback`). For example `https://localhost:3000`. |
+	| `SESSION_SECRET` | 32 random bytes, base64. Encrypts the session cookies. Generate one with `openssl rand -base64 32`. |
 3. **Run the app**
 	```bash
-	npm run dev
+	npm run dev:https
 	```
+	This runs `next dev --experimental-https`. The first run creates a local certificate and may ask for your password.
 4. **Open in your browser**
-	- Visit [http://localhost:3000](http://localhost:3000)
+	- Visit [https://localhost:3000](https://localhost:3000)
 
 ---
 
