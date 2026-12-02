@@ -22,6 +22,7 @@ const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
   return (
     <div className='relative flex overflow-hidden whitespace-nowrap py-4 border-y border-white/5 bg-white/[0.02]'>
       <motion.div
+        key={duration}
         initial={{ x: reverse ? '-33.33%' : 0 }}
         animate={{ x: reverse ? 0 : '-33.33%' }}
         transition={{ duration, repeat: Infinity, ease: 'linear' }}
