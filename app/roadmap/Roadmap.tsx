@@ -6,7 +6,7 @@ import { useState, useTransition, useEffect, useId } from 'react';
 import Link from 'next/link';
 import { submitSuggestion } from '@/app/actions/submit-suggestion';
 import { addUpvote } from '@/app/actions/add-upvote';
-import { getRoadmapIntro } from '@/lib/roadmap';
+import { getRoadmapIntro, type RoadmapSuggestion } from '@/lib/roadmap';
 import { validateSuggestionTitle } from '@/lib/roadmap-guard';
 import {
   getSuggestionNotice,
@@ -38,18 +38,10 @@ const VOTE_STORAGE_KEY = 'user_votes';
 
 type VoteNotice = { id: string; notice: Notice };
 
-type Suggestion = {
-  id: string;
-  title: string;
-  code: string;
-  status: string;
-  upvotes: { id: string }[];
-};
-
 export default function Roadmap({
   initialFeatures,
 }: {
-  initialFeatures: Suggestion[];
+  initialFeatures: RoadmapSuggestion[];
 }) {
   const suggestionInputId = useId();
   const [suggestion, setSuggestion] = useState('');
@@ -246,7 +238,7 @@ export default function Roadmap({
           {initialFeatures?.map((f, i) => {
             const hasVoted = votedIds.includes(f.id);
             const isVotePending = pendingVoteId === f.id;
-            const voteCount = f.upvotes.length;
+            const { voteCount } = f;
 
             return (
               <motion.div

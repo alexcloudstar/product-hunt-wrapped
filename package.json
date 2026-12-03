@@ -11,7 +11,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test lib/*.test.ts"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test lib/*.test.ts",
+    "db:migrate": "drizzle-kit migrate",
+    "db:baseline": "tsx scripts/generate-baseline-migrations.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.2",

@@ -1,7 +1,7 @@
-import { db } from '@/db';
-import { suggestions } from '@/db/schema';
+import { count, desc, eq } from 'drizzle-orm';
 
-import { desc } from 'drizzle-orm';
+import { db } from '@/db';
+import { suggestions, upvotes } from '@/db/schema';
 import { ROADMAP_PATH } from '@/lib/roadmap';
 import { getPageMetadata } from '@/lib/site-metadata';
 import Roadmap from './Roadmap';
@@ -13,16 +13,18 @@ export const metadata = getPageMetadata({
 });
 
 export default async function RoadmapPage() {
-  const features = await db.query.suggestions.findMany({
-    with: {
-      upvotes: {
-        columns: {
-          id: true,
-        },
-      },
-    },
-    orderBy: [desc(suggestions.createdAt)],
-  });
+  const features = await db
+    .select({
+      id: suggestions.id,
+      title: suggestions.title,
+      code: suggestions.code,
+      status: suggestions.status,
+      voteCount: count(upvotes.id),
+    })
+    .from(suggestions)
+    .leftJoin(upvotes, eq(upvotes.suggestionId, suggestions.id))
+    .groupBy(suggestions.id)
+    .orderBy(desc(suggestions.createdAt));
 
   return <Roadmap initialFeatures={features} />;
 }
