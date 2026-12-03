@@ -9,6 +9,7 @@ import { MouseEvent, useEffect, useState } from 'react';
 import { getStatsDisclosure } from '@/lib/auth-messages';
 import { getLeaderboardYearPath } from '@/lib/leaderboard-links';
 import type { MarqueeMakers } from '@/lib/marquee';
+import { getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
 import UserMarquee from './UserMarquee';
@@ -25,6 +26,7 @@ const PAGE_SHOW_EVENT = 'pageshow';
 const PRIMARY_MOUSE_BUTTON = 0;
 const SIGN_IN_LABEL = 'Sign in with Product Hunt';
 const REDIRECTING_LABEL = 'Opening Product Hunt...';
+const SIGN_IN_ICON_SIZE = 16;
 const GITHUB_URL = 'https://github.com/alexcloudstar/product-hunt-wrapped';
 const BADGE_URL =
   'https://www.producthunt.com/products/product-hunt-wrapped-2025?embed=true&utm_source=badge-top-post-badge&utm_medium=badge&utm_campaign=badge-product-hunt-wrapped-2025';
@@ -69,13 +71,13 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className='min-h-dvh flex flex-col items-center justify-between gap-16 bg-black relative overflow-hidden'
+      className='min-h-dvh flex flex-col items-center justify-between gap-10 sm:gap-16 bg-black relative overflow-hidden'
     >
       <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none'>
         <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#FF6154]/5 blur-[120px] rounded-full' />
       </div>
 
-      <div className='w-full pt-12 z-10'>
+      <div className='w-full pt-8 sm:pt-12 z-10'>
         {topMakers && (
           <>
             <h2 className='text-[10px] font-black uppercase tracking-[0.3em] text-center text-white/20 mb-4'>
@@ -85,7 +87,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
             <div className='mt-2 flex justify-center'>
               <Link
                 href={getLeaderboardYearPath(topMakers.year)}
-                className='group min-h-11 inline-flex items-center gap-2 text-[10px] font-black italic uppercase tracking-widest text-white/40 hover:text-white transition-colors'
+                className='group inline-flex items-center gap-2 py-2 text-[10px] font-black italic uppercase tracking-widest text-white/40 hover:text-white transition-colors'
               >
                 {SEE_LEADERBOARD_LABEL}
                 <ArrowRight
@@ -98,7 +100,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
         )}
       </div>
 
-      <div className='w-full max-w-md px-8 z-20 space-y-12'>
+      <div className='w-full max-w-md px-6 sm:px-8 z-20 space-y-8 sm:space-y-12'>
         <div className='text-center space-y-4'>
           <a
             href={BADGE_URL}
@@ -121,29 +123,28 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
         </div>
 
         <div className='space-y-6'>
-          <div className='relative group'>
-            <div className='absolute -inset-1 bg-gradient-to-r from-[#FF6154] to-orange-600 rounded-3xl blur opacity-20 group-hover:opacity-40 transition duration-1000' />
+          <div className='relative group mx-auto w-full sm:w-fit'>
+            <div className='absolute -inset-1 bg-gradient-to-r from-[#FF6154] to-orange-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000' />
             <a
               href={loginPath}
               onClick={handleSignInClick}
               aria-disabled={isRedirecting}
               className={cn(
-                'relative flex items-center justify-center gap-3 w-full bg-[#FF6154] text-white rounded-2xl py-6 px-6 text-lg font-black transition-all',
-                isRedirecting
-                  ? 'cursor-not-allowed brightness-75'
-                  : 'hover:brightness-110 active:scale-95'
+                getButtonClass('accent'),
+                'relative w-full sm:w-auto',
+                isRedirecting && 'cursor-not-allowed brightness-75 active:scale-100'
               )}
             >
               {isRedirecting ? (
                 <>
-                  <Loader2 size={22} className='animate-spin' />
+                  <Loader2 size={SIGN_IN_ICON_SIZE} className='animate-spin' />
                   <span>{REDIRECTING_LABEL}</span>
                 </>
               ) : (
                 <>
                   <span
                     aria-hidden='true'
-                    className='w-8 h-8 bg-white text-[#FF6154] rounded-full flex items-center justify-center font-black'
+                    className='size-5 bg-white text-[#FF6154] rounded-full flex items-center justify-center text-[11px] font-black'
                   >
                     P
                   </span>
@@ -200,7 +201,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
         </div>
       </div>
 
-      <div className='w-full pb-12 z-10'>
+      <div className='w-full pb-8 sm:pb-12 z-10'>
         {topMakers && (
           <UserMarquee items={topMakers.usernames} reverse={true} />
         )}

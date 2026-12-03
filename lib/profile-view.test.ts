@@ -11,6 +11,7 @@ import {
   getWrapYearLabel,
   hasVisiblePublicYear,
   mergeRevealedYears,
+  shouldShowYearTabs,
 } from './profile-view';
 import type { Launch } from './year-stats';
 
@@ -286,5 +287,17 @@ describe('profile links and labels', () => {
   it('labels the wrap and replay buttons with the year', () => {
     assert.equal(getWrapYearLabel(CURRENT_YEAR), 'Wrap your 2026 →');
     assert.equal(getReplayYearLabel(PAST_YEAR), 'Replay 2025');
+  });
+});
+
+describe('shouldShowYearTabs', () => {
+  it('hides the tab row when there is nothing to switch between', () => {
+    assert.equal(shouldShowYearTabs(0), false);
+    assert.equal(shouldShowYearTabs(1), false);
+  });
+
+  it('shows the tab row once there are two or more years', () => {
+    assert.equal(shouldShowYearTabs(2), true);
+    assert.equal(shouldShowYearTabs(5), true);
   });
 });

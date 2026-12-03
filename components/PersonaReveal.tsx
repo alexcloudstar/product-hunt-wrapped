@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion';
 import { Trophy } from 'lucide-react';
 
+import { PERSONA_TITLE_CLASS } from '@/lib/final-card-styles';
+import { cn } from '@/lib/utils';
+
 type TPersonaRevealProps = {
   persona: {
     name: string;
@@ -9,7 +12,7 @@ type TPersonaRevealProps = {
 };
 
 const PersonaReveal = ({ persona }: TPersonaRevealProps) => (
-  <div className='text-center px-10'>
+  <div className='text-center'>
     <motion.div
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
@@ -17,8 +20,8 @@ const PersonaReveal = ({ persona }: TPersonaRevealProps) => (
     >
       <Trophy className='text-white' size={40} />
     </motion.div>
-    <h2 className='text-5xl font-black mb-4'>{persona.name}</h2>
-    <p className='text-white/40 leading-relaxed font-medium'>{persona.desc}</p>
+    <h2 className={cn(PERSONA_TITLE_CLASS, 'mb-4')}>{persona.name}</h2>
+    <p className='px-4 text-white/40 leading-relaxed font-medium'>{persona.desc}</p>
   </div>
 );
 

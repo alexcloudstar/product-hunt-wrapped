@@ -6,14 +6,29 @@ import { useState, useTransition, useEffect } from 'react';
 import Link from 'next/link';
 import { submitSuggestion } from '@/app/actions/submit-suggestion';
 import { addUpvote } from '@/app/actions/add-upvote';
+import { getButtonClass } from '@/lib/ui-styles';
+import { cn } from '@/lib/utils';
 
-interface Suggestion {
+const GRID_BACKGROUND_CLASS =
+  'bg-[linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] bg-size-[40px_40px]';
+const SUBMIT_BUTTON_CLASS =
+  'w-full rounded-none uppercase italic sm:absolute sm:right-4 sm:top-1/2 sm:w-auto sm:-translate-y-1/2';
+const SUBMIT_GLOW_CLASS = 'shadow-[0_0_20px_rgba(255,97,84,0.3)]';
+const VOTE_BUTTON_CLASS = 'size-10 lg:size-9 rounded-none border-2 px-0 duration-300';
+const VOTED_CLASS =
+  'border-[#FF6154] shadow-[0_0_30px_rgba(255,97,84,0.4)] disabled:cursor-default disabled:opacity-100';
+const NOT_VOTED_CLASS =
+  'border-white/10 bg-transparent text-white/20 hover:border-white hover:bg-transparent hover:text-white';
+const SUBMIT_ICON_SIZE = 16;
+const VOTE_ICON_SIZE = 18;
+
+type Suggestion = {
   id: string;
   title: string;
   code: string;
   status: string;
   upvotes: { id: string }[];
-}
+};
 
 export default function Roadmap({
   initialFeatures,
@@ -67,16 +82,14 @@ export default function Roadmap({
   return (
     <main className='min-h-dvh bg-black text-white font-mono selection:bg-[#FF6154] selection:text-white'>
       <div
-        className='fixed inset-0 opacity-[0.05] pointer-events-none'
-        style={{
-          backgroundImage:
-            'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }}
+        className={cn(
+          'fixed inset-0 opacity-[0.05] pointer-events-none',
+          GRID_BACKGROUND_CLASS
+        )}
       />
 
-      <div className='relative max-w-7xl mx-auto px-8 py-16'>
-        <nav className='flex justify-between items-start mb-32'>
+      <div className='relative max-w-7xl mx-auto px-5 py-10 sm:px-8 sm:py-16'>
+        <nav className='flex justify-between items-start gap-4 mb-20 sm:mb-32'>
           <Link
             href='/'
             className='flex items-center gap-2 border border-white/10 px-4 py-2 hover:bg-white hover:text-black transition-all group'
@@ -99,7 +112,7 @@ export default function Roadmap({
           </div>
         </nav>
 
-        <section className='grid grid-cols-1 lg:grid-cols-2 gap-20 mb-40'>
+        <section className='grid grid-cols-1 lg:grid-cols-2 gap-12 sm:gap-20 mb-24 sm:mb-40'>
           <div>
             <h1 className='text-hero font-black italic uppercase leading-[0.8] tracking-tighter'>
               Build <br /> <span className='text-[#FF6154]'>Next.</span>
@@ -118,12 +131,12 @@ export default function Roadmap({
                 <label className='text-[10px] font-black text-[#FF6154] uppercase tracking-[0.2em] mb-2 ml-1'>
                   Input_New_Protocol:
                 </label>
-                <div className='relative'>
+                <div className='relative flex flex-col gap-3 sm:block'>
                   <input
                     value={suggestion}
                     onChange={e => setSuggestion(e.target.value)}
                     disabled={isPending}
-                    className='w-full bg-white/[0.03] border-l-4 border-[#FF6154] p-6 text-2xl font-black uppercase outline-none focus:bg-white/[0.07] transition-all disabled:opacity-50 placeholder:text-white/5'
+                    className='w-full min-w-0 bg-white/[0.03] border-l-4 border-[#FF6154] p-4 text-base sm:p-6 sm:pr-36 sm:text-2xl font-black uppercase outline-none focus:bg-white/[0.07] transition-all disabled:opacity-50 placeholder:text-white/5'
                     placeholder={
                       isPending ? 'INITIALIZING...' : 'TYPE_YOUR_IDEA_HERE'
                     }
@@ -131,18 +144,18 @@ export default function Roadmap({
                   <button
                     type='submit'
                     disabled={isPending || !suggestion}
-                    className={`absolute right-4 top-1/2 -translate-y-1/2 px-6 py-3 font-black uppercase italic transition-all flex items-center bg-[#FF6154] text-white gap-2 ${
-                      !suggestion || isPending
-                        ? 'cursor-not-allowed'
-                        : 'hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(255,97,84,0.3)]'
-                    }`}
+                    className={cn(
+                      getButtonClass('accent'),
+                      SUBMIT_BUTTON_CLASS,
+                      suggestion && !isPending && SUBMIT_GLOW_CLASS
+                    )}
                   >
                     {isPending ? (
-                      <Loader2 className='animate-spin' size={18} />
+                      <Loader2 className='animate-spin' size={SUBMIT_ICON_SIZE} />
                     ) : (
                       <>
-                        <span className='text-sm'>Submit</span>
-                        <Plus size={18} strokeWidth={3} />
+                        <span>Submit</span>
+                        <Plus size={SUBMIT_ICON_SIZE} strokeWidth={3} />
                       </>
                     )}
                   </button>
@@ -166,14 +179,14 @@ export default function Roadmap({
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className='group border-b border-white/10 py-12 flex flex-col md:flex-row md:items-center justify-between gap-8 hover:bg-white/[0.01] transition-all px-4'
+                className='group border-b border-white/10 py-8 sm:py-12 flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8 hover:bg-white/[0.01] transition-all px-2 sm:px-4'
               >
-                <div className='flex items-center gap-12'>
-                  <span className='text-white/10 text-4xl font-black italic'>
+                <div className='flex min-w-0 items-center gap-5 sm:gap-12'>
+                  <span className='shrink-0 text-white/10 text-3xl sm:text-4xl font-black italic'>
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <div>
-                    <div className='flex items-center gap-3 mb-2'>
+                  <div className='min-w-0'>
+                    <div className='flex flex-wrap items-center gap-3 mb-2'>
                       <span className='text-[#FF6154] text-[9px] font-bold border border-[#FF6154] px-2 py-0.5 tracking-tighter'>
                         {f.status}
                       </span>
@@ -181,13 +194,13 @@ export default function Roadmap({
                         {f.code}
                       </span>
                     </div>
-                    <h2 className='text-4xl md:text-5xl font-black italic uppercase tracking-tighter group-hover:text-[#FF6154] transition-colors leading-none'>
+                    <h2 className='text-2xl sm:text-4xl md:text-5xl font-black italic uppercase tracking-tighter wrap-anywhere group-hover:text-[#FF6154] transition-colors leading-none'>
                       {f.title}
                     </h2>
                   </div>
                 </div>
 
-                <div className='flex items-center gap-6 self-end md:self-center'>
+                <div className='flex shrink-0 items-center gap-6 self-end md:self-center'>
                   <div className='text-right'>
                     <motion.div
                       key={voteCount}
@@ -205,14 +218,14 @@ export default function Roadmap({
                   <button
                     onClick={() => handleVote(f.id)}
                     disabled={hasVoted}
-                    className={`w-16 h-16 flex items-center justify-center border-2 transition-all duration-300 ${
-                      hasVoted
-                        ? 'bg-[#FF6154] border-[#FF6154] text-white shadow-[0_0_30px_rgba(255,97,84,0.4)]'
-                        : 'border-white/10 hover:border-white text-white/20 hover:text-white'
-                    }`}
+                    className={cn(
+                      getButtonClass(hasVoted ? 'accent' : 'secondary'),
+                      VOTE_BUTTON_CLASS,
+                      hasVoted ? VOTED_CLASS : NOT_VOTED_CLASS
+                    )}
                   >
                     <Zap
-                      size={24}
+                      size={VOTE_ICON_SIZE}
                       fill={hasVoted ? 'currentColor' : 'none'}
                       className={
                         hasVoted ? 'scale-110 animate-pulse' : 'scale-100'

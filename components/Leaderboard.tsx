@@ -10,7 +10,9 @@ import {
   type RankedEntry,
 } from '@/lib/leaderboard';
 import { buildLeaderboardHref, type LeaderboardFilter } from '@/lib/leaderboard-links';
+import { LEADERBOARD_TITLE_CLASS } from '@/lib/leaderboard-styles';
 import { HOME_PATH, WRAP_YOUR_OWN_LABEL } from '@/lib/profile-ui';
+import { getButtonClass, TEXT_LINK_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
 type TLeaderboardProps = {
@@ -44,8 +46,11 @@ const MOBILE_METRIC_LABELS = {
 const HEADER_CELL_CLASS =
   'px-3 pt-3 pb-2 text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/35';
 const STAT_HEADER_CLASS = cn(HEADER_CELL_CLASS, 'hidden text-right lg:table-cell');
-const PRIMARY_BUTTON_CLASS =
-  'w-full min-h-11 inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-black text-black transition-all active:scale-95';
+const PRIMARY_BUTTON_CLASS = getButtonClass('primary');
+const SHOW_ALL_LINK_CLASS = cn(
+  TEXT_LINK_CLASS,
+  'font-black text-[#FF6154] decoration-[#FF6154]/40 hover:text-[#FF6154]/80'
+);
 
 const getEmptyYearMessage = (year: number): string =>
   `No one has wrapped ${year} yet. Be the first.`;
@@ -76,13 +81,13 @@ const Leaderboard = ({
           : getEmptyPersonaMessage(year)}
       </p>
       {isYearEmpty ? (
-        <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'sm:w-auto')}>
+        <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'w-full sm:w-auto')}>
           {WRAP_YOUR_OWN_LABEL}
         </Link>
       ) : (
         <Link
           href={buildLeaderboardHref(year, { sort: filter.sort, persona: null })}
-          className='min-h-11 inline-flex items-center text-xs font-black text-[#FF6154] underline underline-offset-4'
+          className={SHOW_ALL_LINK_CLASS}
         >
           {SHOW_ALL_LABEL}
         </Link>
@@ -142,7 +147,7 @@ const Leaderboard = ({
               {BRAND_LABEL}
               <span className='text-[#FF6154]'>{BRAND_MARK}</span>
             </Link>
-            <h1 className='text-4xl font-black italic uppercase tracking-tighter leading-none'>
+            <h1 className={LEADERBOARD_TITLE_CLASS}>
               {TITLE} <span className='text-[#FF6154]'>{year}</span>
             </h1>
             <p className='text-[11px] font-bold text-white/40'>
@@ -158,7 +163,7 @@ const Leaderboard = ({
             personaCounts={personaCounts}
           />
 
-          <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'hidden lg:inline-flex')}>
+          <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'hidden self-start lg:inline-flex')}>
             {WRAP_YOUR_OWN_LABEL}
           </Link>
         </aside>
@@ -171,7 +176,7 @@ const Leaderboard = ({
             </p>
           )}
           {!isYearEmpty && (
-            <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'lg:hidden')}>
+            <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'w-full sm:w-auto sm:self-start lg:hidden')}>
               {WRAP_YOUR_OWN_LABEL}
             </Link>
           )}

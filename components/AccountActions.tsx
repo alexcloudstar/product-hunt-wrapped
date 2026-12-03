@@ -6,13 +6,12 @@ import {
   getRemoveStatsErrorMessage,
   type RemoveStatsError,
 } from '@/lib/auth-messages';
+import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
 const LOGOUT_PATH = '/api/auth/logout';
 const SIGN_OUT_LABEL = 'Sign out';
 const SIGN_IN_LINK_LABEL = 'Sign in';
-const FOOTER_BUTTON_CLASS =
-  'min-h-11 inline-flex items-center px-2 text-xs font-bold text-white/40 underline underline-offset-4 decoration-white/20 hover:text-white/70 transition-colors';
 
 type RemoveFailure = { message: string; needsSignIn: boolean };
 
@@ -70,9 +69,9 @@ const AccountActions = ({
 
   return (
     <div className={cn('flex flex-col items-center', className)}>
-      <div className='flex items-center gap-2'>
-        <form action={LOGOUT_PATH} method='post'>
-          <button type='submit' className={FOOTER_BUTTON_CLASS}>
+      <div className='flex flex-wrap items-center justify-center gap-x-4 gap-y-1'>
+        <form action={LOGOUT_PATH} method='post' className='flex'>
+          <button type='submit' className={TEXT_LINK_CLASS}>
             {SIGN_OUT_LABEL}
           </button>
         </form>
@@ -82,7 +81,7 @@ const AccountActions = ({
             onClick={handleRemoveStats}
             disabled={isRemovingStats || isStatsRemoved || needsSignIn}
             className={cn(
-              FOOTER_BUTTON_CLASS,
+              TEXT_LINK_CLASS,
               'disabled:cursor-not-allowed disabled:opacity-60'
             )}
           >
@@ -91,14 +90,14 @@ const AccountActions = ({
         )}
       </div>
       {removeFailure && (
-        <div role='alert' className='mt-3 text-xs font-bold text-red-500'>
+        <div role='alert' className='mt-2 text-xs font-bold text-red-500'>
           {removeFailure.message}
           {needsSignIn && (
             <>
               {' '}
               <a
                 href={loginPath}
-                className='min-h-11 inline-flex items-center px-2 underline underline-offset-4'
+                className='inline-flex items-center py-1 underline underline-offset-4'
               >
                 {SIGN_IN_LINK_LABEL}
               </a>

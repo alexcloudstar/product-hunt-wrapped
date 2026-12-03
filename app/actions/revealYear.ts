@@ -1,10 +1,10 @@
 'use server';
 
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { revalidateTag } from 'next/cache';
+import { updateTag } from 'next/cache';
 
 import { db, wrap_snapshots } from '@/db';
-import { LEADERBOARD_REVALIDATE_PROFILE, LEADERBOARD_TAG } from '@/lib/leaderboard';
+import { LEADERBOARD_TAG } from '@/lib/leaderboard';
 import type { GetUserDataError } from '@/lib/ph-response';
 import { isRevealableYear } from '@/lib/reveal';
 import { deleteSession, getSessionToken } from '@/lib/session';
@@ -58,6 +58,6 @@ export const revealYear = async (year: number): Promise<RevealYearResult> => {
     return { ok: false, error: 'db_error' };
   }
 
-  revalidateTag(LEADERBOARD_TAG, LEADERBOARD_REVALIDATE_PROFILE);
+  updateTag(LEADERBOARD_TAG);
   return { ok: true };
 };

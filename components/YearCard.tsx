@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 
+import { STAT_GRID_CLASS } from '@/lib/profile-ui';
 import type { YearCardModel } from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
 import type { YearSummary } from '@/lib/year-summary';
@@ -68,16 +69,10 @@ const getSummaryStats = (
 
 type TStatGridProps = {
   stats: YearStat[];
-  isWide: boolean;
 };
 
-const StatGrid = ({ stats, isWide }: TStatGridProps) => (
-  <dl
-    className={cn(
-      'grid grid-cols-3 gap-x-2 gap-y-4 my-4',
-      isWide && '@xl:grid-cols-6'
-    )}
-  >
+const StatGrid = ({ stats }: TStatGridProps) => (
+  <dl className={STAT_GRID_CLASS}>
     {stats.map(stat => (
       <div key={stat.label} className='flex flex-col-reverse min-w-0'>
         <dt className={STAT_LABEL_CLASS}>{stat.label}</dt>
@@ -133,12 +128,12 @@ const YearCard = ({ model, variant, action }: TYearCardProps) => {
           <div className={cn(STAT_LABEL_CLASS, 'mt-1')}>
             {LAUNCHES_SO_FAR_LABEL}
           </div>
-          <StatGrid stats={TEASED_STATS} isWide={false} />
+          <StatGrid stats={TEASED_STATS} />
           <p className='text-xs text-white/45'>{TEASE_HINT}</p>
         </>
       ) : (
         <>
-          <StatGrid stats={getSummaryStats(summary, variant)} isWide={isFull} />
+          <StatGrid stats={getSummaryStats(summary, variant)} />
           {persona && (
             <div>
               <p className='text-xs font-extrabold italic text-[#FF6154]'>
@@ -150,7 +145,7 @@ const YearCard = ({ model, variant, action }: TYearCardProps) => {
         </>
       )}
 
-      {action && <div className='mt-4 @xl:max-w-xs'>{action}</div>}
+      {action && <div className='mt-4'>{action}</div>}
     </article>
   );
 };

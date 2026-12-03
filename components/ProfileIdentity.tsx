@@ -4,13 +4,18 @@ import Link from 'next/link';
 import type { WrapProfile } from '@/app/actions/getUserData';
 import AccountActions from '@/components/AccountActions';
 import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
-import { AVATAR_SIZE, VIEW_ON_PRODUCT_HUNT_LABEL } from '@/lib/profile-ui';
+import {
+  AVATAR_SIZE,
+  PROFILE_LINKS_CLASS,
+  PROFILE_SIDEBAR_CLASS,
+  VIEW_ON_PRODUCT_HUNT_LABEL,
+} from '@/lib/profile-ui';
 import { getProductHuntProfileUrl } from '@/lib/profile-view';
+import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
+import { cn } from '@/lib/utils';
 
 const PUBLIC_PAGE_LABEL = 'Your public page';
 const LEADERBOARD_LABEL = 'Leaderboard';
-const LINK_CLASS =
-  'min-h-11 inline-flex items-center text-[11px] font-extrabold text-white/50 hover:text-white/80 transition-colors';
 
 type TProfileIdentityProps = {
   profile: WrapProfile;
@@ -30,7 +35,7 @@ const ProfileIdentity = ({
   const { name, username, headline, profileImage } = profile;
 
   return (
-    <div className='contents lg:flex lg:flex-col lg:justify-between lg:gap-8'>
+    <div className={PROFILE_SIDEBAR_CLASS}>
       <header className='order-1 flex items-center gap-3 lg:order-none lg:flex-col lg:items-start lg:gap-3.5'>
         {profileImage ? (
           <Image
@@ -57,23 +62,21 @@ const ProfileIdentity = ({
         </div>
       </header>
 
-      <div className='order-3 flex flex-col items-center gap-1 lg:order-none lg:items-start'>
+      <div className={cn(PROFILE_LINKS_CLASS, 'order-3 lg:order-none')}>
         {publicPath && (
-          <a href={publicPath} className={LINK_CLASS}>
+          <a href={publicPath} className={cn(TEXT_LINK_CLASS, 'flex-wrap')}>
             {PUBLIC_PAGE_LABEL}:&nbsp;
-            <span className='text-[#FF6154] underline underline-offset-4'>
-              {publicPath}
-            </span>
+            <span className='break-all text-[#FF6154]'>{publicPath}</span>
           </a>
         )}
-        <Link href={LEADERBOARD_PATH} className={LINK_CLASS}>
+        <Link href={LEADERBOARD_PATH} className={TEXT_LINK_CLASS}>
           {LEADERBOARD_LABEL}
         </Link>
         <a
           href={getProductHuntProfileUrl(username)}
           target='_blank'
           rel='noopener noreferrer'
-          className={LINK_CLASS}
+          className={TEXT_LINK_CLASS}
         >
           {VIEW_ON_PRODUCT_HUNT_LABEL}
         </a>
@@ -81,7 +84,7 @@ const ProfileIdentity = ({
           loginPath={loginPath}
           isRemoved={isStatsRemoved}
           onRemoved={onStatsRemoved}
-          className='lg:-ml-2 lg:items-start'
+          className='lg:items-start'
         />
       </div>
     </div>
