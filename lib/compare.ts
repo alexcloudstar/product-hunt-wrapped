@@ -48,6 +48,13 @@ export type FriendCompareTarget =
 
 type StatDirection = 'higher' | 'lower';
 
+type NotReadyMetadata = {
+  title: string;
+  robots: { index: boolean; follow: boolean };
+};
+
+const NOT_INDEXED_ROBOTS = { index: false, follow: true };
+
 export const COMPARE_SIDES: CompareSide[] = ['left', 'right'];
 
 const COMPARE_PATH_PREFIX = '/compare';
@@ -197,6 +204,10 @@ export function getCompareDescription(
   year: number,
 ): string {
   return `${left.name}${VERSUS_SEPARATOR}${right.name} on Product Hunt Wrapped ${year}`;
+}
+
+export function getNotReadyMetadata(usernames: ComparePair<string>): NotReadyMetadata {
+  return { title: getCompareTitle(usernames), robots: NOT_INDEXED_ROBOTS };
 }
 
 export function getPendingLine(username: string): string {

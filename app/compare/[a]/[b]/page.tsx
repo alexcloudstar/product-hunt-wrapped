@@ -10,6 +10,7 @@ import {
   getCompareDescription,
   getComparePath,
   getCompareTitle,
+  getNotReadyMetadata,
   getYearPair,
   selectCompareYear,
 } from '@/lib/compare';
@@ -34,12 +35,12 @@ export async function generateMetadata({ params }: TComparePageProps): Promise<M
   if (result.status === 'invalid' || result.status === 'same') {
     return { title: NOT_WRAPPED_TITLE };
   }
-  if (result.status !== 'ready') return { title: getCompareTitle(result.usernames) };
+  if (result.status !== 'ready') return getNotReadyMetadata(result.usernames);
 
   const { usernames, makers, sharedYears } = result;
   const [newestYear] = sharedYears;
   const summaries = getYearPair(makers, newestYear);
-  if (summaries === null) return { title: getCompareTitle(usernames) };
+  if (summaries === null) return getNotReadyMetadata(usernames);
 
   return getPageMetadataWithOwnImages({
     title: getCompareTitle(usernames),

@@ -9,6 +9,7 @@ import {
   getCompareTitle,
   getCompareYearPath,
   getFriendCompareTarget,
+  getNotReadyMetadata,
   getPendingLine,
   getSharedYears,
   getStatWinner,
@@ -226,6 +227,13 @@ describe('compare copy', () => {
       getCompareDescription(personas, 2026),
       'The Serial Shipper vs The Champion on Product Hunt Wrapped 2026',
     );
+  });
+
+  it('keeps a not-ready pair out of search results but follows its links', () => {
+    assert.deepEqual(getNotReadyMetadata(USERNAMES), {
+      title: '@alice vs @bob',
+      robots: { index: false, follow: true },
+    });
   });
 
   it('explains who still has to wrap or go public', () => {
