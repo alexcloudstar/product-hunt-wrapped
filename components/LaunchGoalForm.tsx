@@ -12,6 +12,7 @@ import {
   parseLaunchGoalInput,
   type LaunchGoalFailure,
 } from '@/lib/launch-goal';
+import { PAGE_MUTED_TEXT_CLASS, STORY_ERROR_TEXT_CLASS } from '@/lib/story-styles';
 import { NUMBER_INPUT_CLASS, TEXT_LINK_CLASS, getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
@@ -81,9 +82,9 @@ const LaunchGoalForm = ({
       {isShowingSaved ? (
         <div role='status' className='flex flex-col items-center gap-1'>
           {hasJustSaved && (
-            <p className='text-sm font-black text-white'>{LAUNCH_GOAL_MESSAGES.saved}</p>
+            <p className='text-sm font-black text-persona-ink'>{LAUNCH_GOAL_MESSAGES.saved}</p>
           )}
-          <p className='text-xs font-bold text-white/70'>
+          <p className={cn('text-xs font-bold', PAGE_MUTED_TEXT_CLASS)}>
             {getSavedGoalLabel(goalYear, savedGoal)}
           </p>
           <button type='button' onClick={startEditing} className={TEXT_LINK_CLASS}>
@@ -92,7 +93,7 @@ const LaunchGoalForm = ({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className='flex flex-col items-center gap-2'>
-          <p id={promptId} className='text-xs font-bold text-white/70'>
+          <p id={promptId} className={cn('text-xs font-bold', PAGE_MUTED_TEXT_CLASS)}>
             {getLaunchGoalPrompt(goalYear)}
           </p>
           <div className='flex items-center gap-2'>
@@ -108,7 +109,7 @@ const LaunchGoalForm = ({
               aria-invalid={failure !== null}
               className={NUMBER_INPUT_CLASS}
             />
-            <button type='submit' disabled={isSaving} className={getButtonClass('accent')}>
+            <button type='submit' disabled={isSaving} className={getButtonClass('primary')}>
               {isSaving ? LAUNCH_GOAL_MESSAGES.saving : LAUNCH_GOAL_MESSAGES.save}
             </button>
           </div>
@@ -116,7 +117,11 @@ const LaunchGoalForm = ({
       )}
       <div
         role='alert'
-        className={cn('mt-2 text-xs font-bold text-red-500', failure === null && 'sr-only')}
+        className={cn(
+          'mt-2 text-xs font-bold',
+          STORY_ERROR_TEXT_CLASS,
+          failure === null && 'sr-only'
+        )}
       >
         {failure && (
           <>

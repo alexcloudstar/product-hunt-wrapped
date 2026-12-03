@@ -6,8 +6,15 @@ import {
   type GoalRecapVariant,
 } from '@/lib/goal-recap';
 import type { LaunchGoals } from '@/lib/launch-goal';
-
-const RECAP_ICON_SIZE = 56;
+import {
+  PAGE_MUTED_TEXT_CLASS,
+  SLIDE_GAP_CLASS,
+  SLIDE_KICKER_CLASS,
+  SLIDE_SPACER_CLASS,
+  SLIDE_TITLE_CLASS,
+} from '@/lib/story-styles';
+import { PERSONA_ICON_SIZE_CLASS, getPersonaIconTileClass } from '@/lib/ui-block-styles';
+import { cn } from '@/lib/utils';
 
 const RECAP_ICONS: Record<GoalRecapVariant, LucideIcon> = {
   beat: Trophy,
@@ -36,14 +43,18 @@ const GoalRecapSlide = ({ goals, year, launchCount }: TGoalRecapSlideProps) => {
 
   return (
     <div className='text-center'>
-      <Icon size={RECAP_ICON_SIZE} className='mx-auto mb-[clamp(1.25rem,5dvh,2.5rem)] text-ph' />
-      <div className='text-ph font-black uppercase tracking-[0.4em] text-[10px] mb-[clamp(0.75rem,3dvh,1.25rem)]'>
+      <div className={cn(SLIDE_SPACER_CLASS, 'flex justify-center')}>
+        <span className={getPersonaIconTileClass('lg')}>
+          <Icon className={PERSONA_ICON_SIZE_CLASS.lg} aria-hidden='true' />
+        </span>
+      </div>
+      <div className={cn(SLIDE_KICKER_CLASS, SLIDE_GAP_CLASS, PAGE_MUTED_TEXT_CLASS)}>
         {recap.label}
       </div>
-      <h2 className='text-[clamp(2rem,10vw,3.5rem)] font-black italic leading-tight text-balance'>
+      <h2 className={cn(SLIDE_TITLE_CLASS, 'text-[clamp(2rem,10vw,3.5rem)]')}>
         {recap.headline}
       </h2>
-      <p className='text-white/70 font-bold text-sm mt-[clamp(0.75rem,3dvh,1.25rem)]'>
+      <p className={cn('font-bold text-sm mt-[clamp(0.75rem,3dvh,1.25rem)]', PAGE_MUTED_TEXT_CLASS)}>
         {recap.message}
       </p>
     </div>

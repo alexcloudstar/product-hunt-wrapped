@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 
 import { getStoryIntroText } from '@/lib/profile-load';
+import { PAGE_MUTED_TEXT_CLASS } from '@/lib/story-styles';
+import { cn } from '@/lib/utils';
 
 type TStoryIntroProps = {
   year: number;
@@ -15,8 +17,8 @@ const StoryIntro = ({ year }: TStoryIntroProps) => (
     className='h-dvh flex items-center justify-center'
   >
     <div className='flex flex-col items-center gap-5'>
-      <div className='w-12 h-12 border-4 border-ph/20 border-t-ph rounded-full animate-spin' />
-      <p className='text-[10px] font-black uppercase tracking-[0.3em] text-white/50'>
+      <div className='w-12 h-12 border-4 border-persona/20 border-t-persona rounded-full animate-spin' />
+      <p className={cn('text-[10px] font-black uppercase tracking-[0.3em]', PAGE_MUTED_TEXT_CLASS)}>
         {getStoryIntroText(year)}
       </p>
     </div>
