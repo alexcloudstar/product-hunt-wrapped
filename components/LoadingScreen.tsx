@@ -11,7 +11,7 @@ const LoadingScreen = ({ text }: TLoadingScreenProps) => (
   >
     <div
       aria-hidden='true'
-      className='w-16 h-16 border-4 border-[#FF6154] border-t-transparent rounded-full animate-spin mb-8' />
+      className='w-16 h-16 border-4 border-ph border-t-transparent rounded-full animate-spin mb-8' />
     <motion.div
       key={text}
       initial={{ opacity: 0 }}

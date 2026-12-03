@@ -65,7 +65,7 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
           <header className='order-1 flex flex-col gap-5 lg:order-none lg:gap-6'>
             <p className='text-xs font-black italic tracking-tight'>
               {BRAND_LABEL}
-              <span className='text-[#FF6154]'>{BRAND_MARK}</span>
+              <span className='text-ph'>{BRAND_MARK}</span>
             </p>
             <div className='flex items-center gap-4 lg:flex-col lg:items-start lg:gap-4'>
               {avatarUrl ? (

@@ -61,7 +61,7 @@ const WrapSlides = ({
         label={`The ${year} Summary`}
         val={stats.launchCount}
         sub='Products Launched'
-        icon={<Rocket className='text-[#FF6154]' />}
+        icon={<Rocket className='text-ph' />}
       />
     );
   }
@@ -105,7 +105,7 @@ const WrapSlides = ({
       <div className='text-center'>
         <Globe
           size={80}
-          className='mx-auto mb-10 text-[#FF6154] animate-pulse'
+          className='mx-auto mb-10 text-ph animate-pulse'
         />
         <div className='text-rank font-black italic'>
           {headlineRank !== null ? `#${headlineRank}` : NO_VALUE_LABEL}
@@ -144,7 +144,7 @@ const WrapSlides = ({
           &quot;{getNarrative(profile.username, stats.year)}&quot;
         </div>
         <div className='w-24 h-24 bg-white/5 border border-white/10 rounded-full flex items-center justify-center mx-auto mb-8'>
-          <Fingerprint size={40} className='text-[#FF6154]' />
+          <Fingerprint size={40} className='text-ph' />
         </div>
         <h2 className='text-2xl font-black italic'>REVEAL MY PERSONA</h2>
         <p className='text-[10px] text-white/50 mt-5 uppercase font-bold tracking-[0.2em] animate-bounce'>

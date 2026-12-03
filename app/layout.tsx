@@ -17,8 +17,7 @@ import './globals.css';
 
 const soraFont = Sora({
   variable: '--font-sora',
-  subsets: ['latin'],
-  weight: ['400', '700'],
+  subsets: ['latin', 'latin-ext'],
 });
 
 export const metadata: Metadata = {
@@ -51,7 +50,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang='en'>
-      <body className={cn(soraFont.variable, 'antialiased')}>
+      <body className={cn(soraFont.variable, 'font-sans antialiased')}>
         {children}
         <Analytics />
       </body>

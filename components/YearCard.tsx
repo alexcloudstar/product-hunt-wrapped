@@ -97,7 +97,7 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
         '@container rounded-[22px] border p-5',
         isFull && 'p-6',
         isCurrentYear
-          ? 'border-[#FF6154]/40 bg-gradient-to-br from-[#FF6154]/25 to-[#FF6154]/5'
+          ? 'border-ph/40 bg-gradient-to-br from-ph/25 to-ph/5'
           : 'border-white/8 bg-white/4'
       )}
     >
@@ -143,7 +143,7 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
           )}
           {persona && (
             <div>
-              <p className='text-xs font-extrabold italic text-[#FF6154]'>
+              <p className='text-xs font-extrabold italic text-ph'>
                 {persona.name}
               </p>
               <p className='mt-1.5 text-xs text-white/50'>{persona.desc}</p>

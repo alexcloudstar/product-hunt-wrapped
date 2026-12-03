@@ -55,7 +55,7 @@ const STAT_HEADER_CLASS = cn(HEADER_CELL_CLASS, 'hidden text-right lg:table-cell
 const PRIMARY_BUTTON_CLASS = getButtonClass('primary');
 const SHOW_ALL_LINK_CLASS = cn(
   TEXT_LINK_CLASS,
-  'font-black text-[#FF6154] decoration-[#FF6154]/40 hover:text-[#FF6154]/80'
+  'font-black text-ph decoration-ph/40 hover:text-ph/80'
 );
 
 const getEmptyYearMessage = (year: number): string =>
@@ -151,10 +151,10 @@ const Leaderboard = ({
               className='self-start text-xs font-black italic tracking-tight'
             >
               {BRAND_LABEL}
-              <span className='text-[#FF6154]'>{BRAND_MARK}</span>
+              <span className='text-ph'>{BRAND_MARK}</span>
             </Link>
             <h1 className={LEADERBOARD_TITLE_CLASS}>
-              {TITLE} <span className='text-[#FF6154]'>{year}</span>
+              {TITLE} <span className='text-ph'>{year}</span>
             </h1>
             <p className='text-[11px] font-bold text-white/50'>
               {formatLaunchedMakers(total, year)}

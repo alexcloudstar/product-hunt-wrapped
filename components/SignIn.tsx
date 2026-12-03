@@ -74,7 +74,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
       className='min-h-dvh flex flex-col items-center justify-between gap-10 sm:gap-16 bg-black relative overflow-hidden'
     >
       <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none'>
-        <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#FF6154]/5 blur-[120px] rounded-full' />
+        <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-ph/5 blur-[120px] rounded-full' />
       </div>
 
       <div className='w-full pt-8 sm:pt-12 z-10'>
@@ -93,7 +93,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
                 <ArrowRight
                   size={10}
                   aria-hidden='true'
-                  className='text-[#FF6154] group-hover:translate-x-1 transition-transform'
+                  className='text-ph group-hover:translate-x-1 transition-transform'
                 />
               </Link>
             </div>
@@ -119,13 +119,13 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
 
           <h1 className='text-6xl font-black italic uppercase tracking-tighter leading-none'>
             Find Your <br />
-            <span className='text-[#FF6154]'>Rank.</span>
+            <span className='text-ph'>Rank.</span>
           </h1>
         </div>
 
         <div className='space-y-6'>
           <div className='relative group mx-auto w-full sm:w-fit'>
-            <div className='absolute -inset-1 bg-gradient-to-r from-[#FF6154] to-orange-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000' />
+            <div className='absolute -inset-1 bg-gradient-to-r from-ph to-orange-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000' />
             <a
               href={loginPath}
               onClick={handleSignInClick}
@@ -149,7 +149,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
                 <>
                   <span
                     aria-hidden='true'
-                    className='size-5 bg-white text-[#FF6154] rounded-full flex items-center justify-center text-[11px] font-black'
+                    className='size-5 bg-white text-ph rounded-full flex items-center justify-center text-[11px] font-black'
                   >
                     P
                   </span>
@@ -165,7 +165,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
                 <Check
                   size={14}
                   aria-hidden='true'
-                  className='text-[#FF6154] mt-0.5 shrink-0'
+                  className='text-ph mt-0.5 shrink-0'
                 />
                 <span>{line}</span>
               </li>
@@ -174,7 +174,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
               <Check
                 size={14}
                 aria-hidden='true'
-                className='text-[#FF6154] mt-0.5 shrink-0'
+                className='text-ph mt-0.5 shrink-0'
               />
               <span>
                 Open source:{' '}
@@ -196,12 +196,12 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
             </p>
             <Link
               href='/roadmap'
-              className='group flex items-center gap-2 bg-white/[0.03] border border-white/10 hover:border-[#FF6154]/50 px-6 py-2.5 rounded-full transition-all duration-300'
+              className='group flex items-center gap-2 bg-white/[0.03] border border-white/10 hover:border-ph/50 px-6 py-2.5 rounded-full transition-all duration-300'
             >
               <Zap
                 size={12}
                 aria-hidden='true'
-                className='text-[#FF6154] group-hover:animate-pulse'
+                className='text-ph group-hover:animate-pulse'
               />
               <span className='text-[10px] font-black italic uppercase tracking-widest text-white/60 group-hover:text-white'>
                 Influence the Roadmap
@@ -209,7 +209,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
               <ArrowRight
                 size={10}
                 aria-hidden='true'
-                className='text-white/20 group-hover:translate-x-1 group-hover:text-[#FF6154] transition-all'
+                className='text-white/20 group-hover:translate-x-1 group-hover:text-ph transition-all'
               />
             </Link>
           </div>

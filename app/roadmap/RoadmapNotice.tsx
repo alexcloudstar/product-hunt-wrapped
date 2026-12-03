@@ -2,7 +2,7 @@ import type { RoadmapNotice as Notice } from '@/lib/roadmap-messages';
 import { cn } from '@/lib/utils';
 
 const TONE_CLASS: Record<Notice['tone'], string> = {
-  error: 'text-[#FF6154]',
+  error: 'text-ph',
   success: 'text-white',
 };
 

@@ -25,12 +25,12 @@ const SUBMIT_BUTTON_CLASS =
 const SUBMIT_GLOW_CLASS = 'shadow-[0_0_20px_rgba(255,97,84,0.3)]';
 const VOTE_BUTTON_CLASS = 'size-10 lg:size-9 rounded-none border-2 px-0 duration-300';
 const VOTED_CLASS =
-  'border-[#FF6154] shadow-[0_0_30px_rgba(255,97,84,0.4)] disabled:cursor-default disabled:opacity-100';
+  'border-ph shadow-[0_0_30px_rgba(255,97,84,0.4)] disabled:cursor-default disabled:opacity-100';
 const NOT_VOTED_CLASS =
   'border-white/10 bg-transparent text-white/50 hover:border-white hover:bg-transparent hover:text-white';
 const SUBMIT_ICON_SIZE = 16;
 const SUGGESTION_INPUT_CLASS =
-  'w-full min-w-0 bg-white/[0.03] border-l-4 border-[#FF6154] p-4 text-base sm:p-6 sm:pr-36 sm:text-2xl font-black uppercase focus:bg-white/[0.07] transition-all disabled:opacity-50 placeholder:text-white/5';
+  'w-full min-w-0 bg-white/[0.03] border-l-4 border-ph p-4 text-base sm:p-6 sm:pr-36 sm:text-2xl font-black uppercase focus:bg-white/[0.07] transition-all disabled:opacity-50 placeholder:text-white/5';
 const SUBMITTING_LABEL = 'Submitting';
 const UPVOTE_LABEL_PREFIX = 'Upvote';
 const VOTE_ICON_SIZE = 18;
@@ -134,7 +134,7 @@ export default function Roadmap({
   };
 
   return (
-    <main className='min-h-dvh bg-black text-white font-mono selection:bg-[#FF6154] selection:text-white'>
+    <main className='min-h-dvh bg-black text-white selection:bg-ph selection:text-white'>
       <div
         className={cn(
           'fixed inset-0 opacity-[0.05] pointer-events-none',
@@ -158,7 +158,7 @@ export default function Roadmap({
             </span>
           </Link>
           <div className='text-right'>
-            <div className='text-[#FF6154] text-xs font-bold leading-none mb-1'>
+            <div className='text-ph text-xs font-bold leading-none mb-1'>
               ROADMAP_v2.0.26
             </div>
             <div className='text-white/50 text-[10px] uppercase tracking-widest'>
@@ -170,7 +170,7 @@ export default function Roadmap({
         <section className='grid grid-cols-1 lg:grid-cols-2 gap-12 sm:gap-20 mb-24 sm:mb-40'>
           <div>
             <h1 className='text-hero font-black italic uppercase leading-[0.8] tracking-tighter'>
-              Build <br /> <span className='text-[#FF6154]'>Next.</span>
+              Build <br /> <span className='text-ph'>Next.</span>
             </h1>
           </div>
           <div className='flex flex-col justify-end gap-8'>
@@ -184,7 +184,7 @@ export default function Roadmap({
               <div className='flex flex-col'>
                 <label
                   htmlFor={suggestionInputId}
-                  className='text-[10px] font-black text-[#FF6154] uppercase tracking-[0.2em] mb-2 ml-1'
+                  className='text-[10px] font-black text-ph uppercase tracking-[0.2em] mb-2 ml-1'
                 >
                   Input_New_Protocol:
                 </label>
@@ -262,14 +262,14 @@ export default function Roadmap({
                   </span>
                   <div className='min-w-0'>
                     <div className='flex flex-wrap items-center gap-3 mb-2'>
-                      <span className='text-[#FF6154] text-[9px] font-bold border border-[#FF6154] px-2 py-0.5 tracking-tighter'>
+                      <span className='text-ph text-[9px] font-bold border border-ph px-2 py-0.5 tracking-tighter'>
                         {f.status}
                       </span>
                       <span className='text-white/50 text-[9px] font-bold tracking-widest uppercase'>
                         {f.code}
                       </span>
                     </div>
-                    <h2 className='text-2xl sm:text-4xl md:text-5xl font-black italic uppercase tracking-tighter wrap-anywhere group-hover:text-[#FF6154] transition-colors leading-none'>
+                    <h2 className='text-2xl sm:text-4xl md:text-5xl font-black italic uppercase tracking-tighter wrap-anywhere group-hover:text-ph transition-colors leading-none'>
                       {f.title}
                     </h2>
                   </div>

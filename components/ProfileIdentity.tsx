@@ -66,7 +66,7 @@ const ProfileIdentity = ({
         {publicPath && (
           <a href={publicPath} className={cn(TEXT_LINK_CLASS, 'flex-wrap')}>
             {PUBLIC_PAGE_LABEL}:&nbsp;
-            <span className='break-all text-[#FF6154]'>{publicPath}</span>
+            <span className='break-all text-ph'>{publicPath}</span>
           </a>
         )}
         <Link href={LEADERBOARD_PATH} className={TEXT_LINK_CLASS}>

@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og';
 import { connection } from 'next/server';
 
 import { getPublicProfile } from '@/app/actions/getPublicProfile';
+import { PH_ORANGE } from '@/lib/brand';
 import {
   isAllowedAvatarUrl,
   isDeclaredAvatarSizeAllowed,
@@ -21,6 +22,7 @@ export const alt = 'Product Hunt Wrapped';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+const ACCENT_STYLE = { color: PH_ORANGE };
 const BRAND_LABEL = 'PH WRAPPED.';
 const SITE_NAME = 'Product Hunt Wrapped';
 const AVATAR_SIZE = 96;
@@ -70,7 +72,7 @@ const loadAvatarDataUrl = async (avatarUrl: string | null): Promise<string | nul
 
 const renderSiteImage = () => (
   <div tw='flex h-full w-full flex-col items-center justify-center bg-black text-white'>
-    <div tw='text-[40px] text-[#FF6154]'>{BRAND_LABEL}</div>
+    <div tw='text-[40px]' style={ACCENT_STYLE}>{BRAND_LABEL}</div>
     <div tw='mt-6 text-[80px]'>{SITE_NAME}</div>
   </div>
 );
@@ -99,13 +101,13 @@ const renderMakerImage = (maker: PublicMaker, avatarDataUrl: string | null) => {
           )}
           <div tw='text-[44px]'>{`@${maker.username}`}</div>
         </div>
-        <div tw='text-[32px] text-[#FF6154]'>{BRAND_LABEL}</div>
+        <div tw='text-[32px]' style={ACCENT_STYLE}>{BRAND_LABEL}</div>
       </div>
       <div tw='flex flex-col'>
         <div tw='text-[22px] uppercase tracking-widest text-[#808080]'>
           {`${newestYear.year} persona`}
         </div>
-        <div tw='mt-4 text-[76px] text-[#FF6154]'>{persona.name}</div>
+        <div tw='mt-4 text-[76px]' style={ACCENT_STYLE}>{persona.name}</div>
       </div>
       <div tw='flex'>
         {stats.map(stat => (

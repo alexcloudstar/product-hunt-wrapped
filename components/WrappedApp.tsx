@@ -13,6 +13,7 @@ import SignIn from '@/components/SignIn';
 import StoryIntro from '@/components/StoryIntro';
 import StoryNavButtons from '@/components/StoryNavButtons';
 import WrapSlides from '@/components/WrapSlides';
+import { useStoryFocus } from '@/components/useStoryFocus';
 import { useWrapStory } from '@/components/useWrapStory';
 import type { MarqueeMakers } from '@/lib/marquee';
 import type { AuthErrorCode } from '@/lib/oauth';
@@ -67,6 +68,7 @@ const WrappedApp = ({
     handleStoryClick,
     clearPointerStart,
   } = useWrapStory({ hasSession, authError });
+  const { setRegion, handleFocus, handleBlur } = useStoryFocus(step);
   const isStatsRemoved = account?.hasOptedOut ?? false;
 
   useEffect(() => {
@@ -117,9 +119,13 @@ const WrappedApp = ({
         ) : (
           <motion.section
             key='story'
+            ref={setRegion}
+            tabIndex={-1}
             aria-roledescription='carousel'
             aria-label={getStoryLabel(selectedYear)}
-            className='relative z-10 h-dvh flex flex-col'
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            className='relative z-10 h-dvh flex flex-col outline-none'
           >
             <ProgressBar current={step} total={totalSteps} />
             <StoryNavButtons

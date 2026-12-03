@@ -46,7 +46,7 @@ test('button variants differ only by colour', () => {
   assert.notEqual(primary, accent);
   assert.notEqual(primary, secondary);
   assert.ok(toClasses(primary).includes('bg-white'));
-  assert.ok(toClasses(accent).includes('bg-[#FF6154]'));
+  assert.ok(toClasses(accent).includes('bg-ph'));
 });
 
 test('every shared control shows a visible focus ring', () => {

@@ -34,26 +34,26 @@ const AccountAge: React.FC<AccountAgeProps> = ({ createdAt }) => {
   return (
     <div className='text-center flex flex-col items-center justify-center space-y-8'>
       <div className='relative'>
-        <div className='absolute inset-0 bg-[#FF6154]/20 blur-2xl rounded-full' />
+        <div className='absolute inset-0 bg-ph/20 blur-2xl rounded-full' />
         <div className='relative w-20 h-20 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-center rotate-3'>
-          <Calendar className='text-[#FF6154]' size={40} strokeWidth={2.5} />
+          <Calendar className='text-ph' size={40} strokeWidth={2.5} />
         </div>
       </div>
 
       <div className='space-y-3'>
-        <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px] opacity-80'>
+        <div className='text-ph font-black uppercase tracking-[0.4em] text-[10px] opacity-80'>
           The Beginning
         </div>
 
         <h2 className='text-4xl font-black italic uppercase leading-none tracking-tighter'>
           {years > 0 ? (
             <>
-              A <span className='text-[#FF6154]'>{years} Year</span> <br />
+              A <span className='text-ph'>{years} Year</span> <br />
               Journey
             </>
           ) : (
             <>
-              <span className='text-[#FF6154]'>{totalDays} Days</span> <br />
+              <span className='text-ph'>{totalDays} Days</span> <br />
               of Shipping
             </>
           )}
