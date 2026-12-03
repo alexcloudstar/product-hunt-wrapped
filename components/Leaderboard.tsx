@@ -31,7 +31,6 @@ type TLeaderboardProps = {
   personaCounts: PersonaCount[];
   rows: RankedEntry[];
   matchCount: number;
-  viewerUsername?: string | null;
 };
 
 const TITLE = 'Leaderboard';
@@ -59,7 +58,6 @@ const Leaderboard = ({
   personaCounts,
   rows,
   matchCount,
-  viewerUsername = null,
 }: TLeaderboardProps) => {
   const isYearEmpty = total === 0;
   const isTruncated = matchCount > rows.length;
@@ -89,12 +87,7 @@ const Leaderboard = ({
   const renderList = () => (
     <ol aria-label={`${LIST_LABEL} ${year}`} className={LEADERBOARD_LIST_CLASS}>
       {rows.map(entry => (
-        <LeaderboardRow
-          key={entry.username}
-          entry={entry}
-          sort={filter.sort}
-          isViewer={entry.username === viewerUsername}
-        />
+        <LeaderboardRow key={entry.username} entry={entry} sort={filter.sort} />
       ))}
     </ol>
   );

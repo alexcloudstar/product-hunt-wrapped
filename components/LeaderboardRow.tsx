@@ -16,13 +16,10 @@ import {
   LEADERBOARD_METRIC_VALUE_CLASS,
   LEADERBOARD_METRICS_CLASS,
   LEADERBOARD_NAME_CLASS,
-  LEADERBOARD_NAME_LINE_CLASS,
   LEADERBOARD_RANK_CLASS,
+  LEADERBOARD_ROW_CLASS,
   LEADERBOARD_USERNAME_CLASS,
-  VIEWER_LABEL,
-  VIEWER_PILL_CLASS,
   getAvatarRingClass,
-  getLeaderboardRowClass,
 } from '@/lib/leaderboard-styles';
 import { getPersonaDataProps } from '@/lib/persona-theme';
 import { getPublicProfilePath } from '@/lib/profile-view';
@@ -31,7 +28,6 @@ import { cn } from '@/lib/utils';
 type TLeaderboardRowProps = {
   entry: RankedEntry;
   sort: LeaderboardSort;
-  isViewer: boolean;
 };
 
 type TRowMetric = {
@@ -56,12 +52,12 @@ const getRowMetrics = (entry: RankedEntry): TRowMetric[] => [
   { sort: 'launches', unit: 'launches', value: formatCount(entry.launches) },
 ];
 
-const LeaderboardRow = ({ entry, sort, isViewer }: TLeaderboardRowProps) => {
+const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
   const { username, name, avatarUrl, persona, rank } = entry;
   const avatarClass = cn(LEADERBOARD_AVATAR_CLASS, getAvatarRingClass());
 
   return (
-    <li {...getPersonaDataProps(persona.key)} className={getLeaderboardRowClass(isViewer)}>
+    <li {...getPersonaDataProps(persona.key)} className={LEADERBOARD_ROW_CLASS}>
       <span className={LEADERBOARD_RANK_CLASS}>{rank}</span>
       <Link href={getPublicProfilePath(username)} className={LEADERBOARD_MAKER_LINK_CLASS}>
         {avatarUrl ? (
@@ -77,11 +73,8 @@ const LeaderboardRow = ({ entry, sort, isViewer }: TLeaderboardRowProps) => {
           <span className={avatarClass} />
         )}
         <span className={LEADERBOARD_MAKER_TEXT_CLASS}>
-          <span className={LEADERBOARD_NAME_LINE_CLASS}>
-            <span className={LEADERBOARD_NAME_CLASS}>
-              {name ?? `${USERNAME_PREFIX}${username}`}
-            </span>
-            {isViewer && <span className={VIEWER_PILL_CLASS}>{VIEWER_LABEL}</span>}
+          <span className={LEADERBOARD_NAME_CLASS}>
+            {name ?? `${USERNAME_PREFIX}${username}`}
           </span>
           <span className={LEADERBOARD_USERNAME_CLASS}>
             {USERNAME_PREFIX}

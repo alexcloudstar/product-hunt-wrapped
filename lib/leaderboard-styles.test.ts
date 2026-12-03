@@ -6,12 +6,10 @@ import {
   FILTER_LIST_CLASS,
   LEADERBOARD_NAME_CLASS,
   LEADERBOARD_RANK_CLASS,
+  LEADERBOARD_ROW_CLASS,
   LEADERBOARD_TITLE_CLASS,
   PERSONA_LIST_CLASS,
-  VIEWER_LABEL,
-  VIEWER_PILL_CLASS,
   getAvatarRingClass,
-  getLeaderboardRowClass,
   getPersonaItemClass,
 } from './leaderboard-styles';
 import { findLegacyClasses } from './legacy-classes';
@@ -100,13 +98,12 @@ test('title shrinks so it fits phones and the lg sidebar', () => {
   }
 });
 
-test('only the viewer row gets the brand orange ring', () => {
-  const viewerClasses = toClasses(getLeaderboardRowClass(true));
-  const otherClasses = toClasses(getLeaderboardRowClass(false));
-  assert.ok(viewerClasses.includes('ring-2'));
-  assert.ok(viewerClasses.includes('ring-ph'));
-  assert.ok(!otherClasses.includes('ring-2'));
-  assert.ok(!otherClasses.includes('ring-ph'));
+test('rows are white rounded cards without a highlight ring', () => {
+  const classes = toClasses(LEADERBOARD_ROW_CLASS);
+  assert.ok(classes.includes('bg-white'));
+  assert.ok(classes.includes('rounded-2xl'));
+  assert.ok(!classes.includes('ring-2'));
+  assert.ok(!classes.includes('ring-ph'));
 });
 
 test('avatars are ringed in the row persona colour', () => {
@@ -115,15 +112,9 @@ test('avatars are ringed in the row persona colour', () => {
   assert.ok(classes.includes('ring-persona'));
 });
 
-test('the viewer pill reads You and sits on the fixed brand orange', () => {
-  assert.equal(VIEWER_LABEL, 'You');
-  const classes = toClasses(VIEWER_PILL_CLASS);
-  assert.ok(classes.includes('bg-ph'));
-  assert.ok(classes.includes('text-ph-ink'));
-});
-
 test('long maker names truncate instead of pushing the row wider', () => {
   const classes = toClasses(LEADERBOARD_NAME_CLASS);
   assert.ok(classes.includes('truncate'));
   assert.ok(classes.includes('min-w-0'));
+  assert.ok(classes.includes('max-w-full'));
 });

@@ -22,9 +22,8 @@ export const LEADERBOARD_AVATAR_CLASS = 'size-9 shrink-0 rounded-full bg-persona
 
 export const LEADERBOARD_MAKER_TEXT_CLASS = 'flex min-w-0 flex-col items-start gap-0.5';
 
-export const LEADERBOARD_NAME_LINE_CLASS = 'flex min-w-0 max-w-full items-center gap-1.5';
-
-export const LEADERBOARD_NAME_CLASS = 'min-w-0 truncate text-sm font-bold text-persona-ink';
+export const LEADERBOARD_NAME_CLASS =
+  'block min-w-0 max-w-full truncate text-sm font-bold text-persona-ink';
 
 export const LEADERBOARD_USERNAME_CLASS = 'block max-w-full truncate text-xs text-persona-ink/70';
 
@@ -39,23 +38,15 @@ export const LEADERBOARD_METRIC_VALUE_CLASS =
 
 export const LEADERBOARD_METRIC_UNIT_CLASS = 'text-[10px] font-semibold text-persona-ink/70';
 
-export const VIEWER_LABEL = 'You';
-
-export const VIEWER_PILL_CLASS =
-  'shrink-0 rounded-full bg-ph px-2 py-0.5 text-[10px] font-extrabold leading-none text-ph-ink';
+export const LEADERBOARD_ROW_CLASS =
+  'flex items-center gap-2 rounded-2xl bg-white p-3 min-[400px]:gap-3';
 
 export const PERSONA_DOT_CLASS = 'size-2 shrink-0 rounded-full bg-persona';
 
 export const PERSONA_ITEM_LABEL_CLASS = 'flex min-w-0 items-center gap-1.5';
 
-const LEADERBOARD_ROW_BASE_CLASS = 'flex items-center gap-2 rounded-2xl bg-white p-3 min-[400px]:gap-3';
-const VIEWER_ROW_CLASS = 'ring-2 ring-ph';
 const AVATAR_RING_CLASS = 'ring-2 ring-persona';
 const PERSONA_ROW_CLASS = 'max-w-full lg:w-full lg:justify-between lg:rounded-lg lg:px-4';
-
-export function getLeaderboardRowClass(isViewer: boolean): string {
-  return cn(LEADERBOARD_ROW_BASE_CLASS, isViewer && VIEWER_ROW_CLASS);
-}
 
 export function getAvatarRingClass(): string {
   return AVATAR_RING_CLASS;
