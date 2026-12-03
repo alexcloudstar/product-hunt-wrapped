@@ -6,6 +6,7 @@ import { useState, useTransition, useEffect, useId } from 'react';
 import Link from 'next/link';
 import { submitSuggestion } from '@/app/actions/submit-suggestion';
 import { addUpvote } from '@/app/actions/add-upvote';
+import { getRoadmapIntro } from '@/lib/roadmap';
 import { FOCUS_RING_CLASS, getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
@@ -126,8 +127,7 @@ export default function Roadmap({
           </div>
           <div className='flex flex-col justify-end gap-8'>
             <p className='text-white/50 text-sm leading-relaxed max-w-sm font-sans italic'>
-              2025 was a snapshot. 2026 is the full feature. Submit your
-              protocols below to influence the master build.
+              {getRoadmapIntro()}
             </p>
             <form
               onSubmit={handleAddFeature}
