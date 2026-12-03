@@ -11,7 +11,7 @@ import {
   HOME_PATH,
   VIEW_ON_PRODUCT_HUNT_LABEL,
   WRAP_YOUR_OWN_LABEL,
-} from '@/lib/profile-copy';
+} from '@/lib/profile-ui';
 import { getProductHuntProfileUrl, type YearCardModel } from '@/lib/profile-view';
 import type { PublicMaker } from '@/lib/public-profile';
 import { getShareText, getWrappedYearsLabel } from '@/lib/share';

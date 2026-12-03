@@ -4,9 +4,10 @@ import {
   getStaleDeleteScope,
   hasPublicPageAfterSave,
   planSnapshotWrite,
+  toSavedAccount,
   toSnapshotRows,
 } from './snapshot';
-import type { SnapshotRow } from './snapshot';
+import type { SavedSnapshot, SnapshotRow } from './snapshot';
 import type { WrapProfile } from './ph-response';
 import { WRAP_YEAR } from './year';
 import type { Launch } from './year-stats';
@@ -314,4 +315,66 @@ test('getStaleDeleteScope deletes only years outside a non-empty cutoff', () => 
     kind: 'years_not_in',
     years: [2026, 2024],
   });
+});
+
+const consentingMaker = { hasOptedOut: false };
+const optedOutMaker = { hasOptedOut: true };
+const revealedAt = new Date('2026-12-01T00:00:00Z');
+const savedSnapshots: SavedSnapshot[] = [
+  { year: 2026, revealedAt },
+  { year: 2024, revealedAt: null },
+];
+
+test('toSavedAccount gives a public page and the revealed years after a write', () => {
+  assert.deepEqual(
+    toSavedAccount({
+      maker: consentingMaker,
+      writtenRows: [makeRow(2026), makeRow(2024)],
+      savedSnapshots,
+    }),
+    { hasOptedOut: false, hasPublicPage: true, revealedYears: [2026] },
+  );
+});
+
+test('toSavedAccount reports an opt-out seen inside the save with no page and no years', () => {
+  assert.deepEqual(
+    toSavedAccount({
+      maker: optedOutMaker,
+      writtenRows: [makeRow(2026)],
+      savedSnapshots: [],
+    }),
+    { hasOptedOut: true, hasPublicPage: false, revealedYears: [] },
+  );
+});
+
+test('toSavedAccount hides revealed years of an opted-out maker even when rows remain', () => {
+  assert.deepEqual(
+    toSavedAccount({ maker: optedOutMaker, writtenRows: null, savedSnapshots }),
+    { hasOptedOut: true, hasPublicPage: false, revealedYears: [] },
+  );
+});
+
+test('toSavedAccount keeps the page and revealed years when a truncated wrap skipped the write', () => {
+  assert.deepEqual(
+    toSavedAccount({ maker: consentingMaker, writtenRows: null, savedSnapshots }),
+    { hasOptedOut: false, hasPublicPage: true, revealedYears: [2026] },
+  );
+});
+
+test('toSavedAccount has no page after a write with zero rows', () => {
+  assert.deepEqual(
+    toSavedAccount({ maker: consentingMaker, writtenRows: [], savedSnapshots: [] }),
+    { hasOptedOut: false, hasPublicPage: false, revealedYears: [] },
+  );
+});
+
+test('toSavedAccount has no page without a consent row', () => {
+  assert.deepEqual(
+    toSavedAccount({
+      maker: undefined,
+      writtenRows: [makeRow(2026)],
+      savedSnapshots: [{ year: 2026, revealedAt }],
+    }),
+    { hasOptedOut: false, hasPublicPage: false, revealedYears: [2026] },
+  );
 });

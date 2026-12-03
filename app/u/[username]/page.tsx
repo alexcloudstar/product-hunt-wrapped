@@ -6,7 +6,7 @@ import { cache } from 'react';
 import { getPublicProfile } from '@/app/actions/getPublicProfile';
 import PublicProfile from '@/components/PublicProfile';
 import { selectPersona } from '@/lib/personas';
-import { NOT_WRAPPED_TITLE } from '@/lib/profile-copy';
+import { NOT_WRAPPED_TITLE } from '@/lib/profile-ui';
 import { getPublicPageDescription, getPublicPageTitle } from '@/lib/share';
 
 type TPublicPageProps = {

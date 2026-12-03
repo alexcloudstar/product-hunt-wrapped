@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import YearCard, { type YearCardVariant } from '@/components/YearCard';
 import YearTabs from '@/components/YearTabs';
-import { PAST_YEARS_LABEL } from '@/lib/profile-copy';
+import { PAST_YEARS_LABEL } from '@/lib/profile-ui';
 import type { YearCardModel } from '@/lib/profile-view';
 
 type TYearsPanelProps = {

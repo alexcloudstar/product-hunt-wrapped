@@ -229,9 +229,8 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     clearTimers(introTimersRef.current);
     if (plan.status === 'sign_in') {
       setSubmitError(plan.message);
-    } else {
-      setProfileLoad({ status: 'failed', message: plan.message });
     }
+    setProfileLoad({ status: 'failed', message: plan.message });
     setStep(plan.step);
   }, []);
 

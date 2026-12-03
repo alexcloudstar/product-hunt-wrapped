@@ -1,4 +1,4 @@
-import type { WrapProfile } from './ph-response';
+import type { WrapAccount, WrapProfile } from './ph-response';
 import { WRAP_YEAR } from './year';
 import { getLaunchYear, getYearStats } from './year-stats';
 import type { Launch } from './year-stats';
@@ -28,6 +28,24 @@ export type SnapshotWritePlan = {
 export type StaleDeleteScope =
   | { kind: 'all' }
   | { kind: 'years_not_in'; years: number[] };
+
+export type SavedAccount = Pick<WrapAccount, 'hasOptedOut' | 'hasPublicPage' | 'revealedYears'>;
+
+export type SavedSnapshot = { year: number; revealedAt: Date | null };
+
+export type SavedMaker = { hasOptedOut: boolean };
+
+type SavedAccountInput = {
+  maker: SavedMaker | undefined;
+  writtenRows: SnapshotRow[] | null;
+  savedSnapshots: SavedSnapshot[];
+};
+
+const OPTED_OUT_ACCOUNT: SavedAccount = {
+  hasOptedOut: true,
+  hasPublicPage: false,
+  revealedYears: [],
+};
 
 type PublicPageAfterSaveInput = {
   hasOptedOut: boolean;
@@ -110,4 +128,30 @@ export function hasPublicPageAfterSave({
     return false;
   }
   return writtenRows === null ? hasExistingRows : writtenRows.length > 0;
+}
+
+function getRevealedYears(snapshots: SavedSnapshot[]): number[] {
+  return snapshots
+    .filter((snapshot) => snapshot.revealedAt !== null)
+    .map((snapshot) => snapshot.year);
+}
+
+export function toSavedAccount({
+  maker,
+  writtenRows,
+  savedSnapshots,
+}: SavedAccountInput): SavedAccount {
+  if (maker?.hasOptedOut) {
+    return OPTED_OUT_ACCOUNT;
+  }
+  return {
+    hasOptedOut: false,
+    hasPublicPage: hasPublicPageAfterSave({
+      hasOptedOut: false,
+      hasConsent: maker !== undefined,
+      writtenRows,
+      hasExistingRows: savedSnapshots.length > 0,
+    }),
+    revealedYears: getRevealedYears(savedSnapshots),
+  };
 }

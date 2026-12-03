@@ -1,13 +1,10 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import {
   HOME_PATH,
   NOT_WRAPPED_TITLE,
   WRAP_YOUR_OWN_LABEL,
-} from '@/lib/profile-copy';
-
-export const metadata: Metadata = { title: NOT_WRAPPED_TITLE };
+} from '@/lib/profile-ui';
 
 const PublicProfileNotFound = () => (
   <main className='flex min-h-dvh flex-col items-center justify-center gap-6 bg-black px-[18px] text-center text-white'>
