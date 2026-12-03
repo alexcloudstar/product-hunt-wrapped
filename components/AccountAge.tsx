@@ -1,9 +1,23 @@
 import React from 'react';
 import { Calendar, Award } from 'lucide-react';
 
+import Card from '@/components/ui/Card';
+import {
+  HIGHLIGHT_CLASS,
+  PAGE_MUTED_TEXT_CLASS,
+  SLIDE_KICKER_CLASS,
+  SLIDE_TITLE_CLASS,
+  SOLID_PILL_CLASS,
+} from '@/lib/story-styles';
+import { getPersonaIconTileClass } from '@/lib/ui-block-styles';
+import { cn } from '@/lib/utils';
+
 type AccountAgeProps = {
   createdAt: string;
 };
+
+const CALENDAR_ICON_SIZE = 32;
+const AWARD_ICON_SIZE = 14;
 
 function getAccountAgeStats(createdAt: string) {
   const created = new Date(createdAt);
@@ -33,43 +47,45 @@ const AccountAge: React.FC<AccountAgeProps> = ({ createdAt }) => {
 
   return (
     <div className='text-center flex flex-col items-center justify-center space-y-8'>
-      <div className='relative'>
-        <div className='absolute inset-0 bg-ph/20 blur-2xl rounded-full' />
-        <div className='relative w-20 h-20 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-center rotate-3'>
-          <Calendar className='text-ph' size={40} strokeWidth={2.5} />
-        </div>
-      </div>
+      <span className={getPersonaIconTileClass('lg')}>
+        <Calendar size={CALENDAR_ICON_SIZE} strokeWidth={2.5} aria-hidden='true' />
+      </span>
 
-      <div className='space-y-3'>
-        <div className='text-ph font-black uppercase tracking-[0.4em] text-[10px] opacity-80'>
+      <div className='space-y-4'>
+        <div className={cn(SLIDE_KICKER_CLASS, PAGE_MUTED_TEXT_CLASS)}>
           The Beginning
         </div>
 
-        <h2 className='text-4xl font-black italic uppercase leading-none tracking-tighter'>
+        <h2 className={cn(SLIDE_TITLE_CLASS, 'text-4xl leading-tight')}>
           {years > 0 ? (
             <>
-              A <span className='text-ph'>{years} Year</span> <br />
+              A <span className={HIGHLIGHT_CLASS}>{years} Year</span> <br />
               Journey
             </>
           ) : (
             <>
-              <span className='text-ph'>{totalDays} Days</span> <br />
+              <span className={HIGHLIGHT_CLASS}>{totalDays} Days</span> <br />
               of Shipping
             </>
           )}
         </h2>
       </div>
 
-      <div className='bg-white/5 border border-white/10 px-7 py-5 rounded-2xl backdrop-blur-md'>
-        <p className='text-white/50 text-[10px] font-bold uppercase tracking-widest mb-2'>
+      <Card className='px-7 py-5'>
+        <p
+          className={cn(
+            'text-[11px] font-bold uppercase tracking-widest mb-2',
+            PAGE_MUTED_TEXT_CLASS
+          )}
+        >
           Member Since
         </p>
-        <p className='text-lg font-black italic uppercase'>{joinedDate}</p>
-      </div>
+        <p className='text-lg font-extrabold'>{joinedDate}</p>
+      </Card>
 
       {isVeteran && (
-        <div className='flex items-center gap-2 text-yellow-500 font-black uppercase text-[9px] tracking-[0.2em] animate-pulse'>
-          <Award size={14} /> Community Veteran
+        <div className={cn(SOLID_PILL_CLASS, 'motion-safe:animate-pulse')}>
+          <Award size={AWARD_ICON_SIZE} aria-hidden='true' /> Community Veteran
         </div>
       )}
     </div>

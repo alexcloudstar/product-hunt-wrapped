@@ -2,9 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  COMPARE_MUTED_TEXT_CLASS,
   MULTIPLIER_MIN_RATIO,
-  TREND_TEXT_CLASS,
   compareToPreviousYear,
   compareYears,
   formatCountChange,
@@ -13,26 +11,6 @@ import {
   getHighlightMetrics,
 } from './year-compare';
 import { getYearStats, type Launch, type YearStats } from './year-stats';
-
-const MIN_TEXT_ALPHA = 50;
-
-const getWhiteAlphas = (className: string): number[] =>
-  [...className.matchAll(/text-white\/(\d+)/g)].map((match) => Number(match[1]));
-
-describe('compare slide text', () => {
-  it('keeps muted and flat-trend text at white/50 or brighter on black', () => {
-    const alphas = [
-      ...getWhiteAlphas(COMPARE_MUTED_TEXT_CLASS),
-      ...getWhiteAlphas(TREND_TEXT_CLASS.flat),
-    ];
-    assert.ok(alphas.length > 0);
-    for (const alpha of alphas) assert.ok(alpha >= MIN_TEXT_ALPHA, `text-white/${alpha}`);
-  });
-
-  it('colours up and down trends differently', () => {
-    assert.notEqual(TREND_TEXT_CLASS.up, TREND_TEXT_CLASS.down);
-  });
-});
 
 const CURRENT_YEAR = 2026;
 const PREVIOUS_YEAR = 2025;

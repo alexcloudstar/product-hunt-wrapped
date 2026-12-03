@@ -8,6 +8,7 @@ import {
   RECAP_MARQUEE_SECONDS_PER_ITEM,
 } from '@/lib/marquee';
 import { getPublicProfilePath } from '@/lib/profile-view';
+import { FOCUS_RING_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
 
@@ -17,6 +18,7 @@ type TUserMarqueeProps = {
 };
 
 const HIDDEN_TAB_INDEX = -1;
+const MAKER_LINK_CLASS = cn('rounded-sm transition-colors hover:text-persona-ink', FOCUS_RING_CLASS);
 
 const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
   const duplicatedItems = [...items, ...items, ...items];
@@ -26,7 +28,7 @@ const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
   );
 
   return (
-    <div className='relative flex overflow-hidden whitespace-nowrap py-4 border-y border-white/5 bg-white/[0.02]'>
+    <div className='relative flex overflow-hidden whitespace-nowrap border-y border-persona-ink/10 bg-white py-4'>
       <motion.div
         key={duration}
         initial={{ x: reverse ? '-33.33%' : 0 }}
@@ -41,23 +43,24 @@ const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
               key={i}
               aria-hidden={isCopy || undefined}
               className={cn(
-                'flex items-center gap-10 font-black italic uppercase tracking-widest',
-                reverse ? 'text-white/[0.05] text-4xl' : 'text-white/50 text-xs'
+                'flex items-center gap-10 font-extrabold uppercase tracking-widest',
+                reverse ? 'text-4xl text-persona-ink/10' : 'text-xs text-persona-ink/70'
               )}
             >
               {!reverse && (
                 <Link
                   href={getPublicProfilePath(item)}
                   tabIndex={isCopy ? HIDDEN_TAB_INDEX : undefined}
+                  className={MAKER_LINK_CLASS}
                 >
-                  <span className='text-ph'>@</span>
+                  <span className='text-persona-ink'>@</span>
                   {item}
                 </Link>
               )}
 
               {reverse ? `${WRAP_YEAR} RECAP` : null}
               {!reverse && (
-                <span className='h-1 w-1 bg-white/20 rounded-full' />
+                <span className='h-1 w-1 rounded-full bg-persona-ink/20' />
               )}
             </span>
           );

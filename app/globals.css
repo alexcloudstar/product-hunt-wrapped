@@ -1,17 +1,18 @@
 @import 'tailwindcss';
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import './persona-theme.css';
 
 @theme inline {
   --font-sans: var(--font-sora), system-ui, -apple-system, BlinkMacSystemFont,
     sans-serif;
+  --color-persona: var(--persona);
+  --color-persona-ink: var(--persona-ink);
+  --color-persona-tint: var(--persona-tint);
+  --color-persona-on: var(--persona-on);
 }
 
 @theme {
   --color-ph: #FF6154;
+  --color-ph-ink: #2A1210;
   --text-stat: clamp(3.5rem, min(22vw, 16dvh), 8rem);
   --text-stat--line-height: 1;
   --text-rank: clamp(3rem, min(20vw, 14dvh), 6rem);
@@ -26,16 +27,9 @@
   --text-hero--line-height: 1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--persona-tint);
+  color: var(--persona-ink);
 }
 
 button {

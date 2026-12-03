@@ -1,41 +1,51 @@
 import Image from 'next/image';
 import type { Ref } from 'react';
 
-import { FINAL_CARD_WIDTH_CLASS } from '@/lib/final-card-styles';
+import Card from '@/components/ui/Card';
+import PersonaChip from '@/components/ui/PersonaChip';
+import StatGrid from '@/components/ui/StatGrid';
+import WrappedMark from '@/components/ui/WrappedMark';
+import {
+  SHARE_CARD_BODY_CLASS,
+  SHARE_CARD_FRAME_CLASS,
+  SHARE_CARD_MUTED_CLASS,
+} from '@/lib/final-card-styles';
+import { getPersonaDataProps } from '@/lib/persona-theme';
+import type { PersonaKey } from '@/lib/personas';
+import { AVATAR_PLACEHOLDER_CLASS } from '@/lib/profile-styles';
 import { getAvatarAlt, type ShareCardModel } from '@/lib/share';
 import { cn } from '@/lib/utils';
 
 type TShareCardProps = {
   model: ShareCardModel;
+  name: string;
+  persona: PersonaKey;
   avatarUrl: string | null;
   ref?: Ref<HTMLElement>;
 };
 
-const AVATAR_SIZE = 40;
-const BRAND_TOP_LINE = 'PH';
-const BRAND_BOTTOM_LINE = 'WRAPPED';
-const BRAND_MARK = 'P';
-const SECTION_GAP_CLASS = 'mb-[clamp(0.75rem,2dvh,2rem)]';
+const AVATAR_SIZE = 44;
+const AVATAR_CLASS = 'size-11 shrink-0 rounded-full';
+const HANDLE_SEPARATOR = '·';
 const CARD_LABEL_BRAND = 'Product Hunt Wrapped';
 
 const getCardLabel = (handle: string, year: number): string =>
   `${handle} ${CARD_LABEL_BRAND} ${year}`;
 
-const ShareCard = ({ model, avatarUrl, ref }: TShareCardProps) => {
+const ShareCard = ({ model, name, persona, avatarUrl, ref }: TShareCardProps) => {
   const { handle, year, personaName, personaDesc, rows, linkLabel } = model;
+  const displayName = name || handle;
 
   return (
     <article
       ref={ref}
       aria-label={getCardLabel(handle, year)}
-      className={cn(
-        FINAL_CARD_WIDTH_CLASS,
-        'bg-white text-black p-[clamp(1rem,2.5dvh,2.25rem)] rounded-[3rem] shadow-2xl'
-      )}
+      className={SHARE_CARD_FRAME_CLASS}
+      {...getPersonaDataProps(persona)}
     >
-      <header className={cn('flex items-center justify-between gap-3', SECTION_GAP_CLASS)}>
-        <div className='flex min-w-0 items-center gap-3'>
-          {avatarUrl && (
+      <Card className={SHARE_CARD_BODY_CLASS}>
+        <header className='flex min-w-0 items-center gap-3'>
+          {avatarUrl ? (
             <Image
               src={avatarUrl}
               alt={getAvatarAlt(handle)}
@@ -44,46 +54,33 @@ const ShareCard = ({ model, avatarUrl, ref }: TShareCardProps) => {
               unoptimized
               loading='eager'
               crossOrigin='anonymous'
-              className='size-10 shrink-0 rounded-full'
+              className={AVATAR_CLASS}
             />
+          ) : (
+            <div aria-hidden='true' className={cn(AVATAR_CLASS, AVATAR_PLACEHOLDER_CLASS)} />
           )}
-          <p className='truncate text-sm font-black uppercase'>{handle}</p>
-        </div>
-        <p className='text-sm font-black opacity-30'>{year}</p>
-      </header>
-
-      <div className={SECTION_GAP_CLASS}>
-        <h2 className='text-2xl font-black italic leading-none tracking-tight text-balance text-ph'>
-          {personaName}
-        </h2>
-        <p className='mt-2 text-xs font-bold opacity-50'>{personaDesc}</p>
-      </div>
-
-      <dl className={cn('space-y-2', SECTION_GAP_CLASS)}>
-        {rows.map((row) => (
-          <div key={row.label} className='flex items-baseline justify-between gap-3 border-b pb-1'>
-            <dt className='shrink-0 text-[9px] font-bold uppercase opacity-30'>{row.label}</dt>
-            <dd className='text-right text-sm font-black'>{row.value}</dd>
+          <div className='min-w-0'>
+            <p className='truncate text-sm font-extrabold'>{displayName}</p>
+            <p className={cn('truncate', SHARE_CARD_MUTED_CLASS)}>
+              {handle} <span aria-hidden='true'>{HANDLE_SEPARATOR}</span> {year}
+            </p>
           </div>
-        ))}
-      </dl>
+        </header>
 
-      <footer>
-        <div className='flex items-end justify-between'>
-          <p className='text-2xl font-black italic leading-none'>
-            {BRAND_TOP_LINE}
-            <br />
-            {BRAND_BOTTOM_LINE}
-          </p>
-          <div
-            aria-hidden='true'
-            className='size-10 bg-ph rounded-xl flex items-center justify-center text-white font-black shadow-lg'
-          >
-            {BRAND_MARK}
-          </div>
+        <div>
+          <h2>
+            <PersonaChip persona={persona} label={personaName} />
+          </h2>
+          <p className={cn('mt-2 text-balance', SHARE_CARD_MUTED_CLASS)}>{personaDesc}</p>
         </div>
-        <p className='mt-2 truncate text-[10px] font-bold opacity-40'>{linkLabel}</p>
-      </footer>
+
+        <StatGrid stats={rows} />
+
+        <footer className='flex items-center justify-between gap-3'>
+          <WrappedMark year={year} />
+          <p className={cn(SHARE_CARD_MUTED_CLASS, 'min-w-0 truncate text-[10px]')}>{linkLabel}</p>
+        </footer>
+      </Card>
     </article>
   );
 };

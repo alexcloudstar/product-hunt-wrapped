@@ -1,34 +1,59 @@
-import { motion } from 'framer-motion';
-import { Trophy } from 'lucide-react';
+'use client';
 
-import { PERSONA_TITLE_CLASS } from '@/lib/final-card-styles';
+import { motion, useReducedMotion } from 'framer-motion';
+
+import PersonaIcon from '@/components/ui/PersonaIcon';
+import type { Persona } from '@/lib/personas';
+import {
+  REVEAL_FLOOD_SHOWN,
+  getRevealFloodStart,
+  getRevealTransition,
+  toSeconds,
+} from '@/lib/reveal-motion';
+import { PERSONA_NAME_CLASS, RARITY_CHIP_CLASS } from '@/lib/story-styles';
 import { cn } from '@/lib/utils';
 
 type TPersonaRevealProps = {
-  persona: {
-    name: string;
-    desc: string;
-  };
+  persona: Pick<Persona, 'key' | 'name' | 'desc'>;
   rarityLine: string | null;
 };
 
-const PersonaReveal = ({ persona, rarityLine }: TPersonaRevealProps) => (
-  <div className='text-center'>
-    <motion.div
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      className='w-24 h-24 bg-gradient-to-br from-ph to-orange-400 rounded-3xl mx-auto mb-12 rotate-12 flex items-center justify-center shadow-[0_20px_50px_rgba(255,97,84,0.3)]'
-    >
-      <Trophy className='text-white' size={40} />
-    </motion.div>
-    <h2 className={cn(PERSONA_TITLE_CLASS, 'mb-5')}>{persona.name}</h2>
-    <p className='px-4 text-white/50 leading-relaxed font-medium'>{persona.desc}</p>
-    {rarityLine && (
-      <p className='mt-6 px-4 text-ph font-black uppercase text-xs tracking-widest'>
-        {rarityLine}
-      </p>
-    )}
-  </div>
-);
+const CONTENT_DELAY_RATIO = 0.5;
+const CONTENT_HIDDEN = { opacity: 0 };
+const CONTENT_SHOWN = { opacity: 1 };
+
+const PersonaReveal = ({ persona, rarityLine }: TPersonaRevealProps) => {
+  const revealTransition = getRevealTransition(useReducedMotion() ?? false);
+  const durationSeconds = toSeconds(revealTransition.durationMs);
+
+  return (
+    <div className='text-center'>
+      <motion.div
+        initial={getRevealFloodStart(revealTransition.kind)}
+        animate={REVEAL_FLOOD_SHOWN}
+        transition={{ duration: durationSeconds }}
+        className='mb-10 flex justify-center'
+      >
+        <PersonaIcon persona={persona.key} size='lg' />
+      </motion.div>
+      <motion.div
+        initial={CONTENT_HIDDEN}
+        animate={CONTENT_SHOWN}
+        transition={{
+          delay: durationSeconds * CONTENT_DELAY_RATIO,
+          duration: durationSeconds,
+        }}
+      >
+        <h2 className={cn(PERSONA_NAME_CLASS, 'mb-4')}>{persona.name}</h2>
+        <p className='px-4 font-medium leading-relaxed'>{persona.desc}</p>
+        {rarityLine && (
+          <p className='mt-6 px-4'>
+            <span className={RARITY_CHIP_CLASS}>{rarityLine}</span>
+          </p>
+        )}
+      </motion.div>
+    </div>
+  );
+};
 
 export default PersonaReveal;

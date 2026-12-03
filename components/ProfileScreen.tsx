@@ -1,10 +1,12 @@
 import { motion } from 'framer-motion';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
 import ProfileIdentity from '@/components/ProfileIdentity';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
 import YearsPanel from '@/components/YearsPanel';
+import { getPersonaDataProps } from '@/lib/persona-theme';
+import { PROFILE_PAGE_CLASS } from '@/lib/profile-styles';
 import { MAIN_ACTION_WIDTH_CLASS, PROFILE_LAYOUT_CLASS } from '@/lib/profile-ui';
 import {
   getProfileView,
@@ -16,6 +18,7 @@ import {
 import { getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
+import { getSelectedYearPersona } from '@/lib/year-card-persona';
 
 type TProfileScreenProps = {
   wrapData: WrapData | null;
@@ -42,6 +45,7 @@ const ProfileScreen = ({
   onStatsRemoved,
   onRetry,
 }: TProfileScreenProps) => {
+  const [selectedYear, setSelectedYear] = useState(initialYear);
   const launches = wrapData?.launches;
   const thumbnails = account?.thumbnails;
   const models = useMemo(
@@ -98,7 +102,8 @@ const ProfileScreen = ({
         />
         <YearsPanel
           models={models}
-          initialYear={initialYear}
+          selectedYear={selectedYear}
+          onSelectYear={setSelectedYear}
           pastVariant='compact'
           renderAction={renderAction}
         />
@@ -109,7 +114,8 @@ const ProfileScreen = ({
   return (
     <motion.div
       exit={{ opacity: 0 }}
-      className='min-h-dvh select-text px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] lg:px-10 lg:py-9'
+      className={PROFILE_PAGE_CLASS}
+      {...getPersonaDataProps(getSelectedYearPersona(models, selectedYear))}
     >
       <div className={PROFILE_LAYOUT_CLASS}>
         {wrapData && account ? (

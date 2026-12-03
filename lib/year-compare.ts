@@ -4,14 +4,6 @@ import { getYearStats, type Launch, type YearStats } from './year-stats';
 
 export type Trend = 'up' | 'down' | 'flat';
 
-export const TREND_TEXT_CLASS: Record<Trend, string> = {
-  up: 'text-emerald-400',
-  down: 'text-red-400',
-  flat: 'text-white/50',
-};
-
-export const COMPARE_MUTED_TEXT_CLASS = 'text-white/50';
-
 export type MetricComparison = {
   label: string;
   value: string;

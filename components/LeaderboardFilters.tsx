@@ -17,9 +17,14 @@ import {
 import {
   FILTER_LIST_CLASS,
   getPersonaItemClass,
+  PERSONA_DOT_CLASS,
+  PERSONA_ITEM_LABEL_CLASS,
   PERSONA_LIST_CLASS,
 } from '@/lib/leaderboard-styles';
+import { getPersonaDataProps } from '@/lib/persona-theme';
+import { EYEBROW_CLASS } from '@/lib/public-screen-styles';
 import { getChipClass } from '@/lib/ui-styles';
+import { cn } from '@/lib/utils';
 
 type TLeaderboardFiltersProps = {
   year: number;
@@ -39,10 +44,9 @@ const YEAR_NAV_LABEL = 'Year';
 const SORT_NAV_LABEL = 'Sort by';
 const PERSONA_NAV_LABEL = 'Persona';
 const ALL_PERSONAS_LABEL = 'All';
-const GROUP_LABEL_CLASS =
-  'mb-3 text-[9px] font-black uppercase tracking-[0.3em] text-white/50';
+const GROUP_LABEL_CLASS = cn('mb-3', EYEBROW_CLASS);
 const PERSONA_LABEL_CLASS = 'min-w-0 truncate';
-const PERSONA_SHARE_CLASS = 'shrink-0 opacity-60';
+const PERSONA_SHARE_CLASS = 'shrink-0 tabular-nums';
 
 type TFilterGroupProps = {
   label: string;
@@ -122,11 +126,15 @@ const LeaderboardFilters = ({
             return (
               <li key={key}>
                 <Link
+                  {...getPersonaDataProps(key)}
                   href={buildLeaderboardHref(year, { sort: filter.sort, persona: key })}
                   aria-current={isSelected ? 'true' : undefined}
                   className={getPersonaItemClass(isSelected)}
                 >
-                  <span className={PERSONA_LABEL_CLASS}>{getPersonaLabel({ name })}</span>
+                  <span className={PERSONA_ITEM_LABEL_CLASS}>
+                    {!isSelected && <span aria-hidden='true' className={PERSONA_DOT_CLASS} />}
+                    <span className={PERSONA_LABEL_CLASS}>{getPersonaLabel({ name })}</span>
+                  </span>
                   <span className={PERSONA_SHARE_CLASS}>{formatPersonaShare(count, total)}</span>
                 </Link>
               </li>

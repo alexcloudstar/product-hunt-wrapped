@@ -13,13 +13,13 @@ const ProgressBar = ({ current, total }: TProgressBarProps) => (
     {Array.from({ length: total + 1 }).map((_, i) => (
       <div
         key={i}
-        className='h-1 flex-1 bg-white/10 rounded-full overflow-hidden'
+        className='h-1 flex-1 bg-current/20 rounded-full overflow-hidden'
       >
         {i <= current && (
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
-            className='h-full bg-white'
+            className='h-full bg-current'
           />
         )}
       </div>

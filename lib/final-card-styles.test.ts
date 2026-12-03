@@ -1,17 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import * as finalCardStyles from './final-card-styles';
 import {
   FINAL_CARD_ACTIONS_CLASS,
   FINAL_CARD_FOOTER_GAP_CLASS,
+  FINAL_CARD_LEAD_VARIANT,
   FINAL_CARD_NAV_CLASS,
   FINAL_CARD_SECTION_GAP_CLASS,
+  FINAL_CARD_SUPPORT_VARIANT,
   FINAL_CARD_WIDTH_CLASS,
-  PERSONA_TITLE_CLASS,
+  SHARE_CARD_BODY_CLASS,
+  SHARE_CARD_FRAME_CLASS,
+  SHARE_CARD_MUTED_CLASS,
   SHARE_CHIP_CLASS,
   SHARE_CHIP_ROW_CLASS,
   getFinalCardButtonClass,
 } from './final-card-styles';
+import { findLegacyClasses } from './legacy-classes';
+import type { ButtonVariant } from './ui-styles';
 
 const MAX_CARD_WIDTH_PX = 320;
 const CAPPED_WIDTH_PATTERN = /^w-\[min\((\d+)px,100%\)\]$/;
@@ -47,9 +54,47 @@ test('the two main actions share the row at the shared 40px and 36px button size
   }
 });
 
-test('share image is the accent colour and save is the primary colour', () => {
-  assert.ok(toClasses(getFinalCardButtonClass('accent')).includes('bg-ph'));
-  assert.ok(toClasses(getFinalCardButtonClass('primary')).includes('bg-white'));
+test('the lead share action fills with the persona colour and the other one stays white', () => {
+  const leadClasses = toClasses(getFinalCardButtonClass(FINAL_CARD_LEAD_VARIANT));
+  assert.ok(leadClasses.includes('bg-persona'));
+  assert.ok(leadClasses.includes('text-persona-on'));
+  assert.ok(toClasses(getFinalCardButtonClass(FINAL_CARD_SUPPORT_VARIANT)).includes('bg-white'));
+});
+
+test('no final card action uses the fixed brand orange after the reveal', () => {
+  for (const variant of [FINAL_CARD_LEAD_VARIANT, FINAL_CARD_SUPPORT_VARIANT]) {
+    assert.ok(!toClasses(getFinalCardButtonClass(variant)).includes('bg-ph'), variant);
+  }
+});
+
+test('the share card frame paints a solid persona tint so the exported image is never transparent', () => {
+  const classes = toClasses(SHARE_CARD_FRAME_CLASS);
+  assert.ok(classes.includes('bg-persona-tint'));
+  assert.ok(classes.includes(FINAL_CARD_WIDTH_CLASS));
+  assert.ok(!classes.some((value) => value.startsWith('rounded')));
+});
+
+test('the share card inner card is padded and its secondary text uses the persona ink', () => {
+  assert.ok(toClasses(SHARE_CARD_BODY_CLASS).some((value) => value.startsWith('p-')));
+  assert.ok(toClasses(SHARE_CARD_MUTED_CLASS).includes('text-persona-ink/70'));
+});
+
+const STYLE_FUNCTION_VARIANTS: ButtonVariant[] = ['primary', 'accent', 'secondary'];
+
+const flattenStyles = (exported: unknown): string[] => {
+  if (typeof exported === 'string') return [exported];
+  if (typeof exported === 'function') {
+    return STYLE_FUNCTION_VARIANTS.map((variant) => getFinalCardButtonClass(variant));
+  }
+  return [];
+};
+
+test('no final card style carries a legacy dark-theme class', () => {
+  const styles = Object.values(finalCardStyles).flatMap(flattenStyles);
+  assert.ok(styles.length >= Object.keys(finalCardStyles).length);
+  for (const style of styles) {
+    assert.deepEqual(findLegacyClasses(style), [], style);
+  }
 });
 
 test('the action row can wrap instead of overflowing on the narrowest phones', () => {
@@ -81,7 +126,7 @@ test('the secondary nav buttons match the control heights of the share row', () 
   const classes = toClasses(getFinalCardButtonClass('secondary'));
   assert.ok(classes.includes('h-10'));
   assert.ok(classes.includes('lg:h-9'));
-  assert.ok(classes.includes('bg-white/8'));
+  assert.ok(classes.includes('bg-white'));
   assert.ok(classes.includes('flex-1'));
 });
 
@@ -93,27 +138,4 @@ test('the share card, button rows, chips and footer links have room to breathe',
   assert.equal(FINAL_CARD_SECTION_GAP_CLASS, 'mt-3');
   assert.equal(FINAL_CARD_FOOTER_GAP_CLASS, 'mt-2');
   assert.ok(toClasses(SHARE_CHIP_ROW_CLASS).includes('gap-3'));
-});
-
-const PERSONA_TITLE_MIN_REM_PATTERN = /^text-\[clamp\(([\d.]+)rem,/;
-const LONGEST_FIRST_LINE_EM = 9.2;
-const NARROWEST_VIEWPORT_PX = 320;
-const SLIDE_SIDE_PADDING_PX = 48;
-const ROOT_FONT_SIZE_PX = 16;
-const VIEWPORT_WIDTH_PERCENT = 100;
-const PERSONA_TITLE_VW_PATTERN = /,([\d.]+)vw,/;
-
-test('the persona title keeps "The Conversation" on one line at 320px wide', () => {
-  const titleClass = toClasses(PERSONA_TITLE_CLASS).find((value) =>
-    PERSONA_TITLE_MIN_REM_PATTERN.test(value)
-  );
-  assert.ok(titleClass, PERSONA_TITLE_CLASS);
-  const minRem = Number(PERSONA_TITLE_MIN_REM_PATTERN.exec(titleClass)?.[1]);
-  const fluidVw = Number(PERSONA_TITLE_VW_PATTERN.exec(titleClass)?.[1]);
-  const fontSizePx = Math.max(
-    minRem * ROOT_FONT_SIZE_PX,
-    (fluidVw * NARROWEST_VIEWPORT_PX) / VIEWPORT_WIDTH_PERCENT
-  );
-  const availableWidthPx = NARROWEST_VIEWPORT_PX - SLIDE_SIDE_PADDING_PX;
-  assert.ok(fontSizePx * LONGEST_FIRST_LINE_EM <= availableWidthPx, String(fontSizePx));
 });

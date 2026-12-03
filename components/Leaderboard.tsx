@@ -2,6 +2,8 @@ import Link from 'next/link';
 
 import LeaderboardFilters from '@/components/LeaderboardFilters';
 import LeaderboardRow from '@/components/LeaderboardRow';
+import Card from '@/components/ui/Card';
+import WrappedMark from '@/components/ui/WrappedMark';
 import { formatCount } from '@/lib/format-count';
 import {
   formatLaunchedMakers,
@@ -10,14 +12,16 @@ import {
   type RankedEntry,
 } from '@/lib/leaderboard';
 import { buildLeaderboardHref, type LeaderboardFilter } from '@/lib/leaderboard-links';
-import {
-  LEADERBOARD_CELL_X_CLASS,
-  LEADERBOARD_RANK_CELL_CLASS,
-  LEADERBOARD_TITLE_CLASS,
-} from '@/lib/leaderboard-styles';
+import { LEADERBOARD_LIST_CLASS, LEADERBOARD_TITLE_CLASS } from '@/lib/leaderboard-styles';
 import { HOME_PATH, WRAP_YOUR_OWN_LABEL } from '@/lib/profile-ui';
-import { getButtonClass, TEXT_LINK_CLASS } from '@/lib/ui-styles';
+import {
+  ACCENT_HIGHLIGHT_CLASS,
+  PUBLIC_SCREEN_CLASS,
+  SECONDARY_TEXT_CLASS,
+} from '@/lib/public-screen-styles';
+import { FOCUS_RING_CLASS, getButtonClass, TEXT_LINK_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
+import { WRAP_YEAR } from '@/lib/year';
 
 type TLeaderboardProps = {
   year: number;
@@ -29,34 +33,13 @@ type TLeaderboardProps = {
   matchCount: number;
 };
 
-const BRAND_LABEL = 'PH WRAPPED';
-const BRAND_MARK = '.';
 const TITLE = 'Leaderboard';
-const TABLE_CAPTION = 'Makers ranked for';
+const LIST_LABEL = 'Makers ranked for';
 const SHOW_ALL_LABEL = 'Show all';
-const COLUMN_LABELS = {
-  rank: 'Rank',
-  maker: 'Maker',
-  persona: 'Persona',
-  votes: 'Votes',
-  bestDay: 'Best day',
-  launches: 'Launches',
-};
-const MOBILE_METRIC_LABELS = {
-  votes: COLUMN_LABELS.votes,
-  rank: COLUMN_LABELS.bestDay,
-  launches: COLUMN_LABELS.launches,
-};
-const HEADER_TEXT_CLASS =
-  'pt-4 pb-3 text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/50';
-const HEADER_CELL_CLASS = cn(HEADER_TEXT_CLASS, LEADERBOARD_CELL_X_CLASS);
-const RANK_HEADER_CLASS = cn(HEADER_TEXT_CLASS, LEADERBOARD_RANK_CELL_CLASS);
-const STAT_HEADER_CLASS = cn(HEADER_CELL_CLASS, 'hidden text-right lg:table-cell');
 const PRIMARY_BUTTON_CLASS = getButtonClass('primary');
-const SHOW_ALL_LINK_CLASS = cn(
-  TEXT_LINK_CLASS,
-  'font-black text-ph decoration-ph/40 hover:text-ph/80'
-);
+const NOTE_CLASS = cn('text-xs font-semibold', SECONDARY_TEXT_CLASS);
+const HOME_LINK_CLASS = cn('self-start rounded-md', FOCUS_RING_CLASS);
+const SHOW_ALL_LINK_CLASS = cn(TEXT_LINK_CLASS, 'font-black text-persona-ink');
 
 const getEmptyYearMessage = (year: number): string =>
   `No one has wrapped ${year} yet. Be the first.`;
@@ -80,8 +63,8 @@ const Leaderboard = ({
   const isTruncated = matchCount > rows.length;
 
   const renderEmptyState = () => (
-    <div className='flex flex-col items-start gap-5 rounded-[22px] border border-white/8 bg-white/4 p-6'>
-      <p className='text-sm font-bold text-white/60'>
+    <Card className='flex flex-col items-start gap-5 p-6'>
+      <p className={cn('text-sm font-bold', SECONDARY_TEXT_CLASS)}>
         {isYearEmpty
           ? getEmptyYearMessage(year)
           : getEmptyPersonaMessage(year)}
@@ -98,67 +81,34 @@ const Leaderboard = ({
           {SHOW_ALL_LABEL}
         </Link>
       )}
-    </div>
+    </Card>
   );
 
-  const renderTable = () => (
-    <div className='overflow-hidden rounded-[22px] border border-white/8 bg-white/4'>
-      <table className='w-full table-fixed border-collapse lg:table-auto'>
-        <caption className='sr-only'>
-          {TABLE_CAPTION} {year}
-        </caption>
-        <thead>
-          <tr className='text-left'>
-            <th scope='col' className={RANK_HEADER_CLASS}>
-              {COLUMN_LABELS.rank}
-            </th>
-            <th scope='col' className={HEADER_CELL_CLASS}>
-              {COLUMN_LABELS.maker}
-            </th>
-            <th scope='col' className={cn(HEADER_CELL_CLASS, 'hidden lg:table-cell')}>
-              {COLUMN_LABELS.persona}
-            </th>
-            <th scope='col' className={STAT_HEADER_CLASS}>
-              {COLUMN_LABELS.votes}
-            </th>
-            <th scope='col' className={STAT_HEADER_CLASS}>
-              {COLUMN_LABELS.bestDay}
-            </th>
-            <th scope='col' className={STAT_HEADER_CLASS}>
-              {COLUMN_LABELS.launches}
-            </th>
-            <th scope='col' className={cn(HEADER_CELL_CLASS, 'w-20 text-right min-[400px]:w-24 lg:hidden')}>
-              {MOBILE_METRIC_LABELS[filter.sort]}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(entry => (
-            <LeaderboardRow key={entry.username} entry={entry} sort={filter.sort} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+  const renderList = () => (
+    <ol aria-label={`${LIST_LABEL} ${year}`} className={LEADERBOARD_LIST_CLASS}>
+      {rows.map(entry => (
+        <LeaderboardRow key={entry.username} entry={entry} sort={filter.sort} />
+      ))}
+    </ol>
   );
 
   return (
-    <main className='min-h-dvh select-text bg-black px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-white lg:px-10 lg:py-9'>
+    <main
+      className={cn(
+        PUBLIC_SCREEN_CLASS,
+        'select-text px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] lg:px-10 lg:py-9'
+      )}
+    >
       <div className='mx-auto flex w-full max-w-md flex-col gap-6 lg:grid lg:max-w-5xl lg:grid-cols-[240px_1fr] lg:items-start lg:gap-11'>
         <aside className='flex min-w-0 flex-col gap-6 lg:sticky lg:top-9'>
           <header className='flex flex-col gap-4'>
-            <Link
-              href={HOME_PATH}
-              className='self-start text-xs font-black italic tracking-tight'
-            >
-              {BRAND_LABEL}
-              <span className='text-ph'>{BRAND_MARK}</span>
+            <Link href={HOME_PATH} className={HOME_LINK_CLASS}>
+              <WrappedMark year={WRAP_YEAR} />
             </Link>
             <h1 className={LEADERBOARD_TITLE_CLASS}>
-              {TITLE} <span className='text-ph'>{year}</span>
+              {TITLE} <span className={ACCENT_HIGHLIGHT_CLASS}>{year}</span>
             </h1>
-            <p className='text-[11px] font-bold text-white/50'>
-              {formatLaunchedMakers(total, year)}
-            </p>
+            <p className={NOTE_CLASS}>{formatLaunchedMakers(total, year)}</p>
           </header>
 
           <LeaderboardFilters
@@ -175,11 +125,9 @@ const Leaderboard = ({
         </aside>
 
         <section className='flex min-w-0 flex-col gap-5'>
-          {rows.length === 0 ? renderEmptyState() : renderTable()}
+          {rows.length === 0 ? renderEmptyState() : renderList()}
           {isTruncated && (
-            <p className='text-[11px] font-bold text-white/50'>
-              {getTopLimitNote(rows.length, matchCount)}
-            </p>
+            <p className={NOTE_CLASS}>{getTopLimitNote(rows.length, matchCount)}</p>
           )}
           {!isYearEmpty && (
             <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'w-full sm:w-auto sm:self-start lg:hidden')}>

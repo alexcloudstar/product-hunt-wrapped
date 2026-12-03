@@ -6,6 +6,9 @@ import {
   getWrappedYearsLine,
   type CompareState,
 } from '@/lib/compare';
+import { SECONDARY_TEXT_CLASS } from '@/lib/profile-styles';
+import { CARD_CLASS } from '@/lib/ui-block-styles';
+import { cn } from '@/lib/utils';
 
 type NotReadyState = Exclude<CompareState, { status: 'ready' }>;
 
@@ -34,18 +37,18 @@ const CompareNotReady = ({ state }: TCompareNotReadyProps) => {
 
   return (
     <CompareShell heading={getCompareTitle(state.usernames)}>
-      <section className='rounded-[22px] border border-white/8 bg-white/4 p-6'>
+      <section className={cn(CARD_CLASS, 'p-6')}>
         <h2 className='text-lg font-black'>
           {isPending ? PENDING_TITLE : NO_SHARED_YEAR_TITLE}
         </h2>
         <ul className='mt-3 flex flex-col gap-1.5'>
           {getLines(state).map(line => (
-            <li key={line} className='text-sm font-bold text-white/70'>
+            <li key={line} className={cn('text-sm font-bold', SECONDARY_TEXT_CLASS)}>
               {line}
             </li>
           ))}
         </ul>
-        <p className='mt-4 text-xs text-white/50'>
+        <p className={cn('mt-4 text-xs', SECONDARY_TEXT_CLASS)}>
           {isPending ? PENDING_HINT : NO_SHARED_YEAR_HINT}
         </p>
       </section>

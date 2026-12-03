@@ -22,8 +22,15 @@ export const SHARE_CHIP_ROW_CLASS = 'flex w-full flex-wrap justify-center gap-3'
 
 export const SHARE_CHIP_CLASS = cn(getChipClass(false), 'whitespace-nowrap');
 
-export const PERSONA_TITLE_CLASS =
-  'text-[clamp(1.75rem,9vw,3rem)] font-black leading-tight tracking-tight text-balance';
+export const FINAL_CARD_LEAD_VARIANT: ButtonVariant = 'primary';
+
+export const FINAL_CARD_SUPPORT_VARIANT: ButtonVariant = 'secondary';
+
+export const SHARE_CARD_FRAME_CLASS = cn(FINAL_CARD_WIDTH_CLASS, 'bg-persona-tint p-4 text-persona-ink');
+
+export const SHARE_CARD_BODY_CLASS = 'flex flex-col gap-3 p-4';
+
+export const SHARE_CARD_MUTED_CLASS = 'text-xs font-semibold text-persona-ink/70';
 
 export function getFinalCardButtonClass(variant: ButtonVariant): string {
   return cn(getButtonClass(variant), 'flex-1 whitespace-nowrap');

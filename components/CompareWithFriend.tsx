@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type ChangeEvent, type FormEvent } from 'react';
 
 import { getFriendCompareTarget, type FriendCompareTarget } from '@/lib/compare';
+import { ERROR_TEXT_CLASS } from '@/lib/profile-styles';
 import { MAIN_ACTION_WIDTH_CLASS } from '@/lib/profile-ui';
 import { FOCUS_RING_CLASS, getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
@@ -24,7 +25,7 @@ const ERROR_MESSAGES: Record<RejectedStatus, string> = {
   self: 'Pick someone other than yourself.',
 };
 const INPUT_CLASS = cn(
-  'h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-[13px] font-bold text-white placeholder:text-white/50 lg:h-9',
+  'h-10 min-w-0 flex-1 rounded-xl border border-persona-ink/15 bg-white px-3 text-[13px] font-bold text-persona-ink placeholder:text-persona-ink/50 lg:h-9',
   FOCUS_RING_CLASS
 );
 
@@ -83,12 +84,12 @@ const CompareWithFriend = ({ username, className }: TCompareWithFriendProps) => 
               aria-describedby={error === null ? undefined : errorId}
               className={INPUT_CLASS}
             />
-            <button type='submit' className={getButtonClass('accent')}>
+            <button type='submit' className={getButtonClass('primary')}>
               {SUBMIT_LABEL}
             </button>
           </div>
           {error && (
-            <p id={errorId} role='alert' className='text-xs font-bold text-white/60'>
+            <p id={errorId} role='alert' className={ERROR_TEXT_CLASS}>
               {error}
             </p>
           )}
