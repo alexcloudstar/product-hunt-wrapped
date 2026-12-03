@@ -1,8 +1,13 @@
+import type { Metadata } from 'next';
+
 import { getMarqueeMakers } from '@/app/actions/leaderboard-data';
 import WrappedApp from '@/components/WrappedApp';
 import type { MarqueeMakers } from '@/lib/marquee';
 import { isAuthErrorCode, LOGIN_PATH } from '@/lib/oauth';
 import { getSessionToken } from '@/lib/session';
+import { HOME_PAGE_METADATA } from '@/lib/site-metadata';
+
+export const metadata: Metadata = HOME_PAGE_METADATA;
 
 type TPageProps = {
   searchParams: Promise<{ auth_error?: string | string[] }>;

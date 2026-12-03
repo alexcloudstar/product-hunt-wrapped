@@ -295,7 +295,11 @@ describe('getPublicShareText', () => {
 
 describe('getPublicPageTitle', () => {
   it('names the maker', () => {
-    assert.equal(getPublicPageTitle(USERNAME), "@alex's Product Hunt Wrapped");
+    assert.equal(getPublicPageTitle(USERNAME), '@alex on Product Hunt');
+  });
+
+  it('leaves the brand to the title template', () => {
+    assert.equal(getPublicPageTitle(USERNAME).includes('Wrapped'), false);
   });
 
   it('contains no em dash', () => {

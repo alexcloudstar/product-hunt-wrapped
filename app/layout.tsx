@@ -2,10 +2,17 @@ import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Sora } from 'next/font/google';
 
-import { SITE_OPEN_GRAPH, SITE_TITLE, SITE_TWITTER } from '@/lib/site-metadata';
+import {
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_OPEN_GRAPH_BASE,
+  SITE_ROOT_TITLE,
+  SITE_SHARE_DESCRIPTION,
+  SITE_TITLE,
+  SITE_TWITTER_BASE,
+} from '@/lib/site-metadata';
 import { SITE_ROOT_PATH, getSiteUrl } from '@/lib/site-url';
 import { cn } from '@/lib/utils';
-import { WRAP_YEAR } from '@/lib/year';
 import './globals.css';
 
 const soraFont = Sora({
@@ -16,27 +23,20 @@ const soraFont = Sora({
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
-  title: `${SITE_TITLE} | Your Maker Year in Review`,
-  description: `Discover your ${WRAP_YEAR} Product Hunt impact. Analyze your launches, upvotes, and global rankings with a personalized data-driven story.`,
-  keywords: [
-    'Product Hunt',
-    `Wrapped ${WRAP_YEAR}`,
-    'Maker Stats',
-    'ShipFast',
-    'Tech Trends',
-    'Startup Data',
-  ],
+  title: SITE_ROOT_TITLE,
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
   authors: [{ name: 'Alex Cloudstar' }],
   openGraph: {
-    ...SITE_OPEN_GRAPH,
+    ...SITE_OPEN_GRAPH_BASE,
     title: SITE_TITLE,
-    description: `I just generated my Product Hunt ${WRAP_YEAR} Maker Recap. Check out my stats!`,
+    description: SITE_SHARE_DESCRIPTION,
     url: SITE_ROOT_PATH,
   },
   twitter: {
-    ...SITE_TWITTER,
+    ...SITE_TWITTER_BASE,
     title: SITE_TITLE,
-    description: 'My year as a maker, visualized. Generate your PH Wrapped now.',
+    description: SITE_SHARE_DESCRIPTION,
   },
   robots: {
     index: true,

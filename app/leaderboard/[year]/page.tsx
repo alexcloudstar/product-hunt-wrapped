@@ -26,7 +26,7 @@ type TLeaderboardPageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-const getTitle = (year: number): string => `PH Wrapped Leaderboard ${year}`;
+const getTitle = (year: number): string => `Leaderboard ${year}`;
 const getDescription = (year: number): string =>
   `The top Product Hunt makers who launched in ${year}, ranked by votes, best day and launches.`;
 

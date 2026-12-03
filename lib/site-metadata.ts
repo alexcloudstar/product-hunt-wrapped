@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { SITE_ROOT_PATH } from './site-url';
 import { WRAP_YEAR } from './year';
 
 type OpenGraphMetadata = NonNullable<Metadata['openGraph']>;
@@ -14,18 +15,49 @@ type PageMetadataInput = {
 type PageMetadata = {
   title: string;
   description: string;
+  alternates: { canonical: string };
   openGraph: OpenGraphMetadata;
   twitter: TwitterMetadata;
 };
 
-export const SITE_TITLE = `Product Hunt Wrapped ${WRAP_YEAR}`;
-
 const SITE_NAME = 'PH Wrapped';
 const SITE_LOCALE = 'en_US';
 const SITE_CREATOR = '@alexcloudstar';
-const SITE_OG_IMAGE_PATH = '/og-image.jpg';
-const SITE_OG_IMAGE_SIZE = { width: 1200, height: 630 };
 const LARGE_IMAGE_CARD = 'summary_large_image';
+const TITLE_PLACEHOLDER = '%s';
+const SITE_OG_IMAGE_ROUTE = '/opengraph-image';
+const SITE_TWITTER_IMAGE_ROUTE = '/twitter-image';
+const SITE_STATS_SUMMARY = 'launches, upvotes, best day, persona and global rank';
+
+export const SITE_TITLE = `Product Hunt Wrapped ${WRAP_YEAR}`;
+export const SITE_HOME_TITLE = `${SITE_TITLE} | Your Maker Year in Review`;
+export const SITE_TITLE_TEMPLATE = `${TITLE_PLACEHOLDER} | ${SITE_NAME}`;
+export const SITE_DESCRIPTION = `Your ${WRAP_YEAR} on Product Hunt as a story: ${SITE_STATS_SUMMARY}.`;
+export const SITE_SHARE_DESCRIPTION = `See your ${WRAP_YEAR} on Product Hunt: ${SITE_STATS_SUMMARY}.`;
+export const SITE_KEYWORDS: string[] = [
+  'Product Hunt',
+  'Product Hunt Wrapped',
+  `Product Hunt Wrapped ${WRAP_YEAR}`,
+  `Wrapped ${WRAP_YEAR}`,
+  'Maker Stats',
+  'Product Hunt Leaderboard',
+];
+
+export const SITE_ROOT_TITLE = {
+  default: SITE_HOME_TITLE,
+  template: SITE_TITLE_TEMPLATE,
+} satisfies Metadata['title'];
+
+export const SITE_IMAGE_SIZE = { width: 1200, height: 630 };
+export const SITE_IMAGE_TAGLINE = 'Your maker year, ranked.';
+export const SITE_IMAGE_ALT = `${SITE_TITLE}. ${SITE_IMAGE_TAGLINE}`;
+
+export const HOME_PAGE_METADATA = {
+  alternates: { canonical: SITE_ROOT_PATH },
+} satisfies Metadata;
+
+export const getBrandedTitle = (title: string): string =>
+  SITE_TITLE_TEMPLATE.replace(TITLE_PLACEHOLDER, title);
 
 export const SITE_OPEN_GRAPH_BASE = {
   siteName: SITE_NAME,
@@ -35,7 +67,7 @@ export const SITE_OPEN_GRAPH_BASE = {
 
 export const SITE_OPEN_GRAPH = {
   ...SITE_OPEN_GRAPH_BASE,
-  images: [{ url: SITE_OG_IMAGE_PATH, ...SITE_OG_IMAGE_SIZE, alt: `${SITE_TITLE} Dashboard` }],
+  images: [{ url: SITE_OG_IMAGE_ROUTE, ...SITE_IMAGE_SIZE, alt: SITE_IMAGE_ALT }],
 } satisfies OpenGraphMetadata;
 
 export const SITE_TWITTER_BASE = {
@@ -45,23 +77,31 @@ export const SITE_TWITTER_BASE = {
 
 export const SITE_TWITTER = {
   ...SITE_TWITTER_BASE,
-  images: [SITE_OG_IMAGE_PATH],
+  images: [{ url: SITE_TWITTER_IMAGE_ROUTE, ...SITE_IMAGE_SIZE, alt: SITE_IMAGE_ALT }],
 } satisfies TwitterMetadata;
 
-export const getPageMetadata = ({ title, description, url }: PageMetadataInput): PageMetadata => ({
-  title,
-  description,
-  openGraph: { ...SITE_OPEN_GRAPH, title, description, url },
-  twitter: { ...SITE_TWITTER, title, description },
-});
+export const getPageMetadata = ({ title, description, url }: PageMetadataInput): PageMetadata => {
+  const brandedTitle = getBrandedTitle(title);
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { ...SITE_OPEN_GRAPH, title: brandedTitle, description, url },
+    twitter: { ...SITE_TWITTER, title: brandedTitle, description },
+  };
+};
 
 export const getPageMetadataWithOwnImages = ({
   title,
   description,
   url,
-}: PageMetadataInput): PageMetadata => ({
-  title,
-  description,
-  openGraph: { ...SITE_OPEN_GRAPH_BASE, title, description, url },
-  twitter: { ...SITE_TWITTER_BASE, title, description },
-});
+}: PageMetadataInput): PageMetadata => {
+  const brandedTitle = getBrandedTitle(title);
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { ...SITE_OPEN_GRAPH_BASE, title: brandedTitle, description, url },
+    twitter: { ...SITE_TWITTER_BASE, title: brandedTitle, description },
+  };
+};

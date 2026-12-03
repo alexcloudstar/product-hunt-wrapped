@@ -168,7 +168,7 @@ export function getPublicShareText(username: string, persona: Persona, year: num
 }
 
 export function getPublicPageTitle(username: string): string {
-  return `@${username}'s Product Hunt Wrapped`;
+  return `@${username} on Product Hunt`;
 }
 
 export function getPublicPageDescription(persona: Persona, year: number): string {
