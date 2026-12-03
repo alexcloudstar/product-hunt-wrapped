@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { Ref } from 'react';
 
 import { FINAL_CARD_WIDTH_CLASS } from '@/lib/final-card-styles';
-import type { ShareCardModel } from '@/lib/share';
+import { getAvatarAlt, type ShareCardModel } from '@/lib/share';
 import { cn } from '@/lib/utils';
 
 type TShareCardProps = {
@@ -38,7 +38,7 @@ const ShareCard = ({ model, avatarUrl, ref }: TShareCardProps) => {
           {avatarUrl && (
             <Image
               src={avatarUrl}
-              alt=''
+              alt={getAvatarAlt(handle)}
               width={AVATAR_SIZE}
               height={AVATAR_SIZE}
               unoptimized

@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 const LOGOUT_PATH = '/api/auth/logout';
 const SIGN_OUT_LABEL = 'Sign out';
 const SIGN_IN_LINK_LABEL = 'Sign in';
+const REMOVE_STATS_LOG_MESSAGE = 'Remove stats failed';
 
 type RemoveFailure = { message: string; needsSignIn: boolean };
 
@@ -60,7 +61,7 @@ const AccountActions = ({
         setRemoveFailure(toRemoveFailure(result.error));
       }
     } catch (err) {
-      console.error('Remove stats failed', err);
+      console.error(REMOVE_STATS_LOG_MESSAGE, err);
       setRemoveFailure(THROWN_REMOVE_FAILURE);
     } finally {
       setIsRemovingStats(false);
@@ -89,22 +90,30 @@ const AccountActions = ({
           </button>
         )}
       </div>
-      {removeFailure && (
-        <div role='alert' className='mt-3 text-xs font-bold text-red-500'>
-          {removeFailure.message}
-          {needsSignIn && (
-            <>
-              {' '}
-              <a
-                href={loginPath}
-                className='inline-flex items-center py-1 underline underline-offset-4'
-              >
-                {SIGN_IN_LINK_LABEL}
-              </a>
-            </>
-          )}
-        </div>
-      )}
+      <div
+        role='status'
+        className={cn(
+          'mt-3 text-xs font-bold text-red-500',
+          removeFailure === null && 'sr-only'
+        )}
+      >
+        {removeFailure && (
+          <>
+            {removeFailure.message}
+            {needsSignIn && (
+              <>
+                {' '}
+                <a
+                  href={loginPath}
+                  className='inline-flex items-center py-1 underline underline-offset-4'
+                >
+                  {SIGN_IN_LINK_LABEL}
+                </a>
+              </>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 };
