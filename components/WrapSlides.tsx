@@ -8,6 +8,7 @@ import PersonaReveal from '@/components/PersonaReveal';
 import ProductDetail from '@/components/ProductDetail';
 import SupportedProducts from '@/components/SupportedProducts';
 import YearCompare from '@/components/YearCompare';
+import type { RevealFailure } from '@/lib/feedback-messages';
 import { getNarrative, type Persona } from '@/lib/personas';
 import { getGlobalRank, getShareLinkPath } from '@/lib/share';
 import { SLIDE } from '@/lib/story-state';
@@ -32,6 +33,8 @@ type TWrapSlidesProps = {
   onReset: () => void;
   account: WrapAccount | null;
   revealedYears: number[];
+  revealFailure: RevealFailure | null;
+  onRetryReveal: () => void;
 };
 
 const WrapSlides = ({
@@ -47,6 +50,8 @@ const WrapSlides = ({
   onReset,
   account,
   revealedYears,
+  revealFailure,
+  onRetryReveal,
 }: TWrapSlidesProps) => {
   const { profile } = data;
 
@@ -172,6 +177,8 @@ const WrapSlides = ({
         isStatsRemoved={isStatsRemoved}
         onStatsRemoved={onStatsRemoved}
         onReset={onReset}
+        revealFailure={revealFailure}
+        onRetryReveal={onRetryReveal}
       />
     );
   }

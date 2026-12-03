@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import type { WrapAccount } from './ph-response';
 import type { Persona } from './personas';
 import {
+  getAvatarAlt,
   getGlobalRank,
   getIntentText,
   getPublicPageDescription,
@@ -323,5 +324,11 @@ describe('getWrappedYearsLabel', () => {
 
   it('uses the plural for several years', () => {
     assert.equal(getWrappedYearsLabel(3), 'Wrapped 3 years');
+  });
+});
+
+describe('getAvatarAlt', () => {
+  it('names whose avatar it is', () => {
+    assert.equal(getAvatarAlt('@maker'), 'Avatar of @maker');
   });
 });
