@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getLaunchListToggleLabel, getLaunchRows } from './launch-list';
+import {
+  LAUNCH_LIST_HEADER_CLASS,
+  getLaunchListToggleLabel,
+  getLaunchRows,
+} from './launch-list';
 import { getYearStats, type Launch } from './year-stats';
+
+const MIN_TEXT_ALPHA = 50;
+
+describe('LAUNCH_LIST_HEADER_CLASS', () => {
+  it('keeps header text at white/50 or brighter on black', () => {
+    const alphas = [...LAUNCH_LIST_HEADER_CLASS.matchAll(/text-white\/(\d+)/g)].map(
+      (match) => Number(match[1])
+    );
+    assert.ok(alphas.length > 0);
+    for (const alpha of alphas) assert.ok(alpha >= MIN_TEXT_ALPHA, `text-white/${alpha}`);
+  });
+});
 
 const YEAR = 2025;
 

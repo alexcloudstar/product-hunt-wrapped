@@ -2,7 +2,11 @@ import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
 
 import { formatCount } from '@/lib/format-count';
-import { getLaunchListToggleLabel, type LaunchRow } from '@/lib/launch-list';
+import {
+  getLaunchListToggleLabel,
+  LAUNCH_LIST_HEADER_CLASS,
+  type LaunchRow,
+} from '@/lib/launch-list';
 import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
@@ -17,8 +21,7 @@ const COLUMN_LABELS = {
   comments: 'Comments',
   bestDay: 'Best day',
 };
-const HEADER_CELL_CLASS =
-  'pb-1.5 text-right text-[8px] font-extrabold uppercase tracking-[0.08em] text-white/35';
+const HEADER_CELL_CLASS = LAUNCH_LIST_HEADER_CLASS;
 const NUMBER_CELL_CLASS = 'py-1.5 pl-1 text-right text-xs font-bold tabular-nums';
 const PRODUCT_LINK_CLASS =
   'break-words text-xs font-bold text-white/85 underline underline-offset-4 decoration-white/20 transition-colors hover:text-white';

@@ -10,6 +10,9 @@ export type LaunchRow = {
   bestDayLabel: string;
 };
 
+export const LAUNCH_LIST_HEADER_CLASS =
+  'pb-1.5 text-right text-[8px] font-extrabold uppercase tracking-[0.08em] text-white/50';
+
 const NO_RANK_LABEL = '-';
 const SINGLE_LAUNCH_COUNT = 1;
 const SEE_VERB = 'See';
