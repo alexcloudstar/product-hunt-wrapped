@@ -33,6 +33,8 @@ test('returns arbitrary opacity suffixes whole', () => {
 test('exported patterns carry no global flag so test() is stateless', () => {
   for (const pattern of LEGACY_CLASS_PATTERNS) {
     assert.equal(pattern.global, false, String(pattern));
-    assert.equal(pattern.test('bg-black'), pattern.test('bg-black'));
   }
+  const [backgroundBlackPattern] = LEGACY_CLASS_PATTERNS;
+  assert.equal(backgroundBlackPattern.test('bg-black'), true);
+  assert.equal(backgroundBlackPattern.test('bg-black'), true);
 });

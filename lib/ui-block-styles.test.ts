@@ -1,37 +1,51 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import * as blockStyles from './ui-block-styles';
 import {
-  BADGE_CLASS,
   CARD_CLASS,
   PERSONA_CHIP_CLASS,
   RANK_ROW_TITLE_CLASS,
-  STAT_GRID_CLASS,
   STAT_VALUE_CLASS,
-  WRAPPED_MARK_CLASS,
   getPersonaIconTileClass,
   getRankRowClass,
   getUpvoteBoxClass,
 } from './ui-block-styles';
 import { findLegacyClasses } from './legacy-classes';
 
+const MIN_SWEPT_STYLE_COUNT = 20;
+const STYLE_FUNCTION_VARIANTS: unknown[] = [true, false, 'sm', 'lg'];
+
+type StyleFunction = (variant: never) => string;
+
 const toClasses = (value: string): string[] => value.split(' ');
 
-const ALL_BLOCK_STYLES = [
-  BADGE_CLASS,
-  CARD_CLASS,
-  PERSONA_CHIP_CLASS,
-  RANK_ROW_TITLE_CLASS,
-  STAT_GRID_CLASS,
-  STAT_VALUE_CLASS,
-  WRAPPED_MARK_CLASS,
-  getPersonaIconTileClass('sm'),
-  getPersonaIconTileClass('lg'),
-  getRankRowClass(true),
-  getRankRowClass(false),
-  getUpvoteBoxClass(true),
-  getUpvoteBoxClass(false),
-];
+const flattenStyles = (exported: unknown): string[] => {
+  if (typeof exported === 'string') {
+    return [exported];
+  }
+  if (typeof exported === 'function') {
+    return STYLE_FUNCTION_VARIANTS.map((variant) =>
+      (exported as StyleFunction)(variant as never),
+    );
+  }
+  if (typeof exported === 'object' && exported !== null) {
+    return Object.values(exported).flatMap(flattenStyles);
+  }
+  return [];
+};
+
+const ALL_BLOCK_STYLES = Object.values(blockStyles).flatMap(flattenStyles);
+
+test('the sweep reaches every exported style string, function and record', () => {
+  assert.ok(ALL_BLOCK_STYLES.length >= MIN_SWEPT_STYLE_COUNT);
+  for (const styles of ALL_BLOCK_STYLES) {
+    assert.equal(typeof styles, 'string');
+  }
+  for (const [name, exported] of Object.entries(blockStyles)) {
+    assert.ok(flattenStyles(exported).length > 0, name);
+  }
+});
 
 test('no block style carries a legacy dark-theme class', () => {
   for (const styles of ALL_BLOCK_STYLES) {
