@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
+import LaunchList from '@/components/LaunchList';
 import YearCard, { type YearCardVariant } from '@/components/YearCard';
 import YearTabs from '@/components/YearTabs';
 import { PAST_YEARS_LABEL } from '@/lib/profile-ui';
@@ -12,6 +13,10 @@ type TYearsPanelProps = {
   pastVariant: YearCardVariant;
   renderAction?: (model: YearCardModel) => ReactNode;
 };
+
+const renderLaunchList = ({ summary, launchRows }: YearCardModel) => (
+  <LaunchList key={summary.year} year={summary.year} rows={launchRows ?? []} />
+);
 
 const YearsPanel = ({
   models,
@@ -38,6 +43,7 @@ const YearsPanel = ({
           model={tabModel}
           variant='full'
           action={renderAction?.(tabModel)}
+          launchList={renderLaunchList(tabModel)}
         />
       </div>
 
@@ -46,6 +52,7 @@ const YearsPanel = ({
           model={featuredModel}
           variant='full'
           action={renderAction?.(featuredModel)}
+          launchList={renderLaunchList(featuredModel)}
         />
         {pastModels.length > 0 && (
           <div>
@@ -59,6 +66,7 @@ const YearsPanel = ({
                   model={model}
                   variant={pastVariant}
                   action={renderAction?.(model)}
+                  launchList={renderLaunchList(model)}
                 />
               ))}
             </div>

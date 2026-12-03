@@ -1,3 +1,4 @@
+import { getLaunchRows, type LaunchRow } from './launch-list';
 import { selectPersona, type Persona } from './personas';
 import { getProfileYears } from './profile-years';
 import { getYearStats, type Launch } from './year-stats';
@@ -8,6 +9,7 @@ export type YearCardModel = {
   persona: Persona | null;
   isCurrentYear: boolean;
   isTeased: boolean;
+  launchRows?: LaunchRow[];
 };
 
 type ProfileViewInput = {
@@ -48,6 +50,7 @@ export function getProfileView({
       persona: isTeased ? null : selectPersona(summary),
       isCurrentYear,
       isTeased,
+      launchRows: isTeased ? [] : getLaunchRows(stats.launches),
     };
   });
 }
