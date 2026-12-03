@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { formatCount } from '@/lib/format-count';
 import { getPersonaLabel, type RankedEntry } from '@/lib/leaderboard';
 import type { LeaderboardSort } from '@/lib/leaderboard-links';
+import {
+  LEADERBOARD_CELL_X_CLASS,
+  LEADERBOARD_RANK_CELL_CLASS,
+} from '@/lib/leaderboard-styles';
 import { getPublicProfilePath } from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
 
@@ -18,7 +22,8 @@ const AVATAR_SIZE = 32;
 const PODIUM_LAST_RANK = 3;
 const NO_VALUE_LABEL = '-';
 const USERNAME_PREFIX = '@';
-const CELL_CLASS = 'px-3 py-2.5 align-middle';
+const CELL_VERTICAL_CLASS = 'py-3 align-middle';
+const CELL_CLASS = cn(CELL_VERTICAL_CLASS, LEADERBOARD_CELL_X_CLASS);
 const STAT_CELL_CLASS = cn(CELL_CLASS, 'hidden text-right font-black tabular-nums lg:table-cell');
 
 const formatRank = (rank: number | null): string =>
@@ -40,8 +45,9 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
     <tr className='border-t border-white/5 first:border-t-0'>
       <td
         className={cn(
-          CELL_CLASS,
-          'w-10 text-sm font-black italic tabular-nums',
+          CELL_VERTICAL_CLASS,
+          LEADERBOARD_RANK_CELL_CLASS,
+          'text-sm font-black italic tabular-nums',
           isPodium ? 'text-[#FF6154]' : 'text-white/50'
         )}
       >

@@ -6,7 +6,7 @@ type TProgressBarProps = {
 };
 
 const ProgressBar = ({ current, total }: TProgressBarProps) => (
-  <div className='absolute top-6 left-6 right-6 flex gap-1 z-50'>
+  <div className='absolute top-6 left-6 right-6 flex gap-1.5 z-50'>
     {Array.from({ length: total + 1 }).map((_, i) => (
       <div
         key={i}

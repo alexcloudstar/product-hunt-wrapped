@@ -32,7 +32,7 @@ const AccountAge: React.FC<AccountAgeProps> = ({ createdAt }) => {
     getAccountAgeStats(createdAt);
 
   return (
-    <div className='text-center flex flex-col items-center justify-center space-y-6'>
+    <div className='text-center flex flex-col items-center justify-center space-y-8'>
       <div className='relative'>
         <div className='absolute inset-0 bg-[#FF6154]/20 blur-2xl rounded-full' />
         <div className='relative w-20 h-20 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-center rotate-3'>
@@ -40,7 +40,7 @@ const AccountAge: React.FC<AccountAgeProps> = ({ createdAt }) => {
         </div>
       </div>
 
-      <div className='space-y-2'>
+      <div className='space-y-3'>
         <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px] opacity-80'>
           The Beginning
         </div>
@@ -60,8 +60,8 @@ const AccountAge: React.FC<AccountAgeProps> = ({ createdAt }) => {
         </h2>
       </div>
 
-      <div className='bg-white/5 border border-white/10 px-6 py-4 rounded-2xl backdrop-blur-md'>
-        <p className='text-white/50 text-[10px] font-bold uppercase tracking-widest mb-1'>
+      <div className='bg-white/5 border border-white/10 px-7 py-5 rounded-2xl backdrop-blur-md'>
+        <p className='text-white/50 text-[10px] font-bold uppercase tracking-widest mb-2'>
           Member Since
         </p>
         <p className='text-lg font-black italic uppercase'>{joinedDate}</p>

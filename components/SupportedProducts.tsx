@@ -23,7 +23,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
   const tier = getTier(count);
 
   return (
-    <div className='text-center flex flex-col items-center justify-center space-y-8'>
+    <div className='text-center flex flex-col items-center justify-center space-y-10'>
       <motion.div
         animate={{ scale: [1, 1.1, 1] }}
         transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
@@ -45,7 +45,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
         </div>
       </motion.div>
 
-      <div className='space-y-2'>
+      <div className='space-y-3'>
         <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px]'>
           Community Karma
         </div>
@@ -57,9 +57,9 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
         </div>
       </div>
 
-      <div className='flex flex-col items-center gap-4'>
+      <div className='flex flex-col items-center gap-5'>
         <div className='h-[1px] w-12 bg-white/20' />
-        <div className='space-y-1'>
+        <div className='space-y-2'>
           <p className='text-[10px] font-black uppercase text-white/50 tracking-widest'>
             Your Maker Identity
           </p>

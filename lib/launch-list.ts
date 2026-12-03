@@ -7,19 +7,21 @@ export type LaunchRow = {
   url: string;
   upvotes: number;
   comments: number;
-  bestDayLabel: string;
+  bestDayLabel: string | null;
 };
 
-export const LAUNCH_LIST_HEADER_CLASS =
-  'pb-1.5 text-right text-[8px] font-extrabold uppercase tracking-[0.08em] text-white/50';
+export const LAUNCH_LIST_MUTED_CLASS = 'text-white/50';
 
-const NO_RANK_LABEL = '-';
-const SINGLE_LAUNCH_COUNT = 1;
+const SINGLE_COUNT = 1;
 const SEE_VERB = 'See';
 const HIDE_VERB = 'Hide';
+const META_SEPARATOR = ' · ';
 
-const formatBestDay = (rank: number | null): string =>
-  rank === null ? NO_RANK_LABEL : `#${rank}`;
+const formatBestDay = (rank: number | null): string | null =>
+  rank === null ? null : `#${rank}`;
+
+const formatCountWithNoun = (count: number, singular: string, plural: string): string =>
+  `${formatCount(count)} ${count === SINGLE_COUNT ? singular : plural}`;
 
 export function getLaunchRows(launches: Launch[]): LaunchRow[] {
   return launches.map((launch) => ({
@@ -32,8 +34,17 @@ export function getLaunchRows(launches: Launch[]): LaunchRow[] {
   }));
 }
 
+export function getLaunchMetaLabel({
+  upvotes,
+  comments,
+}: Pick<LaunchRow, 'upvotes' | 'comments'>): string {
+  return [
+    formatCountWithNoun(upvotes, 'upvote', 'upvotes'),
+    formatCountWithNoun(comments, 'comment', 'comments'),
+  ].join(META_SEPARATOR);
+}
+
 export function getLaunchListToggleLabel(count: number, isOpen: boolean): string {
   const verb = isOpen ? HIDE_VERB : SEE_VERB;
-  const noun = count === SINGLE_LAUNCH_COUNT ? 'launch' : 'launches';
-  return `${verb} the ${formatCount(count)} ${noun}`;
+  return `${verb} the ${formatCountWithNoun(count, 'launch', 'launches')}`;
 }

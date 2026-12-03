@@ -36,7 +36,7 @@ const ProfileIdentity = ({
 
   return (
     <div className={PROFILE_SIDEBAR_CLASS}>
-      <header className='order-1 flex items-center gap-3 lg:order-none lg:flex-col lg:items-start lg:gap-3.5'>
+      <header className='order-1 flex items-center gap-4 lg:order-none lg:flex-col lg:items-start lg:gap-4'>
         {profileImage ? (
           <Image
             src={profileImage}
@@ -53,11 +53,11 @@ const ProfileIdentity = ({
           <h1 className='truncate text-base font-black lg:text-[22px]'>
             {name}
           </h1>
-          <p className='text-[11px] font-bold text-white/50 lg:text-xs'>
+          <p className='mt-0.5 text-[11px] font-bold text-white/50 lg:text-xs'>
             @{username}
           </p>
           {headline && (
-            <p className='mt-1 text-xs text-white/50 lg:mt-4'>{headline}</p>
+            <p className='mt-1.5 text-xs text-white/50 lg:mt-5'>{headline}</p>
           )}
         </div>
       </header>

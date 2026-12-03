@@ -9,6 +9,7 @@ import { PNG_MIME_TYPE, type ShareImage } from '@/components/useShareImage';
 import { useShareMessage } from '@/components/useShareMessage';
 import {
   FINAL_CARD_ACTIONS_CLASS,
+  FINAL_CARD_SECTION_GAP_CLASS,
   FINAL_CARD_WIDTH_CLASS,
   SHARE_CHIP_CLASS,
   getFinalCardButtonClass,
@@ -166,7 +167,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
       <ShareIntentLinks
         text={getIntentText(model)}
         url={model.linkUrl}
-        className={cn(FINAL_CARD_WIDTH_CLASS, 'mt-2')}
+        className={cn(FINAL_CARD_WIDTH_CLASS, FINAL_CARD_SECTION_GAP_CLASS)}
       >
         {canShareFiles && (
           <button
@@ -179,12 +180,15 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
           </button>
         )}
       </ShareIntentLinks>
-      <ShareStatus message={shareMessage} className={cn(FINAL_CARD_WIDTH_CLASS, 'mt-2')} />
+      <ShareStatus
+        message={shareMessage}
+        className={cn(FINAL_CARD_WIDTH_CLASS, FINAL_CARD_SECTION_GAP_CLASS)}
+      />
       {isManualCopyVisible && (
         <ManualCopyField
           label={LABELS.manualCopy}
           text={resultText}
-          className={cn(FINAL_CARD_WIDTH_CLASS, 'mt-2')}
+          className={cn(FINAL_CARD_WIDTH_CLASS, FINAL_CARD_SECTION_GAP_CLASS)}
         />
       )}
     </>

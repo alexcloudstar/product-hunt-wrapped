@@ -22,17 +22,33 @@ describe('profile layout classes', () => {
     assert.ok(!toClasses(PROFILE_SIDEBAR_CLASS).includes('lg:justify-between'));
   });
 
-  it('groups footer links in one tight wrapped row', () => {
+  it('spaces the page sections one step wider than the base rhythm', () => {
+    const classes = toClasses(PROFILE_LAYOUT_CLASS);
+    assert.ok(classes.includes('gap-6'));
+    assert.ok(classes.includes('lg:gap-11'));
+    assert.ok(toClasses(PROFILE_SIDEBAR_CLASS).includes('lg:gap-6'));
+  });
+
+  it('groups footer links in one wrapped row with room between them', () => {
     const classes = toClasses(PROFILE_LINKS_CLASS);
     assert.ok(classes.includes('flex-wrap'));
-    assert.ok(classes.includes('gap-x-4'));
-    assert.ok(classes.includes('gap-y-1'));
+    assert.ok(classes.includes('gap-x-5'));
+    assert.ok(classes.includes('gap-y-1.5'));
   });
 
   it('packs stats in a content-sized row on wide cards', () => {
     const classes = toClasses(STAT_GRID_CLASS);
     assert.ok(classes.includes('grid-cols-3'));
     assert.ok(classes.includes('@xl:flex'));
+  });
+
+  it('gives the stat grid roomy margins and gaps', () => {
+    const classes = toClasses(STAT_GRID_CLASS);
+    assert.ok(classes.includes('my-5'));
+    assert.ok(classes.includes('gap-x-3'));
+    assert.ok(classes.includes('gap-y-5'));
+    assert.ok(classes.includes('@xl:gap-x-10'));
+    assert.ok(classes.includes('@xl:gap-y-4'));
   });
 
   it('stretches the main action on phones and sizes it to content on desktop', () => {

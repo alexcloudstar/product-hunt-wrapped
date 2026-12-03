@@ -109,7 +109,7 @@ const ProfileScreen = ({
   return (
     <motion.div
       exit={{ opacity: 0 }}
-      className='min-h-dvh select-text px-[18px] pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:px-9 lg:py-7'
+      className='min-h-dvh select-text px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] lg:px-10 lg:py-9'
     >
       <div className={PROFILE_LAYOUT_CLASS}>
         {wrapData && account ? (
