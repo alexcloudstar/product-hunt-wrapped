@@ -40,7 +40,7 @@ const SORT_NAV_LABEL = 'Sort by';
 const PERSONA_NAV_LABEL = 'Persona';
 const ALL_PERSONAS_LABEL = 'All';
 const GROUP_LABEL_CLASS =
-  'mb-2 text-[9px] font-black uppercase tracking-[0.3em] text-white/50';
+  'mb-3 text-[9px] font-black uppercase tracking-[0.3em] text-white/50';
 const PERSONA_LABEL_CLASS = 'min-w-0 truncate';
 const PERSONA_SHARE_CLASS = 'shrink-0 opacity-60';
 
@@ -67,7 +67,7 @@ const LeaderboardFilters = ({
   const isAllSelected = filter.persona === null;
 
   return (
-    <div className='flex flex-col gap-4'>
+    <div className='flex flex-col gap-6'>
       <FilterGroup label={YEAR_NAV_LABEL}>
         {years.map(entry => {
           const isSelected = entry.year === year;

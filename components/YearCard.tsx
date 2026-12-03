@@ -94,14 +94,14 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
   return (
     <article
       className={cn(
-        '@container rounded-[22px] border p-4',
-        isFull && 'p-5',
+        '@container rounded-[22px] border p-5',
+        isFull && 'p-6',
         isCurrentYear
           ? 'border-[#FF6154]/40 bg-gradient-to-br from-[#FF6154]/25 to-[#FF6154]/5'
           : 'border-white/8 bg-white/4'
       )}
     >
-      <div className='flex items-start justify-between gap-3'>
+      <div className='flex items-start justify-between gap-4'>
         <h2
           className={cn(
             'font-black italic tracking-tighter leading-none',
@@ -124,10 +124,10 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
 
       {isTeased ? (
         <>
-          <div className='mt-5 text-6xl font-black tracking-tighter leading-none'>
+          <div className='mt-6 text-6xl font-black tracking-tighter leading-none'>
             {formatCount(summary.launches)}
           </div>
-          <div className={cn(STAT_LABEL_CLASS, 'mt-1')}>
+          <div className={cn(STAT_LABEL_CLASS, 'mt-1.5')}>
             {LAUNCHES_SO_FAR_LABEL}
           </div>
           <StatGrid stats={TEASED_STATS} />
@@ -137,7 +137,7 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
         <>
           <StatGrid stats={getSummaryStats(summary, variant)} />
           {model.comparison && (
-            <p className='-mt-1 mb-3 text-xs font-bold text-white/60'>
+            <p className='-mt-1 mb-4 text-xs font-bold text-white/60'>
               {getCompareLine(model.comparison)}
             </p>
           )}
@@ -146,13 +146,13 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
               <p className='text-xs font-extrabold italic text-[#FF6154]'>
                 {persona.name}
               </p>
-              <p className='mt-1 text-xs text-white/50'>{persona.desc}</p>
+              <p className='mt-1.5 text-xs text-white/50'>{persona.desc}</p>
             </div>
           )}
         </>
       )}
 
-      {action && <div className='mt-4'>{action}</div>}
+      {action && <div className='mt-5'>{action}</div>}
       {launchList}
     </article>
   );

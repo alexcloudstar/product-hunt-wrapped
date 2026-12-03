@@ -32,15 +32,15 @@ const ProfileSkeleton = ({
     <div className={PROFILE_SIDEBAR_CLASS}>
       <header
         aria-hidden='true'
-        className='order-1 flex items-center gap-3 lg:order-none lg:flex-col lg:items-start lg:gap-3.5'
+        className='order-1 flex items-center gap-4 lg:order-none lg:flex-col lg:items-start lg:gap-4'
       >
         <div
           className={cn(PULSE_CLASS, 'size-12 shrink-0 rounded-full lg:size-16')}
         />
-        <div className='flex min-w-0 flex-1 flex-col gap-2 lg:w-full'>
+        <div className='flex min-w-0 flex-1 flex-col gap-2.5 lg:w-full'>
           <div className={cn(PULSE_CLASS, 'h-4 w-32 lg:h-6 lg:w-40')} />
           <div className={cn(PULSE_CLASS, 'h-3 w-20')} />
-          <div className={cn(PULSE_CLASS, 'h-3 w-full max-w-48 lg:mt-3')} />
+          <div className={cn(PULSE_CLASS, 'h-3 w-full max-w-48 lg:mt-4')} />
         </div>
       </header>
 
@@ -54,26 +54,26 @@ const ProfileSkeleton = ({
     </div>
 
     <section className='order-2 lg:order-none' aria-busy={loadError === null}>
-      <article className='@container rounded-[22px] border border-[#FF6154]/40 bg-gradient-to-br from-[#FF6154]/25 to-[#FF6154]/5 p-5'>
+      <article className='@container rounded-[22px] border border-[#FF6154]/40 bg-gradient-to-br from-[#FF6154]/25 to-[#FF6154]/5 p-6'>
         <h2 className='text-4xl font-black italic tracking-tighter leading-none @xl:text-5xl'>
           {year}
         </h2>
         <div aria-hidden='true'>
-          <div className={cn(PULSE_CLASS, 'mt-5 h-14 w-24')} />
-          <div className={cn(PULSE_CLASS, 'mt-2 h-2 w-20')} />
+          <div className={cn(PULSE_CLASS, 'mt-6 h-14 w-24')} />
+          <div className={cn(PULSE_CLASS, 'mt-2.5 h-2 w-20')} />
           <div className={STAT_GRID_CLASS}>
             {Array.from({ length: STAT_PLACEHOLDER_COUNT }, (_, index) => (
               <div key={index} className={cn(PULSE_CLASS, 'h-8 @xl:w-16')} />
             ))}
           </div>
         </div>
-        <div className='mt-4'>{action}</div>
+        <div className='mt-5'>{action}</div>
       </article>
 
       {loadError && (
         <div
           role='alert'
-          className='mt-4 flex flex-col items-center gap-2 lg:items-start'
+          className='mt-5 flex flex-col items-center gap-3 lg:items-start'
         >
           <p className='text-xs font-bold text-red-500'>{loadError}</p>
           <button

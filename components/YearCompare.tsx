@@ -26,29 +26,29 @@ const TREND_ICON: Record<Trend, LucideIcon> = {
 
 const YearCompare = ({ year, comparison }: TYearCompareProps) => (
   <div className='text-center'>
-    <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px] mb-[clamp(0.5rem,2dvh,1rem)]'>
+    <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px] mb-[clamp(0.75rem,3dvh,1.25rem)]'>
       {KICKER_LABEL}
     </div>
     <h2 className='text-3xl font-black italic uppercase leading-none tracking-tighter'>
       {TITLE_LABEL} <span className='text-[#FF6154]'>{comparison.previousYear}</span>
     </h2>
-    <p className={cn('mt-2 font-bold uppercase text-xs tracking-widest', COMPARE_MUTED_TEXT_CLASS)}>
+    <p className={cn('mt-3 font-bold uppercase text-xs tracking-widest', COMPARE_MUTED_TEXT_CLASS)}>
       {year} vs {comparison.previousYear}
     </p>
 
-    <ul className='mt-[clamp(1rem,4dvh,2rem)] space-y-3'>
+    <ul className='mt-[clamp(1.25rem,5dvh,2.5rem)] space-y-4'>
       {getHighlightMetrics(comparison).map(metric => {
         const TrendIcon = TREND_ICON[metric.trend];
         return (
           <li
             key={metric.label}
-            className='flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left'
+            className='flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-5 py-3.5 text-left'
           >
             <div className='min-w-0'>
               <div className={cn('font-bold uppercase text-[10px] tracking-widest', COMPARE_MUTED_TEXT_CLASS)}>
                 {metric.label}
               </div>
-              <div className='text-3xl font-black leading-none tracking-tight break-words'>
+              <div className='mt-1 text-3xl font-black leading-none tracking-tight break-words'>
                 {metric.value}
               </div>
             </div>

@@ -100,16 +100,16 @@ const WrapSlides = ({
       <div className='text-center'>
         <Globe
           size={80}
-          className='mx-auto mb-8 text-[#FF6154] animate-pulse'
+          className='mx-auto mb-10 text-[#FF6154] animate-pulse'
         />
         <div className='text-rank font-black italic'>
           {headlineRank !== null ? `#${headlineRank}` : NO_VALUE_LABEL}
         </div>
-        <div className='text-white/50 font-bold uppercase tracking-widest mt-4 text-xs'>
+        <div className='text-white/50 font-bold uppercase tracking-widest mt-5 text-xs'>
           {headlineLabel} ({bestLaunch?.name ?? NO_VALUE_LABEL})
         </div>
         {hasSecondaryRank && (
-          <div className='text-white/50 font-bold uppercase tracking-widest mt-2 text-xs'>
+          <div className='text-white/50 font-bold uppercase tracking-widest mt-3 text-xs'>
             {GLOBAL_YEARLY_RANK_LABEL} #{yearlyRank}
           </div>
         )}
@@ -135,14 +135,14 @@ const WrapSlides = ({
   if (slideType === SLIDE.personaTrigger) {
     return (
       <div className='text-center'>
-        <div className='text-white/50 mb-10 text-sm font-medium uppercase tracking-widest leading-relaxed px-4'>
+        <div className='text-white/50 mb-12 text-sm font-medium uppercase tracking-widest leading-relaxed px-4'>
           &quot;{getNarrative(profile.username, stats.year)}&quot;
         </div>
-        <div className='w-24 h-24 bg-white/5 border border-white/10 rounded-full flex items-center justify-center mx-auto mb-6'>
+        <div className='w-24 h-24 bg-white/5 border border-white/10 rounded-full flex items-center justify-center mx-auto mb-8'>
           <Fingerprint size={40} className='text-[#FF6154]' />
         </div>
         <h2 className='text-2xl font-black italic'>REVEAL MY PERSONA</h2>
-        <p className='text-[10px] text-white/50 mt-4 uppercase font-bold tracking-[0.2em] animate-bounce'>
+        <p className='text-[10px] text-white/50 mt-5 uppercase font-bold tracking-[0.2em] animate-bounce'>
           Tap to analyze
         </p>
       </div>

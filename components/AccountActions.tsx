@@ -69,7 +69,7 @@ const AccountActions = ({
 
   return (
     <div className={cn('flex flex-col items-center', className)}>
-      <div className='flex flex-wrap items-center justify-center gap-x-4 gap-y-1'>
+      <div className='flex flex-wrap items-center justify-center gap-x-4 gap-y-2'>
         <form action={LOGOUT_PATH} method='post' className='flex'>
           <button type='submit' className={TEXT_LINK_CLASS}>
             {SIGN_OUT_LABEL}
@@ -90,7 +90,7 @@ const AccountActions = ({
         )}
       </div>
       {removeFailure && (
-        <div role='alert' className='mt-2 text-xs font-bold text-red-500'>
+        <div role='alert' className='mt-3 text-xs font-bold text-red-500'>
           {removeFailure.message}
           {needsSignIn && (
             <>

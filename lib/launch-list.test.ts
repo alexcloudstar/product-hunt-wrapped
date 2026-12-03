@@ -2,21 +2,39 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  LAUNCH_LIST_HEADER_CLASS,
+  LAUNCH_LIST_MUTED_CLASS,
   getLaunchListToggleLabel,
+  getLaunchMetaLabel,
   getLaunchRows,
 } from './launch-list';
 import { getYearStats, type Launch } from './year-stats';
 
 const MIN_TEXT_ALPHA = 50;
 
-describe('LAUNCH_LIST_HEADER_CLASS', () => {
-  it('keeps header text at white/50 or brighter on black', () => {
-    const alphas = [...LAUNCH_LIST_HEADER_CLASS.matchAll(/text-white\/(\d+)/g)].map(
+describe('LAUNCH_LIST_MUTED_CLASS', () => {
+  it('keeps secondary text at white/50 or brighter on black', () => {
+    const alphas = [...LAUNCH_LIST_MUTED_CLASS.matchAll(/text-white\/(\d+)/g)].map(
       (match) => Number(match[1])
     );
     assert.ok(alphas.length > 0);
     for (const alpha of alphas) assert.ok(alpha >= MIN_TEXT_ALPHA, `text-white/${alpha}`);
+  });
+});
+
+describe('getLaunchMetaLabel', () => {
+  it('reads upvotes and comments as one line', () => {
+    assert.equal(
+      getLaunchMetaLabel({ upvotes: 1234, comments: 56 }),
+      '1,234 upvotes · 56 comments'
+    );
+  });
+
+  it('uses the singular for one upvote or one comment', () => {
+    assert.equal(getLaunchMetaLabel({ upvotes: 1, comments: 1 }), '1 upvote · 1 comment');
+  });
+
+  it('keeps zero counts in the plural', () => {
+    assert.equal(getLaunchMetaLabel({ upvotes: 0, comments: 0 }), '0 upvotes · 0 comments');
   });
 });
 
@@ -72,10 +90,10 @@ describe('getLaunchRows', () => {
     });
   });
 
-  it('shows a dash when the launch has no daily rank', () => {
+  it('has no best day label when the launch has no daily rank', () => {
     const [row] = getLaunchRows([buildLaunch({ dailyRank: null })]);
 
-    assert.equal(row.bestDayLabel, '-');
+    assert.equal(row.bestDayLabel, null);
   });
 
   it('keeps the order of the launches it is given', () => {

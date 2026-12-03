@@ -1,10 +1,10 @@
 import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
 
-import { formatCount } from '@/lib/format-count';
 import {
   getLaunchListToggleLabel,
-  LAUNCH_LIST_HEADER_CLASS,
+  getLaunchMetaLabel,
+  LAUNCH_LIST_MUTED_CLASS,
   type LaunchRow,
 } from '@/lib/launch-list';
 import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
@@ -15,17 +15,17 @@ type TLaunchListProps = {
   rows: LaunchRow[];
 };
 
-const COLUMN_LABELS = {
-  launch: 'Launch',
-  upvotes: 'Upvotes',
-  comments: 'Comments',
-  bestDay: 'Best day',
-};
-const HEADER_CELL_CLASS = LAUNCH_LIST_HEADER_CLASS;
-const NUMBER_CELL_CLASS = 'py-1.5 pl-1 text-right text-xs font-bold tabular-nums';
+const BEST_DAY_LABEL = 'Best day';
 const PRODUCT_LINK_CLASS =
-  'break-words text-xs font-bold text-white/85 underline underline-offset-4 decoration-white/20 transition-colors hover:text-white';
+  'break-words text-sm font-bold leading-snug text-white/90 underline-offset-4 transition-colors hover:text-white hover:underline';
+const META_CLASS = cn('mt-1 text-xs font-bold tabular-nums', LAUNCH_LIST_MUTED_CLASS);
+const BEST_DAY_LABEL_CLASS = cn(
+  'mt-1 text-[8px] font-extrabold uppercase tracking-[0.15em]',
+  LAUNCH_LIST_MUTED_CLASS
+);
 const EXTERNAL_LINK_REL = 'noopener noreferrer';
+
+const getListLabel = (year: number): string => `${year} launches`;
 
 const LaunchList = ({ year, rows }: TLaunchListProps) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,7 +34,7 @@ const LaunchList = ({ year, rows }: TLaunchListProps) => {
   if (rows.length === 0) return null;
 
   return (
-    <div className='mt-3'>
+    <div className='mt-4'>
       <button
         type='button'
         aria-expanded={isOpen}
@@ -51,44 +51,32 @@ const LaunchList = ({ year, rows }: TLaunchListProps) => {
 
       <div id={listId} hidden={!isOpen}>
         {isOpen && (
-          <table className='mt-2 w-full table-fixed border-collapse'>
-            <caption className='sr-only'>{`${year} launches`}</caption>
-            <thead>
-              <tr>
-                <th scope='col' className={cn(HEADER_CELL_CLASS, 'text-left')}>
-                  {COLUMN_LABELS.launch}
-                </th>
-                <th scope='col' className={cn(HEADER_CELL_CLASS, 'w-12')}>
-                  {COLUMN_LABELS.upvotes}
-                </th>
-                <th scope='col' className={cn(HEADER_CELL_CLASS, 'w-14')}>
-                  {COLUMN_LABELS.comments}
-                </th>
-                <th scope='col' className={cn(HEADER_CELL_CLASS, 'w-12')}>
-                  {COLUMN_LABELS.bestDay}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(row => (
-                <tr key={row.id} className='border-t border-white/8 align-top'>
-                  <th scope='row' className='py-1.5 pr-1 text-left font-normal'>
-                    <a
-                      href={row.url}
-                      target='_blank'
-                      rel={EXTERNAL_LINK_REL}
-                      className={PRODUCT_LINK_CLASS}
-                    >
-                      {row.name}
-                    </a>
-                  </th>
-                  <td className={NUMBER_CELL_CLASS}>{formatCount(row.upvotes)}</td>
-                  <td className={NUMBER_CELL_CLASS}>{formatCount(row.comments)}</td>
-                  <td className={NUMBER_CELL_CLASS}>{row.bestDayLabel}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul aria-label={getListLabel(year)} className='mt-3'>
+            {rows.map(row => (
+              <li
+                key={row.id}
+                className='flex items-start justify-between gap-4 border-t border-white/8 py-3'
+              >
+                <div className='min-w-0'>
+                  <a
+                    href={row.url}
+                    target='_blank'
+                    rel={EXTERNAL_LINK_REL}
+                    className={PRODUCT_LINK_CLASS}
+                  >
+                    {row.name}
+                  </a>
+                  <p className={META_CLASS}>{getLaunchMetaLabel(row)}</p>
+                </div>
+                {row.bestDayLabel && (
+                  <div className='shrink-0 text-right'>
+                    <div className='text-sm font-black tabular-nums'>{row.bestDayLabel}</div>
+                    <div className={BEST_DAY_LABEL_CLASS}>{BEST_DAY_LABEL}</div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

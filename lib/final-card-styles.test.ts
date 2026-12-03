@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 
 import {
   FINAL_CARD_ACTIONS_CLASS,
+  FINAL_CARD_FOOTER_GAP_CLASS,
+  FINAL_CARD_NAV_CLASS,
+  FINAL_CARD_SECTION_GAP_CLASS,
   FINAL_CARD_WIDTH_CLASS,
   PERSONA_TITLE_CLASS,
   SHARE_CHIP_CLASS,
   SHARE_CHIP_ROW_CLASS,
-  START_OVER_CLASS,
   getFinalCardButtonClass,
 } from './final-card-styles';
 
@@ -66,14 +68,31 @@ test('share links are 32px content-sized chips in a centred wrapping row', () =>
   assert.ok(rowClasses.includes('justify-center'));
 });
 
-test('start over is a content-sized secondary button, not a full-width bar', () => {
-  const classes = toClasses(START_OVER_CLASS);
+test('the profile and leaderboard buttons share a row exactly as wide as the card', () => {
+  const classes = toClasses(FINAL_CARD_NAV_CLASS);
+  assert.ok(classes.includes(FINAL_CARD_WIDTH_CLASS));
+  assert.ok(classes.includes('flex'));
+  assert.ok(classes.includes('flex-wrap'));
+  assert.ok(classes.includes('gap-3'));
+  assert.ok(!classes.includes('w-full'));
+});
+
+test('the secondary nav buttons match the control heights of the share row', () => {
+  const classes = toClasses(getFinalCardButtonClass('secondary'));
   assert.ok(classes.includes('h-10'));
   assert.ok(classes.includes('lg:h-9'));
   assert.ok(classes.includes('bg-white/8'));
-  for (const fullWidthClass of FULL_WIDTH_CLASSES) {
-    assert.ok(!classes.includes(fullWidthClass), fullWidthClass);
-  }
+  assert.ok(classes.includes('flex-1'));
+});
+
+test('the share card, button rows, chips and footer links have room to breathe', () => {
+  const actionClasses = toClasses(FINAL_CARD_ACTIONS_CLASS);
+  assert.ok(actionClasses.includes('gap-3'));
+  assert.ok(actionClasses.includes('mt-[clamp(1rem,3dvh,2rem)]'));
+  assert.ok(toClasses(FINAL_CARD_NAV_CLASS).includes(FINAL_CARD_SECTION_GAP_CLASS));
+  assert.equal(FINAL_CARD_SECTION_GAP_CLASS, 'mt-3');
+  assert.equal(FINAL_CARD_FOOTER_GAP_CLASS, 'mt-2');
+  assert.ok(toClasses(SHARE_CHIP_ROW_CLASS).includes('gap-3'));
 });
 
 const PERSONA_TITLE_MIN_REM_PATTERN = /^text-\[clamp\(([\d.]+)rem,/;

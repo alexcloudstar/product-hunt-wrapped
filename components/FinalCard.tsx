@@ -1,4 +1,5 @@
 import confetti from 'canvas-confetti';
+import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 import type { WrapProfile } from '@/app/actions/getUserData';
@@ -6,12 +7,16 @@ import AccountActions from '@/components/AccountActions';
 import ShareActions from '@/components/ShareActions';
 import ShareCard from '@/components/ShareCard';
 import { useShareImage } from '@/components/useShareImage';
-import { START_OVER_CLASS } from '@/lib/final-card-styles';
+import { getFinalCardNav } from '@/lib/final-card-nav';
+import {
+  FINAL_CARD_FOOTER_GAP_CLASS,
+  FINAL_CARD_NAV_CLASS,
+  getFinalCardButtonClass,
+} from '@/lib/final-card-styles';
 import type { LeaderboardPosition } from '@/lib/leaderboard-position';
 import type { Persona } from '@/lib/personas';
 import { getShareCardModel, getShareImageFileName } from '@/lib/share';
 import { SITE_ROOT_PATH, toAbsoluteUrl } from '@/lib/site-url';
-import { cn } from '@/lib/utils';
 import type { YearStats } from '@/lib/year-stats';
 
 type TFinalCardProps = {
@@ -28,7 +33,6 @@ type TFinalCardProps = {
 };
 
 const CONFETTI_OPTIONS = { particleCount: 200, spread: 80, origin: { y: 0.6 } };
-const START_OVER_LABEL = 'Start Over';
 
 const FinalCard = ({
   onReset,
@@ -53,6 +57,7 @@ const FinalCard = ({
     globalRank,
     linkUrl: toAbsoluteUrl(publicLinkPath ?? SITE_ROOT_PATH),
   });
+  const nav = getFinalCardNav(year);
   const image = useShareImage(cardRef, JSON.stringify({ model, avatarUrl }));
 
   useEffect(() => {
@@ -67,14 +72,26 @@ const FinalCard = ({
         image={image}
         imageFileName={getShareImageFileName(username, year)}
       />
-      <button type='button' onClick={onReset} className={cn(START_OVER_CLASS, 'mt-2')}>
-        {START_OVER_LABEL}
-      </button>
+      <div className={FINAL_CARD_NAV_CLASS}>
+        <button
+          type='button'
+          onClick={onReset}
+          className={getFinalCardButtonClass('secondary')}
+        >
+          {nav.profileLabel}
+        </button>
+        <Link
+          href={nav.leaderboardHref}
+          className={getFinalCardButtonClass('secondary')}
+        >
+          {nav.leaderboardLabel}
+        </Link>
+      </div>
       <AccountActions
         loginPath={loginPath}
         isRemoved={isStatsRemoved}
         onRemoved={onStatsRemoved}
-        className='mt-1'
+        className={FINAL_CARD_FOOTER_GAP_CLASS}
       />
     </div>
   );
