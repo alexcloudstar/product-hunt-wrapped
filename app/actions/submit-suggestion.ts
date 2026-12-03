@@ -1,35 +1,76 @@
 'use server';
 
-import { db } from '@/db';
-import { suggestions } from '@/db/schema';
+import { and, count, eq, gt, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
-export async function submitSuggestion(title: string) {
-  if (!title || title.trim().length < 3) {
-    return { error: 'INPUT_TOO_SHORT' };
+import { db } from '@/db';
+import { suggestions } from '@/db/schema';
+import { getRequestClientHash } from '@/lib/request-client-hash';
+import { ROADMAP_PATH } from '@/lib/roadmap';
+import {
+  buildSuggestionCode,
+  isOverLimit,
+  MAX_CODE_ATTEMPTS,
+  SUGGESTION_LIMIT_PER_WINDOW,
+  SUGGESTION_WINDOW_HOURS,
+  validateSuggestionTitle,
+  type SuggestionResult,
+} from '@/lib/roadmap-guard';
+
+async function countRecentSuggestions(authorHash: string): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(suggestions)
+    .where(
+      and(
+        eq(suggestions.authorHash, authorHash),
+        gt(
+          suggestions.createdAt,
+          sql`now() - make_interval(hours => ${SUGGESTION_WINDOW_HOURS})`,
+        ),
+      ),
+    );
+  return row?.total ?? 0;
+}
+
+async function insertWithUniqueCode(title: string, authorHash: string): Promise<string | null> {
+  for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt += 1) {
+    const inserted = await db
+      .insert(suggestions)
+      .values({ title, code: buildSuggestionCode(title), authorHash })
+      .onConflictDoNothing({ target: suggestions.code })
+      .returning({ code: suggestions.code });
+
+    if (inserted[0]) {
+      return inserted[0].code;
+    }
+  }
+  return null;
+}
+
+export async function submitSuggestion(input: unknown): Promise<SuggestionResult> {
+  const validation = validateSuggestionTitle(input);
+  if (!validation.ok) {
+    return validation;
   }
 
   try {
-    const prefix =
-      title
-        .split(' ')[0]
-        .replace(/[^a-zA-Z]/g, '')
-        .toUpperCase() || 'MOD';
-    const generatedCode = `${prefix}_${Math.floor(
-      100 + Math.random() * 899 + 100
-    )}`;
+    const authorHash = await getRequestClientHash();
 
-    await db.insert(suggestions).values({
-      title: title.trim(),
-      code: generatedCode,
-      status: 'RESEARCH',
-    });
+    if (isOverLimit(await countRecentSuggestions(authorHash), SUGGESTION_LIMIT_PER_WINDOW)) {
+      return { ok: false, reason: 'rate_limited' };
+    }
 
-    revalidatePath('/roadmap');
+    const code = await insertWithUniqueCode(validation.title, authorHash);
+    if (!code) {
+      console.error('SUGGESTION_FAILURE // code collided on every attempt');
+      return { ok: false, reason: 'server_error' };
+    }
 
-    return { success: true, code: generatedCode };
+    revalidatePath(ROADMAP_PATH);
+    return { ok: true, code };
   } catch (error) {
-    console.error('DB Error:', error);
-    return { error: 'SYSTEM_REJECTED_ENTRY' };
+    console.error('SUGGESTION_FAILURE //', error);
+    return { ok: false, reason: 'server_error' };
   }
 }

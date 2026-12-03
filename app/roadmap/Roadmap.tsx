@@ -7,8 +7,16 @@ import Link from 'next/link';
 import { submitSuggestion } from '@/app/actions/submit-suggestion';
 import { addUpvote } from '@/app/actions/add-upvote';
 import { getRoadmapIntro } from '@/lib/roadmap';
+import { validateSuggestionTitle } from '@/lib/roadmap-guard';
+import {
+  getSuggestionNotice,
+  getVoteNotice,
+  SUGGESTION_ACCEPTED_NOTICE,
+  type RoadmapNotice as Notice,
+} from '@/lib/roadmap-messages';
 import { FOCUS_RING_CLASS, getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
+import RoadmapNotice from './RoadmapNotice';
 
 const GRID_BACKGROUND_CLASS =
   'bg-[linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] bg-size-[40px_40px]';
@@ -26,6 +34,9 @@ const SUGGESTION_INPUT_CLASS =
 const SUBMITTING_LABEL = 'Submitting';
 const UPVOTE_LABEL_PREFIX = 'Upvote';
 const VOTE_ICON_SIZE = 18;
+const VOTE_STORAGE_KEY = 'user_votes';
+
+type VoteNotice = { id: string; notice: Notice };
 
 type Suggestion = {
   id: string;
@@ -44,11 +55,14 @@ export default function Roadmap({
   const [suggestion, setSuggestion] = useState('');
   const [isPending, startTransition] = useTransition();
 
+  const [suggestionNotice, setSuggestionNotice] = useState<Notice | null>(null);
   const [votedIds, setVotedIds] = useState<string[]>([]);
+  const [pendingVoteId, setPendingVoteId] = useState<string | null>(null);
+  const [voteNotice, setVoteNotice] = useState<VoteNotice | null>(null);
 
   useEffect(() => {
     const syncStorage = () => {
-      const savedVotes = localStorage.getItem('user_votes');
+      const savedVotes = localStorage.getItem(VOTE_STORAGE_KEY);
       if (savedVotes) {
         try {
           const parsed = JSON.parse(savedVotes);
@@ -67,22 +81,56 @@ export default function Roadmap({
     e.preventDefault();
     if (!suggestion || isPending) return;
 
+    const validation = validateSuggestionTitle(suggestion);
+    if (!validation.ok) {
+      setSuggestionNotice(getSuggestionNotice(validation.reason));
+      return;
+    }
+
+    setSuggestionNotice(null);
     startTransition(async () => {
-      const result = await submitSuggestion(suggestion);
-      if (result.success) {
-        setSuggestion('');
+      try {
+        const result = await submitSuggestion(validation.title);
+        if (result.ok) {
+          setSuggestion('');
+          setSuggestionNotice(SUGGESTION_ACCEPTED_NOTICE);
+          return;
+        }
+        setSuggestionNotice(getSuggestionNotice(result.reason));
+      } catch (error) {
+        console.error('SUGGESTION_REQUEST_FAILED', error);
+        setSuggestionNotice(getSuggestionNotice('server_error'));
       }
     });
   };
 
-  const handleVote = async (id: string) => {
-    if (votedIds.includes(id)) return;
-
+  const markVoted = (id: string) => {
     const newVotes = [...votedIds, id];
     setVotedIds(newVotes);
-    localStorage.setItem('user_votes', JSON.stringify(newVotes));
+    localStorage.setItem(VOTE_STORAGE_KEY, JSON.stringify(newVotes));
+  };
 
-    await addUpvote(id);
+  const handleVote = async (id: string) => {
+    if (votedIds.includes(id) || pendingVoteId) return;
+
+    setPendingVoteId(id);
+    setVoteNotice(null);
+    try {
+      const result = await addUpvote(id);
+      if (result.ok) {
+        markVoted(id);
+        return;
+      }
+      if (result.reason === 'already_voted') {
+        markVoted(id);
+      }
+      setVoteNotice({ id, notice: getVoteNotice(result.reason) });
+    } catch (error) {
+      console.error('VOTE_REQUEST_FAILED', error);
+      setVoteNotice({ id, notice: getVoteNotice('server_error') });
+    } finally {
+      setPendingVoteId(null);
+    }
   };
 
   return (
@@ -144,7 +192,10 @@ export default function Roadmap({
                   <input
                     id={suggestionInputId}
                     value={suggestion}
-                    onChange={e => setSuggestion(e.target.value)}
+                    onChange={e => {
+                      setSuggestion(e.target.value);
+                      setSuggestionNotice(null);
+                    }}
                     disabled={isPending}
                     required
                     className={cn(SUGGESTION_INPUT_CLASS, FOCUS_RING_CLASS)}
@@ -183,6 +234,7 @@ export default function Roadmap({
                   </button>
                 </div>
               </div>
+              <RoadmapNotice notice={suggestionNotice} className='px-1' />
               <p className='text-[9px] text-white/50 uppercase tracking-widest px-1'>
                 *All submissions are peer-reviewed by the community.
               </p>
@@ -193,6 +245,7 @@ export default function Roadmap({
         <section className='border-t border-white/10'>
           {initialFeatures?.map((f, i) => {
             const hasVoted = votedIds.includes(f.id);
+            const isVotePending = pendingVoteId === f.id;
             const voteCount = f.upvotes.length;
 
             return (
@@ -222,41 +275,49 @@ export default function Roadmap({
                   </div>
                 </div>
 
-                <div className='flex shrink-0 items-center gap-6 self-end md:self-center'>
-                  <div className='text-right'>
-                    <motion.div
-                      key={voteCount}
-                      initial={{ y: -10, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      className='text-2xl font-black italic leading-none'
-                    >
-                      {voteCount}
-                    </motion.div>
-                    <div className='text-[9px] font-bold text-white/50 uppercase tracking-widest'>
-                      Confirmed_Votes
+                <div className='flex shrink-0 flex-col items-end gap-3 self-end md:self-center'>
+                  <div className='flex items-center gap-6'>
+                    <div className='text-right'>
+                      <motion.div
+                        key={voteCount}
+                        initial={{ y: -10, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        className='text-2xl font-black italic leading-none'
+                      >
+                        {voteCount}
+                      </motion.div>
+                      <div className='text-[9px] font-bold text-white/50 uppercase tracking-widest'>
+                        Confirmed_Votes
+                      </div>
                     </div>
-                  </div>
 
-                  <button
-                    onClick={() => handleVote(f.id)}
-                    disabled={hasVoted}
-                    aria-pressed={hasVoted}
-                    aria-label={`${UPVOTE_LABEL_PREFIX} ${f.title}`}
-                    className={cn(
-                      getButtonClass(hasVoted ? 'accent' : 'secondary'),
-                      VOTE_BUTTON_CLASS,
-                      hasVoted ? VOTED_CLASS : NOT_VOTED_CLASS
-                    )}
-                  >
-                    <Zap
-                      size={VOTE_ICON_SIZE}
-                      fill={hasVoted ? 'currentColor' : 'none'}
-                      aria-hidden='true'
-                      className={
-                        hasVoted ? 'scale-110 animate-pulse' : 'scale-100'
-                      }
-                    />
-                  </button>
+                    <button
+                      onClick={() => handleVote(f.id)}
+                      disabled={hasVoted || isVotePending}
+                      aria-pressed={hasVoted}
+                      aria-busy={isVotePending}
+                      aria-label={`${UPVOTE_LABEL_PREFIX} ${f.title}`}
+                      className={cn(
+                        getButtonClass(hasVoted ? 'accent' : 'secondary'),
+                        VOTE_BUTTON_CLASS,
+                        hasVoted ? VOTED_CLASS : NOT_VOTED_CLASS
+                      )}
+                    >
+                      <Zap
+                        size={VOTE_ICON_SIZE}
+                        fill={hasVoted ? 'currentColor' : 'none'}
+                        aria-hidden='true'
+                        className={cn(
+                          hasVoted ? 'scale-110 animate-pulse' : 'scale-100',
+                          isVotePending && 'animate-pulse'
+                        )}
+                      />
+                    </button>
+                  </div>
+                  <RoadmapNotice
+                    notice={voteNotice?.id === f.id ? voteNotice.notice : null}
+                    className='max-w-xs text-right'
+                  />
                 </div>
               </motion.div>
             );
