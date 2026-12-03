@@ -68,7 +68,7 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
             <span className='block truncate text-sm font-black group-hover:text-[#FF6154] transition-colors'>
               {name ?? `${USERNAME_PREFIX}${username}`}
             </span>
-            <span className='block truncate text-[11px] font-bold text-white/40'>
+            <span className='block truncate text-[11px] font-bold text-white/50'>
               {USERNAME_PREFIX}
               {username}
               <span className='lg:hidden'>
@@ -92,7 +92,7 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
       <td className={STAT_CELL_CLASS}>{formatCount(entry.launches)}</td>
       <td className={cn(CELL_CLASS, 'text-right lg:hidden')}>
         <span className='block text-sm font-black tabular-nums'>{metric.value}</span>
-        <span className='block text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/35'>
+        <span className='block text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/50'>
           {metric.unit}
         </span>
       </td>

@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
 
+import { getKeyDirection, isControlTarget } from '@/lib/story-keys';
 import { getSwipeDirection, shouldIgnoreClickAfterSwipe } from '@/lib/swipe';
 
 type PointerStart = {
@@ -25,6 +26,23 @@ export const useStoryNavigation = ({ goNext, prev }: StoryNavigationInput) => {
   const swipeAtMsRef = useRef<number | null>(null);
   const pointerStartRef = useRef<PointerStart | null>(null);
   const storyAreaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!storyAreaRef.current) return;
+      const direction = getKeyDirection({
+        key: e.key,
+        hasModifier: e.altKey || e.ctrlKey || e.metaKey,
+        isOnControl: isControlTarget(e.target),
+      });
+      if (!direction) return;
+      e.preventDefault();
+      if (direction === 'next') goNext();
+      else prev();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [goNext, prev]);
 
   const clearPointerStart = () => {
     pointerStartRef.current = null;

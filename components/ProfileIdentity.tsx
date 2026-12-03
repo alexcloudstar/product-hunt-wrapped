@@ -53,11 +53,11 @@ const ProfileIdentity = ({
           <h1 className='truncate text-base font-black lg:text-[22px]'>
             {name}
           </h1>
-          <p className='text-[11px] font-bold text-white/40 lg:text-xs'>
+          <p className='text-[11px] font-bold text-white/50 lg:text-xs'>
             @{username}
           </p>
           {headline && (
-            <p className='mt-1 text-xs text-white/45 lg:mt-4'>{headline}</p>
+            <p className='mt-1 text-xs text-white/50 lg:mt-4'>{headline}</p>
           )}
         </div>
       </header>

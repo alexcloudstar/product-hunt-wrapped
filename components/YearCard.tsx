@@ -33,7 +33,7 @@ const STAT_LABELS = {
   persona: 'Persona',
 };
 const STAT_LABEL_CLASS =
-  'text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/35';
+  'text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/50';
 
 const countFormatter = new Intl.NumberFormat('en-US');
 
@@ -131,7 +131,7 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
             {LAUNCHES_SO_FAR_LABEL}
           </div>
           <StatGrid stats={TEASED_STATS} />
-          <p className='text-xs text-white/45'>{TEASE_HINT}</p>
+          <p className='text-xs text-white/50'>{TEASE_HINT}</p>
         </>
       ) : (
         <>
@@ -146,7 +146,7 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
               <p className='text-xs font-extrabold italic text-[#FF6154]'>
                 {persona.name}
               </p>
-              <p className='mt-1 text-xs text-white/45'>{persona.desc}</p>
+              <p className='mt-1 text-xs text-white/50'>{persona.desc}</p>
             </div>
           )}
         </>

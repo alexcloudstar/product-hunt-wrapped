@@ -61,7 +61,7 @@ const AccountAge: React.FC<AccountAgeProps> = ({ createdAt }) => {
       </div>
 
       <div className='bg-white/5 border border-white/10 px-6 py-4 rounded-2xl backdrop-blur-md'>
-        <p className='text-white/40 text-[10px] font-bold uppercase tracking-widest mb-1'>
+        <p className='text-white/50 text-[10px] font-bold uppercase tracking-widest mb-1'>
           Member Since
         </p>
         <p className='text-lg font-black italic uppercase'>{joinedDate}</p>

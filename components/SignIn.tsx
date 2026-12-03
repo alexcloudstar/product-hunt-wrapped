@@ -80,18 +80,19 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
       <div className='w-full pt-8 sm:pt-12 z-10'>
         {topMakers && (
           <>
-            <h2 className='text-[10px] font-black uppercase tracking-[0.3em] text-center text-white/20 mb-4'>
+            <h2 className='text-[10px] font-black uppercase tracking-[0.3em] text-center text-white/50 mb-4'>
               {TOP_MAKERS_LABEL} {topMakers.year}
             </h2>
             <UserMarquee items={topMakers.usernames} />
             <div className='mt-2 flex justify-center'>
               <Link
                 href={getLeaderboardYearPath(topMakers.year)}
-                className='group inline-flex items-center gap-2 py-2 text-[10px] font-black italic uppercase tracking-widest text-white/40 hover:text-white transition-colors'
+                className='group inline-flex items-center gap-2 py-2 text-[10px] font-black italic uppercase tracking-widest text-white/50 hover:text-white transition-colors'
               >
                 {SEE_LEADERBOARD_LABEL}
                 <ArrowRight
                   size={10}
+                  aria-hidden='true'
                   className='text-[#FF6154] group-hover:translate-x-1 transition-transform'
                 />
               </Link>
@@ -137,7 +138,11 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
             >
               {isRedirecting ? (
                 <>
-                  <Loader2 size={SIGN_IN_ICON_SIZE} className='animate-spin' />
+                  <Loader2
+                    size={SIGN_IN_ICON_SIZE}
+                    aria-hidden='true'
+                    className='animate-spin'
+                  />
                   <span>{REDIRECTING_LABEL}</span>
                 </>
               ) : (
@@ -154,15 +159,23 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
             </a>
           </div>
 
-          <ul className='space-y-2 text-xs font-medium text-white/40'>
+          <ul className='space-y-2 text-xs font-medium text-white/50'>
             {TRUST_LINES.map(line => (
               <li key={line} className='flex items-start gap-2'>
-                <Check size={14} className='text-[#FF6154] mt-0.5 shrink-0' />
+                <Check
+                  size={14}
+                  aria-hidden='true'
+                  className='text-[#FF6154] mt-0.5 shrink-0'
+                />
                 <span>{line}</span>
               </li>
             ))}
             <li className='flex items-start gap-2'>
-              <Check size={14} className='text-[#FF6154] mt-0.5 shrink-0' />
+              <Check
+                size={14}
+                aria-hidden='true'
+                className='text-[#FF6154] mt-0.5 shrink-0'
+              />
               <span>
                 Open source:{' '}
                 <a
@@ -178,7 +191,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
           </ul>
 
           <div className='pt-6 border-t border-white/5 flex flex-col items-center gap-3'>
-            <p className='text-[9px] font-bold text-white/20 uppercase tracking-[0.3em]'>
+            <p className='text-[9px] font-bold text-white/50 uppercase tracking-[0.3em]'>
               System_Update: 2026_Protocols
             </p>
             <Link
@@ -187,6 +200,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
             >
               <Zap
                 size={12}
+                aria-hidden='true'
                 className='text-[#FF6154] group-hover:animate-pulse'
               />
               <span className='text-[10px] font-black italic uppercase tracking-widest text-white/60 group-hover:text-white'>
@@ -194,6 +208,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
               </span>
               <ArrowRight
                 size={10}
+                aria-hidden='true'
                 className='text-white/20 group-hover:translate-x-1 group-hover:text-[#FF6154] transition-all'
               />
             </Link>
