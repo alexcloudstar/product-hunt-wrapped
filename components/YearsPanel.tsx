@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import YearCard, { type YearCardVariant } from '@/components/YearCard';
 import YearTabs from '@/components/YearTabs';
 import { PAST_YEARS_LABEL } from '@/lib/profile-ui';
-import type { YearCardModel } from '@/lib/profile-view';
+import { shouldShowYearTabs, type YearCardModel } from '@/lib/profile-view';
 
 type TYearsPanelProps = {
   models: YearCardModel[];
@@ -27,11 +27,13 @@ const YearsPanel = ({
   return (
     <section className='order-2 lg:order-none'>
       <div className='lg:hidden'>
-        <YearTabs
-          years={models.map(model => model.summary.year)}
-          selectedYear={tabModel.summary.year}
-          onSelect={setTabYear}
-        />
+        {shouldShowYearTabs(models.length) && (
+          <YearTabs
+            years={models.map(model => model.summary.year)}
+            selectedYear={tabModel.summary.year}
+            onSelect={setTabYear}
+          />
+        )}
         <YearCard
           model={tabModel}
           variant='full'

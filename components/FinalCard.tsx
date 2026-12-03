@@ -6,10 +6,7 @@ import AccountActions from '@/components/AccountActions';
 import ShareActions from '@/components/ShareActions';
 import ShareCard from '@/components/ShareCard';
 import { useShareImage } from '@/components/useShareImage';
-import {
-  FINAL_CARD_ACTIONS_CLASS,
-  getFinalCardButtonClass,
-} from '@/lib/final-card-styles';
+import { START_OVER_CLASS } from '@/lib/final-card-styles';
 import type { LeaderboardPosition } from '@/lib/leaderboard-position';
 import type { Persona } from '@/lib/personas';
 import { getShareCardModel, getShareImageFileName } from '@/lib/share';
@@ -32,10 +29,6 @@ type TFinalCardProps = {
 
 const CONFETTI_OPTIONS = { particleCount: 200, spread: 80, origin: { y: 0.6 } };
 const START_OVER_LABEL = 'Start Over';
-const START_OVER_CLASS = cn(
-  getFinalCardButtonClass('secondary'),
-  'bg-white/10 text-white shadow-none hover:bg-white/15'
-);
 
 const FinalCard = ({
   onReset,
@@ -74,16 +67,14 @@ const FinalCard = ({
         image={image}
         imageFileName={getShareImageFileName(username, year)}
       />
-      <div className={FINAL_CARD_ACTIONS_CLASS}>
-        <button type='button' onClick={onReset} className={START_OVER_CLASS}>
-          {START_OVER_LABEL}
-        </button>
-      </div>
+      <button type='button' onClick={onReset} className={cn(START_OVER_CLASS, 'mt-2')}>
+        {START_OVER_LABEL}
+      </button>
       <AccountActions
         loginPath={loginPath}
         isRemoved={isStatsRemoved}
         onRemoved={onStatsRemoved}
-        className='mt-2'
+        className='mt-1'
       />
     </div>
   );

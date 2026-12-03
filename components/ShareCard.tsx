@@ -15,7 +15,7 @@ const AVATAR_SIZE = 40;
 const BRAND_TOP_LINE = 'PH';
 const BRAND_BOTTOM_LINE = 'WRAPPED';
 const BRAND_MARK = 'P';
-const SECTION_GAP_CLASS = 'mb-[clamp(1rem,3dvh,2rem)]';
+const SECTION_GAP_CLASS = 'mb-[clamp(0.75rem,2dvh,2rem)]';
 const CARD_LABEL_BRAND = 'Product Hunt Wrapped';
 
 const getCardLabel = (handle: string, year: number): string =>
@@ -30,7 +30,7 @@ const ShareCard = ({ model, avatarUrl, ref }: TShareCardProps) => {
       aria-label={getCardLabel(handle, year)}
       className={cn(
         FINAL_CARD_WIDTH_CLASS,
-        'bg-white text-black p-[clamp(1.25rem,4dvh,2.25rem)] rounded-[3rem] shadow-2xl'
+        'bg-white text-black p-[clamp(1rem,2.5dvh,2.25rem)] rounded-[3rem] shadow-2xl'
       )}
     >
       <header className={cn('flex items-center justify-between gap-3', SECTION_GAP_CLASS)}>
@@ -82,7 +82,7 @@ const ShareCard = ({ model, avatarUrl, ref }: TShareCardProps) => {
             {BRAND_MARK}
           </div>
         </div>
-        <p className='mt-3 truncate text-[10px] font-bold opacity-40'>{linkLabel}</p>
+        <p className='mt-2 truncate text-[10px] font-bold opacity-40'>{linkLabel}</p>
       </footer>
     </article>
   );

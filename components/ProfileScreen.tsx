@@ -5,6 +5,7 @@ import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
 import ProfileIdentity from '@/components/ProfileIdentity';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
 import YearsPanel from '@/components/YearsPanel';
+import { MAIN_ACTION_WIDTH_CLASS, PROFILE_LAYOUT_CLASS } from '@/lib/profile-ui';
 import {
   getProfileView,
   getPublicLinkPath,
@@ -12,6 +13,7 @@ import {
   getWrapYearLabel,
   type YearCardModel,
 } from '@/lib/profile-view';
+import { getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
 
@@ -27,9 +29,6 @@ type TProfileScreenProps = {
   onStatsRemoved: () => void;
   onRetry: () => void;
 };
-
-const YEAR_BUTTON_CLASS =
-  'w-full min-h-11 rounded-xl px-5 py-3 text-sm font-black active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-60';
 
 const ProfileScreen = ({
   wrapData,
@@ -68,10 +67,8 @@ const ProfileScreen = ({
       onClick={() => onStartYear(year)}
       disabled={isDisabled}
       className={cn(
-        YEAR_BUTTON_CLASS,
-        isTeased
-          ? 'bg-white text-black'
-          : 'bg-white/6 text-white hover:bg-white/10'
+        getButtonClass(isTeased ? 'primary' : 'secondary'),
+        MAIN_ACTION_WIDTH_CLASS
       )}
     >
       {isTeased ? getWrapYearLabel(year) : getReplayYearLabel(year)}
@@ -114,7 +111,7 @@ const ProfileScreen = ({
       exit={{ opacity: 0 }}
       className='min-h-dvh select-text px-[18px] pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:px-9 lg:py-7'
     >
-      <div className='mx-auto flex w-full max-w-md flex-col gap-5 lg:grid lg:min-h-[calc(100dvh-3.5rem)] lg:max-w-5xl lg:grid-cols-[240px_1fr] lg:gap-9'>
+      <div className={PROFILE_LAYOUT_CLASS}>
         {wrapData && account ? (
           renderProfile(wrapData, account)
         ) : (

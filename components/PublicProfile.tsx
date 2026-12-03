@@ -10,6 +10,10 @@ import { selectPersona } from '@/lib/personas';
 import {
   AVATAR_SIZE,
   HOME_PATH,
+  MAIN_ACTION_WIDTH_CLASS,
+  PROFILE_LAYOUT_CLASS,
+  PROFILE_LINKS_CLASS,
+  PROFILE_SIDEBAR_CLASS,
   VIEW_ON_PRODUCT_HUNT_LABEL,
   WRAP_YOUR_OWN_LABEL,
 } from '@/lib/profile-ui';
@@ -21,6 +25,8 @@ import {
 import type { PublicMaker } from '@/lib/public-profile';
 import { getPublicShareText, getWrappedYearsLabel } from '@/lib/share';
 import { toAbsoluteUrl } from '@/lib/site-url';
+import { TEXT_LINK_CLASS, getButtonClass } from '@/lib/ui-styles';
+import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
 import type { YearSummary } from '@/lib/year-summary';
 
@@ -31,8 +37,6 @@ type TPublicProfileProps = {
 const BRAND_LABEL = 'PH WRAPPED';
 const BRAND_MARK = '.';
 const LEADERBOARD_LABEL = 'Leaderboard';
-const SECONDARY_LINK_CLASS =
-  'min-h-11 inline-flex items-center text-[11px] font-extrabold text-white/50 transition-colors hover:text-white/80';
 
 const toYearCardModel = (summary: YearSummary): YearCardModel => ({
   summary,
@@ -55,8 +59,8 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
 
   return (
     <main className='min-h-dvh select-text bg-black px-[18px] pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white lg:px-9 lg:py-7'>
-      <div className='mx-auto flex w-full max-w-md flex-col gap-5 lg:grid lg:min-h-[calc(100dvh-3.5rem)] lg:max-w-5xl lg:grid-cols-[240px_1fr] lg:gap-9'>
-        <div className='contents lg:flex lg:flex-col lg:justify-between lg:gap-8'>
+      <div className={PROFILE_LAYOUT_CLASS}>
+        <div className={PROFILE_SIDEBAR_CLASS}>
           <header className='order-1 flex flex-col gap-4 lg:order-none lg:gap-[18px]'>
             <p className='text-xs font-black italic tracking-tight'>
               {BRAND_LABEL}
@@ -94,26 +98,27 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
             </div>
           </header>
 
-          <div className='order-3 flex flex-col gap-2 lg:order-none'>
+          <div className='order-3 flex flex-col gap-3 lg:order-none'>
             <Link
               href={HOME_PATH}
-              className='w-full min-h-11 inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-black text-black transition-all active:scale-95'
+              className={cn(
+                getButtonClass('primary'),
+                MAIN_ACTION_WIDTH_CLASS,
+                'lg:self-start'
+              )}
             >
               {WRAP_YOUR_OWN_LABEL}
             </Link>
             <PublicShareActions text={shareText} url={shareUrl} />
-            <div className='flex items-center justify-center gap-4 lg:justify-start'>
-              <Link
-                href={LEADERBOARD_PATH}
-                className={SECONDARY_LINK_CLASS}
-              >
+            <div className={PROFILE_LINKS_CLASS}>
+              <Link href={LEADERBOARD_PATH} className={TEXT_LINK_CLASS}>
                 {LEADERBOARD_LABEL}
               </Link>
               <a
                 href={getProductHuntProfileUrl(username)}
                 target='_blank'
                 rel='noopener noreferrer'
-                className={SECONDARY_LINK_CLASS}
+                className={TEXT_LINK_CLASS}
               >
                 {VIEW_ON_PRODUCT_HUNT_LABEL}
               </a>

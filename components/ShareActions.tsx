@@ -2,7 +2,7 @@ import { Copy, Download, Share2 } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 
 import ManualCopyField from '@/components/ManualCopyField';
-import ShareIntentLinks, { SHARE_CHIP_CLASS } from '@/components/ShareIntentLinks';
+import ShareIntentLinks from '@/components/ShareIntentLinks';
 import ShareStatus from '@/components/ShareStatus';
 import { useCopyText } from '@/components/useCopyText';
 import { PNG_MIME_TYPE, type ShareImage } from '@/components/useShareImage';
@@ -10,6 +10,7 @@ import { useShareMessage } from '@/components/useShareMessage';
 import {
   FINAL_CARD_ACTIONS_CLASS,
   FINAL_CARD_WIDTH_CLASS,
+  SHARE_CHIP_CLASS,
   getFinalCardButtonClass,
 } from '@/lib/final-card-styles';
 import {
@@ -125,7 +126,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
       type='button'
       onClick={handleSave}
       disabled={isPreparing || isSaving}
-      className={cn(getFinalCardButtonClass('secondary'), 'disabled:opacity-60')}
+      className={getFinalCardButtonClass('primary')}
     >
       <Download size={ICON_SIZE} aria-hidden='true' />
       {getSaveLabel(isPreparing, isSaving)}
@@ -141,7 +142,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
               type='button'
               onClick={handleShareImage}
               disabled={isPreparing}
-              className={cn(getFinalCardButtonClass('primary'), 'disabled:opacity-60')}
+              className={getFinalCardButtonClass('accent')}
             >
               <Share2 size={ICON_SIZE} aria-hidden='true' />
               {isPreparing ? LABELS.preparing : LABELS.shareImage}
@@ -165,7 +166,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
       <ShareIntentLinks
         text={getIntentText(model)}
         url={model.linkUrl}
-        className={cn(FINAL_CARD_WIDTH_CLASS, 'mt-3')}
+        className={cn(FINAL_CARD_WIDTH_CLASS, 'mt-2')}
       >
         {canShareFiles && (
           <button

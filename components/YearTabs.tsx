@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { getChipClass } from '@/lib/ui-styles';
 
 type TYearTabsProps = {
   years: number[];
@@ -7,13 +7,11 @@ type TYearTabsProps = {
 };
 
 const YEAR_PICKER_LABEL = 'Choose a year';
+const TAB_ROW_CLASS =
+  'mb-3 flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 const YearTabs = ({ years, selectedYear, onSelect }: TYearTabsProps) => (
-  <div
-    role='group'
-    aria-label={YEAR_PICKER_LABEL}
-    className='mb-3 flex gap-1.5 overflow-x-auto'
-  >
+  <div role='group' aria-label={YEAR_PICKER_LABEL} className={TAB_ROW_CLASS}>
     {years.map(year => {
       const isSelected = year === selectedYear;
       return (
@@ -22,10 +20,7 @@ const YearTabs = ({ years, selectedYear, onSelect }: TYearTabsProps) => (
           type='button'
           aria-pressed={isSelected}
           onClick={() => onSelect(year)}
-          className={cn(
-            'min-h-11 min-w-16 flex-1 shrink-0 rounded-full text-xs font-black transition-colors',
-            isSelected ? 'bg-white text-black' : 'bg-white/5 text-white/50'
-          )}
+          className={getChipClass(isSelected)}
         >
           {year}
         </button>

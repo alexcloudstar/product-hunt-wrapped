@@ -50,7 +50,7 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
       <td className={cn(CELL_CLASS, 'max-w-0 w-full')}>
         <Link
           href={getPublicProfilePath(username)}
-          className='group flex min-h-11 items-center gap-3 min-w-0'
+          className='group flex items-center gap-3 min-w-0'
         >
           {avatarUrl ? (
             <Image

@@ -1,17 +1,22 @@
-export type FinalCardButtonVariant = 'primary' | 'secondary';
+import { getButtonClass, getChipClass, type ButtonVariant } from './ui-styles';
+import { cn } from './utils';
 
 export const FINAL_CARD_WIDTH_CLASS = 'w-[min(320px,100%)]';
 
-export const FINAL_CARD_ACTIONS_CLASS = `flex gap-3 mt-[clamp(1rem,3dvh,2rem)] ${FINAL_CARD_WIDTH_CLASS}`;
+export const FINAL_CARD_ACTIONS_CLASS = cn(
+  'flex flex-wrap gap-3 mt-[clamp(0.75rem,2dvh,1.5rem)]',
+  FINAL_CARD_WIDTH_CLASS
+);
 
-const BUTTON_BASE_CLASS =
-  'flex-1 flex items-center justify-center gap-2 px-4 py-[clamp(0.625rem,1.8dvh,0.875rem)] rounded-xl text-sm font-black shadow-xl active:scale-95 transition-all';
+export const SHARE_CHIP_ROW_CLASS = 'flex w-full flex-wrap justify-center gap-2';
 
-const BUTTON_VARIANT_CLASS: Record<FinalCardButtonVariant, string> = {
-  primary: 'bg-[#FF6154] text-white',
-  secondary: 'bg-white text-black',
-};
+export const SHARE_CHIP_CLASS = cn(getChipClass(false), 'whitespace-nowrap');
 
-export function getFinalCardButtonClass(variant: FinalCardButtonVariant): string {
-  return `${BUTTON_BASE_CLASS} ${BUTTON_VARIANT_CLASS[variant]}`;
+export const START_OVER_CLASS = cn(getButtonClass('secondary'), 'whitespace-nowrap');
+
+export const PERSONA_TITLE_CLASS =
+  'text-[clamp(1.75rem,9vw,3rem)] font-black leading-tight tracking-tight text-balance';
+
+export function getFinalCardButtonClass(variant: ButtonVariant): string {
+  return cn(getButtonClass(variant), 'flex-1 whitespace-nowrap');
 }

@@ -14,7 +14,12 @@ import {
   type LeaderboardFilter,
   type LeaderboardSort,
 } from '@/lib/leaderboard-links';
-import { cn } from '@/lib/utils';
+import {
+  FILTER_LIST_CLASS,
+  getPersonaItemClass,
+  PERSONA_LIST_CLASS,
+} from '@/lib/leaderboard-styles';
+import { getChipClass } from '@/lib/ui-styles';
 
 type TLeaderboardFiltersProps = {
   year: number;
@@ -36,13 +41,8 @@ const PERSONA_NAV_LABEL = 'Persona';
 const ALL_PERSONAS_LABEL = 'All';
 const GROUP_LABEL_CLASS =
   'mb-2 text-[9px] font-black uppercase tracking-[0.3em] text-white/30';
-const PILL_CLASS =
-  'min-h-11 inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-4 text-xs font-black transition-colors';
-const PERSONA_ITEM_CLASS =
-  'min-h-11 inline-flex shrink-0 items-center gap-2 rounded-full px-4 text-xs font-black transition-colors lg:w-full lg:justify-between lg:rounded-xl';
-
-const getPillStateClass = (isSelected: boolean): string =>
-  isSelected ? 'bg-white text-black' : 'bg-white/5 text-white/50 hover:text-white/80';
+const PERSONA_LABEL_CLASS = 'min-w-0 truncate';
+const PERSONA_SHARE_CLASS = 'shrink-0 opacity-60';
 
 type TFilterGroupProps = {
   label: string;
@@ -53,14 +53,7 @@ type TFilterGroupProps = {
 const FilterGroup = ({ label, isVertical = false, children }: TFilterGroupProps) => (
   <nav aria-label={label}>
     <h2 className={GROUP_LABEL_CLASS}>{label}</h2>
-    <ul
-      className={cn(
-        'flex gap-1.5 overflow-x-auto *:shrink-0',
-        isVertical && 'lg:flex-col lg:overflow-visible'
-      )}
-    >
-      {children}
-    </ul>
+    <ul className={isVertical ? PERSONA_LIST_CLASS : FILTER_LIST_CLASS}>{children}</ul>
   </nav>
 );
 
@@ -86,7 +79,7 @@ const LeaderboardFilters = ({
                   persona: null,
                 })}
                 aria-current={isSelected ? 'page' : undefined}
-                className={cn(PILL_CLASS, 'min-w-16', getPillStateClass(isSelected))}
+                className={getChipClass(isSelected)}
               >
                 {entry.year}
               </Link>
@@ -103,7 +96,7 @@ const LeaderboardFilters = ({
               <Link
                 href={buildLeaderboardHref(year, { sort, persona: filter.persona })}
                 aria-current={isSelected ? 'true' : undefined}
-                className={cn(PILL_CLASS, getPillStateClass(isSelected))}
+                className={getChipClass(isSelected)}
               >
                 {SORT_LABELS[sort]}
               </Link>
@@ -118,10 +111,10 @@ const LeaderboardFilters = ({
             <Link
               href={buildLeaderboardHref(year, { sort: filter.sort, persona: null })}
               aria-current={isAllSelected ? 'true' : undefined}
-              className={cn(PERSONA_ITEM_CLASS, getPillStateClass(isAllSelected))}
+              className={getPersonaItemClass(isAllSelected)}
             >
-              <span>{ALL_PERSONAS_LABEL}</span>
-              <span className='opacity-60'>{formatCount(total)}</span>
+              <span className={PERSONA_LABEL_CLASS}>{ALL_PERSONAS_LABEL}</span>
+              <span className={PERSONA_SHARE_CLASS}>{formatCount(total)}</span>
             </Link>
           </li>
           {personaCounts.map(({ key, name, count }) => {
@@ -131,10 +124,10 @@ const LeaderboardFilters = ({
                 <Link
                   href={buildLeaderboardHref(year, { sort: filter.sort, persona: key })}
                   aria-current={isSelected ? 'true' : undefined}
-                  className={cn(PERSONA_ITEM_CLASS, getPillStateClass(isSelected))}
+                  className={getPersonaItemClass(isSelected)}
                 >
-                  <span>{getPersonaLabel({ name })}</span>
-                  <span className='opacity-60'>{formatPersonaShare(count, total)}</span>
+                  <span className={PERSONA_LABEL_CLASS}>{getPersonaLabel({ name })}</span>
+                  <span className={PERSONA_SHARE_CLASS}>{formatPersonaShare(count, total)}</span>
                 </Link>
               </li>
             );

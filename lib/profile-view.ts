@@ -27,6 +27,7 @@ type PublicLinkInput = {
 
 const PUBLIC_PATH_PREFIX = '/@';
 const PRODUCT_HUNT_PROFILE_PREFIX = 'https://www.producthunt.com/@';
+const MIN_YEARS_FOR_TABS = 2;
 
 export function getProfileView({
   launches,
@@ -98,4 +99,8 @@ export function getWrapYearLabel(year: number): string {
 
 export function getReplayYearLabel(year: number): string {
   return `Replay ${year}`;
+}
+
+export function shouldShowYearTabs(yearCount: number): boolean {
+  return yearCount >= MIN_YEARS_FOR_TABS;
 }

@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 
 import AccountActions from '@/components/AccountActions';
+import {
+  PROFILE_LINKS_CLASS,
+  PROFILE_SIDEBAR_CLASS,
+  STAT_GRID_CLASS,
+} from '@/lib/profile-ui';
+import { getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
 type TProfileSkeletonProps = {
@@ -23,7 +29,7 @@ const ProfileSkeleton = ({
   onRetry,
 }: TProfileSkeletonProps) => (
   <>
-    <div className='contents lg:flex lg:flex-col lg:justify-between lg:gap-8'>
+    <div className={PROFILE_SIDEBAR_CLASS}>
       <header
         aria-hidden='true'
         className='order-1 flex items-center gap-3 lg:order-none lg:flex-col lg:items-start lg:gap-3.5'
@@ -38,22 +44,16 @@ const ProfileSkeleton = ({
         </div>
       </header>
 
-      <div className='order-3 flex flex-col items-center gap-1 lg:order-none lg:items-start'>
+      <div className={cn(PROFILE_LINKS_CLASS, 'order-3 lg:order-none')}>
         <AccountActions
           loginPath={loginPath}
           canRemoveStats={false}
-          className='lg:-ml-2 lg:items-start'
+          className='lg:items-start'
         />
       </div>
     </div>
 
     <section className='order-2 lg:order-none' aria-busy={loadError === null}>
-      <div className='mb-3 flex lg:hidden'>
-        <span className='min-h-11 min-w-16 flex-1 inline-flex items-center justify-center rounded-full bg-white text-xs font-black text-black'>
-          {year}
-        </span>
-      </div>
-
       <article className='@container rounded-[22px] border border-[#FF6154]/40 bg-gradient-to-br from-[#FF6154]/25 to-[#FF6154]/5 p-5'>
         <h2 className='text-4xl font-black italic tracking-tighter leading-none @xl:text-5xl'>
           {year}
@@ -61,13 +61,13 @@ const ProfileSkeleton = ({
         <div aria-hidden='true'>
           <div className={cn(PULSE_CLASS, 'mt-5 h-14 w-24')} />
           <div className={cn(PULSE_CLASS, 'mt-2 h-2 w-20')} />
-          <div className='my-4 grid grid-cols-3 gap-x-2 gap-y-4'>
+          <div className={STAT_GRID_CLASS}>
             {Array.from({ length: STAT_PLACEHOLDER_COUNT }, (_, index) => (
-              <div key={index} className={cn(PULSE_CLASS, 'h-8')} />
+              <div key={index} className={cn(PULSE_CLASS, 'h-8 @xl:w-16')} />
             ))}
           </div>
         </div>
-        <div className='mt-4 @xl:max-w-xs'>{action}</div>
+        <div className='mt-4'>{action}</div>
       </article>
 
       {loadError && (
@@ -79,7 +79,7 @@ const ProfileSkeleton = ({
           <button
             type='button'
             onClick={onRetry}
-            className='min-h-11 rounded-xl bg-white/6 px-5 text-sm font-black hover:bg-white/10 active:scale-95 transition-all'
+            className={getButtonClass('secondary')}
           >
             {TRY_AGAIN_LABEL}
           </button>
