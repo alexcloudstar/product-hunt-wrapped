@@ -2,12 +2,20 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 
 import CompareWithFriend from '@/components/CompareWithFriend';
 import PublicShareActions from '@/components/PublicShareActions';
+import WrappedMark from '@/components/ui/WrappedMark';
 import YearsPanel from '@/components/YearsPanel';
 import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
+import { getPersonaDataProps } from '@/lib/persona-theme';
 import { selectPersona } from '@/lib/personas';
+import {
+  AVATAR_PLACEHOLDER_CLASS,
+  PROFILE_PAGE_CLASS,
+  SECONDARY_TEXT_CLASS,
+} from '@/lib/profile-styles';
 import {
   AVATAR_SIZE,
   HOME_PATH,
@@ -29,15 +37,15 @@ import { toAbsoluteUrl } from '@/lib/site-url';
 import { TEXT_LINK_CLASS, getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
+import { getSelectedYearPersona } from '@/lib/year-card-persona';
 import type { YearSummary } from '@/lib/year-summary';
 
 type TPublicProfileProps = {
   maker: PublicMaker;
 };
 
-const BRAND_LABEL = 'PH WRAPPED';
-const BRAND_MARK = '.';
 const LEADERBOARD_LABEL = 'Leaderboard';
+const IDENTITY_LINE_CLASS = cn('mt-0.5 text-[11px] font-bold lg:text-xs', SECONDARY_TEXT_CLASS);
 
 const toYearCardModel = (summary: YearSummary): YearCardModel => ({
   summary,
@@ -51,6 +59,7 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
   const { username, name, headline, avatarUrl, years } = maker;
   const models = years.map(toYearCardModel);
   const [newestModel] = models;
+  const [selectedYear, setSelectedYear] = useState(newestModel.summary.year);
   const shareText = getPublicShareText(
     username,
     selectPersona(newestModel.summary),
@@ -60,14 +69,14 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
   const displayName = name ?? `@${username}`;
 
   return (
-    <main className='min-h-dvh select-text bg-black px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-white lg:px-10 lg:py-9'>
+    <main
+      className={PROFILE_PAGE_CLASS}
+      {...getPersonaDataProps(getSelectedYearPersona(models, selectedYear))}
+    >
       <div className={PROFILE_LAYOUT_CLASS}>
         <div className={PROFILE_SIDEBAR_CLASS}>
           <header className='order-1 flex flex-col gap-5 lg:order-none lg:gap-6'>
-            <p className='text-xs font-black italic tracking-tight'>
-              {BRAND_LABEL}
-              <span className='text-ph'>{BRAND_MARK}</span>
-            </p>
+            <WrappedMark year={WRAP_YEAR} />
             <div className='flex items-center gap-4 lg:flex-col lg:items-start lg:gap-4'>
               {avatarUrl ? (
                 <Image
@@ -79,22 +88,20 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
                   className='size-12 shrink-0 rounded-full lg:size-16'
                 />
               ) : (
-                <div className='size-12 shrink-0 rounded-full bg-white/10 lg:size-16' />
+                <div className={cn(AVATAR_PLACEHOLDER_CLASS, 'size-12 lg:size-16')} />
               )}
               <div className='min-w-0'>
                 <h1 className='truncate text-base font-black lg:text-[22px]'>
                   {displayName}
                 </h1>
-                {name && (
-                  <p className='mt-0.5 text-[11px] font-bold text-white/50 lg:text-xs'>
-                    @{username}
-                  </p>
-                )}
-                <p className='mt-0.5 text-[11px] font-bold text-white/50 lg:mt-1.5 lg:text-xs'>
+                {name && <p className={IDENTITY_LINE_CLASS}>@{username}</p>}
+                <p className={cn(IDENTITY_LINE_CLASS, 'lg:mt-1.5')}>
                   {getWrappedYearsLabel(models.length)}
                 </p>
                 {headline && (
-                  <p className='mt-1.5 text-xs text-white/50 lg:mt-5'>{headline}</p>
+                  <p className={cn('mt-1.5 text-xs lg:mt-5', SECONDARY_TEXT_CLASS)}>
+                    {headline}
+                  </p>
                 )}
               </div>
             </div>
@@ -131,7 +138,8 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
 
         <YearsPanel
           models={models}
-          initialYear={newestModel.summary.year}
+          selectedYear={selectedYear}
+          onSelectYear={setSelectedYear}
           pastVariant='full'
         />
       </div>

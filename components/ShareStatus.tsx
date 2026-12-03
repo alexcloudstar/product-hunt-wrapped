@@ -10,7 +10,7 @@ const ShareStatus = ({ message, className }: TShareStatusProps) => (
   <p
     role='status'
     className={cn(
-      'text-center text-[11px] font-bold text-white/60',
+      'text-center text-[11px] font-bold text-persona-ink/70',
       message.text === null && 'sr-only',
       className
     )}

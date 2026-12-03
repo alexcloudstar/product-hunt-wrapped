@@ -8,7 +8,7 @@ import {
 import { getButtonClass } from '@/lib/ui-styles';
 
 const PublicProfileNotFound = () => (
-  <main className='flex min-h-dvh flex-col items-center justify-center gap-6 bg-black px-[18px] text-center text-white'>
+  <main className='flex min-h-dvh flex-col items-center justify-center gap-6 bg-persona-tint px-[18px] text-center text-persona-ink'>
     <h1 className='text-3xl font-black italic tracking-tighter'>
       {NOT_WRAPPED_TITLE}
     </h1>

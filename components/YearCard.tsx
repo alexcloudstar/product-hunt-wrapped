@@ -1,9 +1,18 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 
+import PersonaChip from '@/components/ui/PersonaChip';
+import { getPersonaDataProps } from '@/lib/persona-theme';
+import {
+  PERSONA_RING_CLASS,
+  SECONDARY_TEXT_CLASS,
+  STAT_CAPTION_CLASS,
+} from '@/lib/profile-styles';
 import { STAT_GRID_CLASS } from '@/lib/profile-ui';
 import type { YearCardModel } from '@/lib/profile-view';
+import { CARD_CLASS } from '@/lib/ui-block-styles';
 import { cn } from '@/lib/utils';
+import { getYearCardPersona } from '@/lib/year-card-persona';
 import { getCompareLine } from '@/lib/year-compare';
 import type { YearSummary } from '@/lib/year-summary';
 
@@ -32,8 +41,6 @@ const STAT_LABELS = {
   yearRank: 'Year rank',
   persona: 'Persona',
 };
-const STAT_LABEL_CLASS =
-  'text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/50';
 
 const countFormatter = new Intl.NumberFormat('en-US');
 
@@ -77,7 +84,7 @@ const StatGrid = ({ stats }: TStatGridProps) => (
   <dl className={STAT_GRID_CLASS}>
     {stats.map(stat => (
       <div key={stat.label} className='flex flex-col-reverse min-w-0'>
-        <dt className={STAT_LABEL_CLASS}>{stat.label}</dt>
+        <dt className={STAT_CAPTION_CLASS}>{stat.label}</dt>
         <dd className='font-black text-lg tracking-tight break-words'>
           {stat.value}
         </dd>
@@ -94,12 +101,12 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
   return (
     <article
       className={cn(
-        '@container rounded-[22px] border p-5',
+        CARD_CLASS,
+        '@container p-5',
         isFull && 'p-6',
-        isCurrentYear
-          ? 'border-ph/40 bg-gradient-to-br from-ph/25 to-ph/5'
-          : 'border-white/8 bg-white/4'
+        isCurrentYear && PERSONA_RING_CLASS
       )}
+      {...getPersonaDataProps(getYearCardPersona(model))}
     >
       <div className='flex items-start justify-between gap-4'>
         <h2
@@ -127,26 +134,24 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
           <div className='mt-6 text-6xl font-black tracking-tighter leading-none'>
             {formatCount(summary.launches)}
           </div>
-          <div className={cn(STAT_LABEL_CLASS, 'mt-1.5')}>
+          <div className={cn(STAT_CAPTION_CLASS, 'mt-1.5')}>
             {LAUNCHES_SO_FAR_LABEL}
           </div>
           <StatGrid stats={TEASED_STATS} />
-          <p className='text-xs text-white/50'>{TEASE_HINT}</p>
+          <p className={cn('text-xs', SECONDARY_TEXT_CLASS)}>{TEASE_HINT}</p>
         </>
       ) : (
         <>
           <StatGrid stats={getSummaryStats(summary, variant)} />
           {model.comparison && (
-            <p className='-mt-1 mb-4 text-xs font-bold text-white/60'>
+            <p className={cn('-mt-1 mb-4 text-xs font-bold', SECONDARY_TEXT_CLASS)}>
               {getCompareLine(model.comparison)}
             </p>
           )}
           {persona && (
             <div>
-              <p className='text-xs font-extrabold italic text-ph'>
-                {persona.name}
-              </p>
-              <p className='mt-1.5 text-xs text-white/50'>{persona.desc}</p>
+              <PersonaChip persona={persona.key} label={persona.name} />
+              <p className={cn('mt-2 text-xs', SECONDARY_TEXT_CLASS)}>{persona.desc}</p>
             </div>
           )}
         </>

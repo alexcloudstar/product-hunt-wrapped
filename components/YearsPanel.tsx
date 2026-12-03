@@ -1,15 +1,19 @@
-import { useState } from 'react';
 import type { ReactNode } from 'react';
 
 import LaunchList from '@/components/LaunchList';
 import YearCard, { type YearCardVariant } from '@/components/YearCard';
 import YearTabs from '@/components/YearTabs';
+import { getPersonaDataProps } from '@/lib/persona-theme';
+import { SECONDARY_TEXT_CLASS } from '@/lib/profile-styles';
 import { PAST_YEARS_LABEL } from '@/lib/profile-ui';
 import { shouldShowYearTabs, type YearCardModel } from '@/lib/profile-view';
+import { cn } from '@/lib/utils';
+import { getYearCardPersona } from '@/lib/year-card-persona';
 
 type TYearsPanelProps = {
   models: YearCardModel[];
-  initialYear: number;
+  selectedYear: number;
+  onSelectYear: (year: number) => void;
   pastVariant: YearCardVariant;
   renderAction?: (model: YearCardModel) => ReactNode;
 };
@@ -20,23 +24,23 @@ const renderLaunchList = ({ summary, launchRows }: YearCardModel) => (
 
 const YearsPanel = ({
   models,
-  initialYear,
+  selectedYear,
+  onSelectYear,
   pastVariant,
   renderAction,
 }: TYearsPanelProps) => {
-  const [tabYear, setTabYear] = useState(initialYear);
   const [featuredModel, ...pastModels] = models;
   const tabModel =
-    models.find(model => model.summary.year === tabYear) ?? featuredModel;
+    models.find(model => model.summary.year === selectedYear) ?? featuredModel;
 
   return (
     <section className='order-2 lg:order-none'>
-      <div className='lg:hidden'>
+      <div className='lg:hidden' {...getPersonaDataProps(getYearCardPersona(tabModel))}>
         {shouldShowYearTabs(models.length) && (
           <YearTabs
             years={models.map(model => model.summary.year)}
             selectedYear={tabModel.summary.year}
-            onSelect={setTabYear}
+            onSelect={onSelectYear}
           />
         )}
         <YearCard
@@ -56,7 +60,12 @@ const YearsPanel = ({
         />
         {pastModels.length > 0 && (
           <div>
-            <h2 className='mb-3 text-[9px] font-black uppercase tracking-[0.3em] text-white/50'>
+            <h2
+              className={cn(
+                'mb-3 text-[9px] font-black uppercase tracking-[0.3em]',
+                SECONDARY_TEXT_CLASS
+              )}
+            >
               {PAST_YEARS_LABEL}
             </h2>
             <div className='grid grid-cols-2 gap-5'>

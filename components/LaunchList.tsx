@@ -4,9 +4,9 @@ import { useId, useState } from 'react';
 import {
   getLaunchListToggleLabel,
   getLaunchMetaLabel,
-  LAUNCH_LIST_MUTED_CLASS,
   type LaunchRow,
 } from '@/lib/launch-list';
+import { SECONDARY_TEXT_CLASS, STAT_CAPTION_CLASS } from '@/lib/profile-styles';
 import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
@@ -17,12 +17,9 @@ type TLaunchListProps = {
 
 const BEST_DAY_LABEL = 'Best day';
 const PRODUCT_LINK_CLASS =
-  'break-words text-sm font-bold leading-snug text-white/90 underline-offset-4 transition-colors hover:text-white hover:underline';
-const META_CLASS = cn('mt-1 text-xs font-bold tabular-nums', LAUNCH_LIST_MUTED_CLASS);
-const BEST_DAY_LABEL_CLASS = cn(
-  'mt-1 text-[8px] font-extrabold uppercase tracking-[0.15em]',
-  LAUNCH_LIST_MUTED_CLASS
-);
+  'break-words text-sm font-bold leading-snug text-persona-ink underline-offset-4 decoration-persona transition-colors hover:underline';
+const META_CLASS = cn('mt-1 text-xs font-bold tabular-nums', SECONDARY_TEXT_CLASS);
+const BEST_DAY_LABEL_CLASS = cn('mt-1', STAT_CAPTION_CLASS);
 const EXTERNAL_LINK_REL = 'noopener noreferrer';
 
 const getListLabel = (year: number): string => `${year} launches`;
@@ -55,7 +52,7 @@ const LaunchList = ({ year, rows }: TLaunchListProps) => {
             {rows.map(row => (
               <li
                 key={row.id}
-                className='flex items-start justify-between gap-4 border-t border-white/8 py-3'
+                className='flex items-start justify-between gap-4 border-t border-persona-ink/10 py-3'
               >
                 <div className='min-w-0'>
                   <a
