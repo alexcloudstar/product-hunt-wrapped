@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import type { WrapProfile } from '@/app/actions/getUserData';
 import AccountActions from '@/components/AccountActions';
+import CompareWithFriend from '@/components/CompareWithFriend';
 import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
 import {
   AVATAR_SIZE,
@@ -61,6 +62,10 @@ const ProfileIdentity = ({
           )}
         </div>
       </header>
+
+      {publicPath && (
+        <CompareWithFriend username={username} className='order-3 lg:order-none' />
+      )}
 
       <div className={cn(PROFILE_LINKS_CLASS, 'order-3 lg:order-none')}>
         {publicPath && (

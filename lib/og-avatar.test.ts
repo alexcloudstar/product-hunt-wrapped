@@ -5,6 +5,7 @@ import {
   MAX_AVATAR_BYTES,
   isAllowedAvatarUrl,
   isDeclaredAvatarSizeAllowed,
+  loadAvatarDataUrl,
   readAvatarBytes,
 } from './og-avatar';
 
@@ -54,5 +55,35 @@ describe('readAvatarBytes', () => {
 
   it('returns null when there is no body', async () => {
     assert.equal(await readAvatarBytes(new Response(null), 3), null);
+  });
+});
+
+describe('loadAvatarDataUrl', () => {
+  const AVATAR_URL = 'https://ph-avatars.imgix.net/123/original.png';
+
+  it('skips the fetch for a url outside the allowed hosts', async (t) => {
+    const fetchMock = t.mock.method(globalThis, 'fetch', async () => new Response(null));
+    assert.equal(await loadAvatarDataUrl('https://example.com/avatar.png'), null);
+    assert.equal(fetchMock.mock.callCount(), 0);
+  });
+
+  it('returns a data url for a supported image', async (t) => {
+    t.mock.method(
+      globalThis,
+      'fetch',
+      async () =>
+        new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/png' } }),
+    );
+    assert.equal(await loadAvatarDataUrl(AVATAR_URL), 'data:image/png;base64,AQID');
+  });
+
+  it('returns null for an unsupported image type', async (t) => {
+    t.mock.method(
+      globalThis,
+      'fetch',
+      async () =>
+        new Response(new Uint8Array([1]), { headers: { 'content-type': 'image/svg+xml' } }),
+    );
+    assert.equal(await loadAvatarDataUrl(AVATAR_URL), null);
   });
 });
