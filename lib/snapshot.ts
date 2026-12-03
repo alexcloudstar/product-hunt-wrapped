@@ -1,3 +1,4 @@
+import { toLaunchGoals } from './launch-goal';
 import type { WrapAccount, WrapProfile } from './ph-response';
 import { WRAP_YEAR } from './year';
 import { getLaunchYear, getYearStats } from './year-stats';
@@ -29,9 +30,12 @@ export type StaleDeleteScope =
   | { kind: 'all' }
   | { kind: 'years_not_in'; years: number[] };
 
-export type SavedAccount = Pick<WrapAccount, 'hasOptedOut' | 'hasPublicPage' | 'revealedYears'>;
+export type SavedAccount = Pick<
+  WrapAccount,
+  'hasOptedOut' | 'hasPublicPage' | 'revealedYears' | 'launchGoals'
+>;
 
-export type SavedSnapshot = { year: number; revealedAt: Date | null };
+export type SavedSnapshot = { year: number; revealedAt: Date | null; launchGoal: number | null };
 
 export type SavedMaker = { hasOptedOut: boolean };
 
@@ -45,6 +49,7 @@ const OPTED_OUT_ACCOUNT: SavedAccount = {
   hasOptedOut: true,
   hasPublicPage: false,
   revealedYears: [],
+  launchGoals: {},
 };
 
 type PublicPageAfterSaveInput = {
@@ -153,6 +158,7 @@ export function toSavedAccount({
       hasExistingRows: savedSnapshots.length > 0,
     }),
     revealedYears: getRevealedYears(savedSnapshots),
+    launchGoals: toLaunchGoals(savedSnapshots),
   };
 }
 

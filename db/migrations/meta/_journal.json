@@ -50,6 +50,13 @@
       "when": 1796315043564,
       "tag": "0006_roadmap_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796315966009,
+      "tag": "0007_launch_goal",
+      "breakpoints": true
     }
   ]
 }

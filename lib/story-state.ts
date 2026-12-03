@@ -1,11 +1,16 @@
+import { getLaunchRhythm } from './launch-rhythm';
+import { getTopTopic } from './launch-topics';
 import type { YearStats } from './year-stats';
 
 export const SLIDE = {
+  goalRecap: 'goal-recap',
   summary: 'summary',
   age: 'age',
   support: 'support',
   productPrefix: 'product-',
   hunter: 'hunter',
+  niche: 'niche',
+  rhythm: 'rhythm',
   rank: 'rank',
   votes: 'votes',
   compare: 'compare',
@@ -27,6 +32,7 @@ export type SlideInput = {
   votedCount: number;
   huntedCount: number;
   hasComparison: boolean;
+  hasGoalRecap?: boolean;
 };
 
 export function getStoryStartState(year: number): StoryStart {
@@ -38,13 +44,19 @@ export function buildSlides({
   votedCount,
   huntedCount,
   hasComparison,
+  hasGoalRecap = false,
 }: SlideInput): string[] {
   const activeSlides: string[] = [SLIDE.summary, SLIDE.age];
+  if (hasGoalRecap) activeSlides.unshift(SLIDE.goalRecap);
   if (votedCount > 0) activeSlides.push(SLIDE.support);
   stats.launches
     .slice(0, MAX_PRODUCT_SLIDES)
     .forEach((_, i) => activeSlides.push(`${SLIDE.productPrefix}${i}`));
   if (huntedCount > 0) activeSlides.push(SLIDE.hunter);
+
+  if (getTopTopic(stats.launches) !== null) activeSlides.push(SLIDE.niche);
+  if (getLaunchRhythm(stats.launches) !== null) activeSlides.push(SLIDE.rhythm);
+
   const hasRank =
     stats.bestLaunch !== null &&
     (stats.bestLaunch.dailyRank !== null ||

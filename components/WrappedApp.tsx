@@ -61,6 +61,7 @@ const WrappedApp = ({
     retryLoad,
     retryReveal,
     markStatsRemoved,
+    recordLaunchGoal,
     storyAreaRef,
     resetStoryScroll,
     handlePointerDown,
@@ -171,6 +172,7 @@ const WrappedApp = ({
                       onReset={returnToProfile}
                       revealFailure={revealFailure}
                       onRetryReveal={retryReveal}
+                      onLaunchGoalSaved={recordLaunchGoal}
                     />
                   )}
                 </motion.div>

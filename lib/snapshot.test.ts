@@ -322,18 +322,18 @@ const consentingMaker = { hasOptedOut: false };
 const optedOutMaker = { hasOptedOut: true };
 const revealedAt = new Date('2026-12-01T00:00:00Z');
 const savedSnapshots: SavedSnapshot[] = [
-  { year: 2026, revealedAt },
-  { year: 2024, revealedAt: null },
+  { year: 2026, revealedAt, launchGoal: 3 },
+  { year: 2024, revealedAt: null, launchGoal: null },
 ];
 
-test('toSavedAccount gives a public page and the revealed years after a write', () => {
+test('toSavedAccount gives a public page, the revealed years and the goals after a write', () => {
   assert.deepEqual(
     toSavedAccount({
       maker: consentingMaker,
       writtenRows: [makeRow(2026), makeRow(2024)],
       savedSnapshots,
     }),
-    { hasOptedOut: false, hasPublicPage: true, revealedYears: [2026] },
+    { hasOptedOut: false, hasPublicPage: true, revealedYears: [2026], launchGoals: { 2026: 3 } },
   );
 });
 
@@ -344,28 +344,28 @@ test('toSavedAccount reports an opt-out seen inside the save with no page and no
       writtenRows: [makeRow(2026)],
       savedSnapshots: [],
     }),
-    { hasOptedOut: true, hasPublicPage: false, revealedYears: [] },
+    { hasOptedOut: true, hasPublicPage: false, revealedYears: [], launchGoals: {} },
   );
 });
 
-test('toSavedAccount hides revealed years of an opted-out maker even when rows remain', () => {
+test('toSavedAccount hides revealed years and goals of an opted-out maker even when rows remain', () => {
   assert.deepEqual(
     toSavedAccount({ maker: optedOutMaker, writtenRows: null, savedSnapshots }),
-    { hasOptedOut: true, hasPublicPage: false, revealedYears: [] },
+    { hasOptedOut: true, hasPublicPage: false, revealedYears: [], launchGoals: {} },
   );
 });
 
-test('toSavedAccount keeps the page and revealed years when a truncated wrap skipped the write', () => {
+test('toSavedAccount keeps the page, revealed years and goals when a truncated wrap skipped the write', () => {
   assert.deepEqual(
     toSavedAccount({ maker: consentingMaker, writtenRows: null, savedSnapshots }),
-    { hasOptedOut: false, hasPublicPage: true, revealedYears: [2026] },
+    { hasOptedOut: false, hasPublicPage: true, revealedYears: [2026], launchGoals: { 2026: 3 } },
   );
 });
 
 test('toSavedAccount has no page after a write with zero rows', () => {
   assert.deepEqual(
     toSavedAccount({ maker: consentingMaker, writtenRows: [], savedSnapshots: [] }),
-    { hasOptedOut: false, hasPublicPage: false, revealedYears: [] },
+    { hasOptedOut: false, hasPublicPage: false, revealedYears: [], launchGoals: {} },
   );
 });
 
@@ -374,9 +374,9 @@ test('toSavedAccount has no page without a consent row', () => {
     toSavedAccount({
       maker: undefined,
       writtenRows: [makeRow(2026)],
-      savedSnapshots: [{ year: 2026, revealedAt }],
+      savedSnapshots: [{ year: 2026, revealedAt, launchGoal: null }],
     }),
-    { hasOptedOut: false, hasPublicPage: false, revealedYears: [2026] },
+    { hasOptedOut: false, hasPublicPage: false, revealedYears: [2026], launchGoals: {} },
   );
 });
 

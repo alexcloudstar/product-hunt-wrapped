@@ -15,7 +15,10 @@ export type Launch = {
   weeklyRank: number | null;
   monthlyRank: number | null;
   yearlyRank: number | null;
+  topics?: LaunchTopics;
 };
+
+export type LaunchTopics = { nodes: { name: string }[] };
 
 export type YearStats = {
   year: number;
@@ -37,7 +40,7 @@ const yearFormatter = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
 });
 
-const getLaunchDate = (launch: Launch): string =>
+export const getLaunchDate = (launch: Launch): string =>
   launch.featuredAt ?? launch.scheduledAt ?? launch.createdAt;
 
 export function getLaunchYear(launch: Launch): number {

@@ -19,6 +19,7 @@ import {
   PREVIOUS_YEAR_OFFSET,
   type MarqueeMakers,
 } from '@/lib/marquee';
+import { loadPersonaRarity, type PersonaRarity } from '@/lib/persona-rarity';
 import { isPublicSnapshotVisible } from '@/lib/public-profile';
 import { WRAP_YEAR } from '@/lib/year';
 
@@ -125,3 +126,10 @@ export const getLeaderboardPositions = (
   rows: PositionRow[],
 ): Promise<Record<number, LeaderboardPosition>> =>
   loadLeaderboardPositions(rows, getLeaderboardPool, reportPositionsError);
+
+const reportRarityError = (error: unknown): void => {
+  console.error('Failed to read persona rarity', error);
+};
+
+export const getPersonaRarity = (years: number[]): Promise<PersonaRarity> =>
+  loadPersonaRarity(years, getLeaderboardPool, reportRarityError);

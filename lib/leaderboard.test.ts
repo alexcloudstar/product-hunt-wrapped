@@ -196,11 +196,12 @@ test('countPersonas of an empty year is empty', () => {
 });
 
 test('formatPersonaShare shows raw counts below the rarity sample', () => {
-  assert.equal(formatPersonaShare(4, 99), '4');
+  assert.equal(formatPersonaShare(4, 49), '4');
   assert.equal(formatPersonaShare(1200, 1300), '92%');
 });
 
 test('formatPersonaShare shows a rounded percent at or above the rarity sample', () => {
+  assert.equal(formatPersonaShare(2, 50), '4%');
   assert.equal(formatPersonaShare(4, 100), '4%');
   assert.equal(formatPersonaShare(52, 1300), '4%');
   assert.equal(formatPersonaShare(1, 1300), '<1%');

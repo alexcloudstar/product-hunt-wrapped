@@ -1,6 +1,7 @@
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   pgTable,
@@ -10,6 +11,8 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core';
+
+import { LAUNCH_GOAL_MAX, LAUNCH_GOAL_MIN } from '../lib/launch-goal';
 
 export const makers_table = pgTable('makers', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -36,10 +39,17 @@ export const wrap_snapshots = pgTable(
     numberOneCount: integer('number_one_count').notNull(),
     bestDailyRank: integer('best_daily_rank'),
     bestYearlyRank: integer('best_yearly_rank'),
+    launchGoal: integer('launch_goal'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [uniqueIndex('wrap_snapshots_username_year_idx').on(table.username, table.year)],
+  (table) => [
+    uniqueIndex('wrap_snapshots_username_year_idx').on(table.username, table.year),
+    check(
+      'wrap_snapshots_launch_goal_range',
+      sql`${table.launchGoal} BETWEEN ${sql.raw(String(LAUNCH_GOAL_MIN))} AND ${sql.raw(String(LAUNCH_GOAL_MAX))}`,
+    ),
+  ],
 );
 
 export const suggestions = pgTable(

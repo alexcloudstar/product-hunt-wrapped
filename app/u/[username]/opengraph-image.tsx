@@ -3,14 +3,9 @@ import { connection } from 'next/server';
 
 import { getPublicProfile } from '@/app/actions/getPublicProfile';
 import { PH_ORANGE } from '@/lib/brand';
-import {
-  isAllowedAvatarUrl,
-  isDeclaredAvatarSizeAllowed,
-  readAvatarBytes,
-} from '@/lib/og-avatar';
+import { loadAvatarDataUrl } from '@/lib/og-avatar';
 import { selectPersona } from '@/lib/personas';
 import type { PublicMaker } from '@/lib/public-profile';
-import { releaseResponseBody } from '@/lib/response-body';
 
 type TOpenGraphImageProps = {
   params: Promise<{ username: string }>;
@@ -26,8 +21,6 @@ const ACCENT_STYLE = { color: PH_ORANGE };
 const BRAND_LABEL = 'PH WRAPPED.';
 const SITE_NAME = 'Product Hunt Wrapped';
 const AVATAR_SIZE = 96;
-const AVATAR_TIMEOUT_MS = 3000;
-const SUPPORTED_AVATAR_TYPES = ['image/png', 'image/jpeg'];
 const NO_VALUE_LABEL = '-';
 const STAT_LABELS = {
   launches: 'Launches',
@@ -44,31 +37,6 @@ const countFormatter = new Intl.NumberFormat('en-US');
 
 const formatRank = (rank: number | null): string =>
   rank === null ? NO_VALUE_LABEL : `#${rank}`;
-
-const loadAvatarDataUrl = async (avatarUrl: string | null): Promise<string | null> => {
-  if (!isAllowedAvatarUrl(avatarUrl)) return null;
-  try {
-    const response = await fetch(avatarUrl, {
-      redirect: 'error',
-      signal: AbortSignal.timeout(AVATAR_TIMEOUT_MS),
-    });
-    const mimeType = response.headers.get('content-type')?.split(';')[0]?.trim() ?? '';
-    const isUsableAvatar =
-      response.ok &&
-      SUPPORTED_AVATAR_TYPES.includes(mimeType) &&
-      isDeclaredAvatarSizeAllowed(response.headers.get('content-length'));
-    if (!isUsableAvatar) {
-      await releaseResponseBody(response);
-      return null;
-    }
-    const bytes = await readAvatarBytes(response);
-    if (bytes === null) return null;
-    return `data:${mimeType};base64,${Buffer.from(bytes).toString('base64')}`;
-  } catch (error) {
-    console.error('Failed to load OG avatar', error);
-    return null;
-  }
-};
 
 const renderSiteImage = () => (
   <div tw='flex h-full w-full flex-col items-center justify-center bg-black text-white'>

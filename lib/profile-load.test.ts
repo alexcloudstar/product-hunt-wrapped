@@ -38,8 +38,10 @@ const account: WrapAccount = {
   hasOptedOut: false,
   hasPublicPage: false,
   revealedYears: [],
+  launchGoals: {},
   thumbnails: {},
   leaderboardPositions: {},
+  personaRarity: {},
 };
 
 test('getStoryIntroDelayMs returns the full minimum at the start', () => {

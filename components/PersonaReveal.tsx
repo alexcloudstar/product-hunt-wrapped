@@ -9,9 +9,10 @@ type TPersonaRevealProps = {
     name: string;
     desc: string;
   };
+  rarityLine: string | null;
 };
 
-const PersonaReveal = ({ persona }: TPersonaRevealProps) => (
+const PersonaReveal = ({ persona, rarityLine }: TPersonaRevealProps) => (
   <div className='text-center'>
     <motion.div
       initial={{ scale: 0 }}
@@ -22,6 +23,11 @@ const PersonaReveal = ({ persona }: TPersonaRevealProps) => (
     </motion.div>
     <h2 className={cn(PERSONA_TITLE_CLASS, 'mb-5')}>{persona.name}</h2>
     <p className='px-4 text-white/50 leading-relaxed font-medium'>{persona.desc}</p>
+    {rarityLine && (
+      <p className='mt-6 px-4 text-ph font-black uppercase text-xs tracking-widest'>
+        {rarityLine}
+      </p>
+    )}
   </div>
 );
 
