@@ -1,6 +1,7 @@
 import type { YearStats } from './year-stats';
 
 export const SLIDE = {
+  goalRecap: 'goal-recap',
   summary: 'summary',
   age: 'age',
   support: 'support',
@@ -27,6 +28,7 @@ export type SlideInput = {
   votedCount: number;
   huntedCount: number;
   hasComparison: boolean;
+  hasGoalRecap?: boolean;
 };
 
 export function getStoryStartState(year: number): StoryStart {
@@ -38,8 +40,10 @@ export function buildSlides({
   votedCount,
   huntedCount,
   hasComparison,
+  hasGoalRecap = false,
 }: SlideInput): string[] {
   const activeSlides: string[] = [SLIDE.summary, SLIDE.age];
+  if (hasGoalRecap) activeSlides.unshift(SLIDE.goalRecap);
   if (votedCount > 0) activeSlides.push(SLIDE.support);
   stats.launches
     .slice(0, MAX_PRODUCT_SLIDES)

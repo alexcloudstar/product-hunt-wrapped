@@ -130,3 +130,26 @@ test('buildSlides skips the compare slide when there is no comparison', () => {
   });
   assert.ok(!slides.includes(SLIDE.compare));
 });
+
+test('buildSlides opens with the goal recap when last year had a goal', () => {
+  const slides = buildSlides({
+    stats: getYearStats(makeLaunches(1), STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 0,
+    hasComparison: false,
+    hasGoalRecap: true,
+  });
+  assert.deepEqual(slides.slice(0, 2), [SLIDE.goalRecap, SLIDE.summary]);
+  assert.equal(slides.filter((slide) => slide === SLIDE.goalRecap).length, 1);
+});
+
+test('buildSlides leaves out the goal recap without a goal', () => {
+  const slides = buildSlides({
+    stats: getYearStats(makeLaunches(1), STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 0,
+    hasComparison: false,
+  });
+  assert.ok(!slides.includes(SLIDE.goalRecap));
+  assert.equal(slides[0], SLIDE.summary);
+});

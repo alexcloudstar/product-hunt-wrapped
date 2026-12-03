@@ -31,6 +31,11 @@ export const TEXT_LINK_CLASS = cn(
 
 export const SHOW_ON_FOCUS_CLASS = 'sr-only focus-within:not-sr-only';
 
+export const NUMBER_INPUT_CLASS = cn(
+  'h-10 lg:h-9 w-16 shrink-0 rounded-xl border border-white/15 bg-white/5 px-3 text-center text-[13px] font-black text-white placeholder:text-white/50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+  FOCUS_RING_CLASS
+);
+
 export function getButtonClass(variant: ButtonVariant): string {
   return cn(BUTTON_BASE_CLASS, BUTTON_VARIANT_CLASS[variant]);
 }
