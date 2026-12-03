@@ -23,6 +23,7 @@ import {
   type ThumbnailFetch,
 } from '@/lib/ph-thumbnails';
 import { getBestLaunchIds, getProfileYears } from '@/lib/profile-years';
+import { hasChangedRows } from '@/lib/row-changes';
 import { deleteSession, getSessionToken } from '@/lib/session';
 import {
   getRankedRows,
@@ -53,6 +54,7 @@ export type { Launch } from '@/lib/year-stats';
 type SaveOutcome = {
   maker: SavedMaker | undefined;
   savedSnapshots: SavedSnapshot[];
+  hasLeaderboardChange: boolean;
 };
 
 type SavedWrap = {
@@ -162,23 +164,31 @@ const writeSnapshotsAtomically = async (
   const savedRead = buildSavedSnapshotsRead(username);
 
   if (rows.length === 0) {
-    const [[maker], , , savedSnapshots] = await db.batch([
+    const [[maker], staleResult, guardResult, savedSnapshots] = await db.batch([
       consentUpsert,
       staleDelete,
       guardDelete,
       savedRead,
     ]);
-    return { maker, savedSnapshots };
+    return {
+      maker,
+      savedSnapshots,
+      hasLeaderboardChange: hasChangedRows([staleResult, guardResult]),
+    };
   }
 
-  const [[maker], , , , savedSnapshots] = await db.batch([
+  const [[maker], upsertResult, staleResult, guardResult, savedSnapshots] = await db.batch([
     consentUpsert,
     buildSnapshotUpsert(rows, shouldUpdateThumbnails),
     staleDelete,
     guardDelete,
     savedRead,
   ]);
-  return { maker, savedSnapshots };
+  return {
+    maker,
+    savedSnapshots,
+    hasLeaderboardChange: hasChangedRows([upsertResult, staleResult, guardResult]),
+  };
 };
 
 const readSnapshotsAfterSkippedWrite = async (username: string): Promise<SavedSnapshot[]> => {
@@ -193,7 +203,7 @@ const readSnapshotsAfterSkippedWrite = async (username: string): Promise<SavedSn
 const recordConsentWithoutWrite = async (username: string): Promise<SaveOutcome> => {
   const [maker] = await buildConsentUpsert(username);
   const savedSnapshots = await readSnapshotsAfterSkippedWrite(username);
-  return { maker, savedSnapshots };
+  return { maker, savedSnapshots, hasLeaderboardChange: false };
 };
 
 const saveWrap = async (
@@ -210,12 +220,14 @@ const saveWrap = async (
       isThumbnailFetchOk: isFetchOk,
       rows: toSnapshotRows(profile, launches, thumbnails),
     });
-    const { maker, savedSnapshots } =
+    const { maker, savedSnapshots, hasLeaderboardChange } =
       plan === null
         ? await recordConsentWithoutWrite(username)
         : await writeSnapshotsAtomically(username, plan);
 
-    revalidateTag(LEADERBOARD_TAG, LEADERBOARD_REVALIDATE_PROFILE);
+    if (hasLeaderboardChange) {
+      revalidateTag(LEADERBOARD_TAG, LEADERBOARD_REVALIDATE_PROFILE);
+    }
 
     const account = toSavedAccount({ maker, writtenRows: plan?.rows ?? null, savedSnapshots });
     return { account, rankedRows: getRankedRows(account, plan?.rows ?? null) };

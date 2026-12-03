@@ -27,11 +27,9 @@ type TWrapSlidesProps = {
   isStatsRemoved: boolean;
   onStatsRemoved: () => void;
   onReset: () => void;
-  account?: WrapAccount | null;
-  revealedYears?: number[];
+  account: WrapAccount | null;
+  revealedYears: number[];
 };
-
-const NO_REVEALED_YEARS: number[] = [];
 
 const WrapSlides = ({
   slideType,
@@ -43,8 +41,8 @@ const WrapSlides = ({
   isStatsRemoved,
   onStatsRemoved,
   onReset,
-  account = null,
-  revealedYears = NO_REVEALED_YEARS,
+  account,
+  revealedYears,
 }: TWrapSlidesProps) => {
   const { profile } = data;
 

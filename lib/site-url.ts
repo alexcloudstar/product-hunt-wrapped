@@ -7,7 +7,8 @@ const TRAILING_SLASH_PATTERN = /\/$/;
 export function getSiteUrl(
   configuredUrl: string | undefined = process.env.NEXT_PUBLIC_SITE_URL
 ): URL {
-  return URL.parse(configuredUrl ?? '') ?? new URL(DEFAULT_SITE_URL);
+  const siteUrl = configuredUrl ?? '';
+  return new URL(URL.canParse(siteUrl) ? siteUrl : DEFAULT_SITE_URL);
 }
 
 export function toAbsoluteUrl(path: string, siteUrl: URL = getSiteUrl()): string {

@@ -2,14 +2,11 @@ import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Sora } from 'next/font/google';
 
+import { SITE_OPEN_GRAPH, SITE_TITLE, SITE_TWITTER } from '@/lib/site-metadata';
 import { SITE_ROOT_PATH, getSiteUrl } from '@/lib/site-url';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
 import './globals.css';
-
-const SITE_OG_IMAGE_PATH = '/og-image.jpg';
-const SITE_OG_IMAGE_SIZE = { width: 1200, height: 630 };
-const SITE_TITLE = `Product Hunt Wrapped ${WRAP_YEAR}`;
 
 const soraFont = Sora({
   variable: '--font-sora',
@@ -31,26 +28,15 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Alex Cloudstar' }],
   openGraph: {
+    ...SITE_OPEN_GRAPH,
     title: SITE_TITLE,
     description: `I just generated my Product Hunt ${WRAP_YEAR} Maker Recap. Check out my stats!`,
     url: SITE_ROOT_PATH,
-    siteName: 'PH Wrapped',
-    images: [
-      {
-        url: SITE_OG_IMAGE_PATH,
-        ...SITE_OG_IMAGE_SIZE,
-        alt: `${SITE_TITLE} Dashboard`,
-      },
-    ],
-    locale: 'en_US',
-    type: 'website',
   },
   twitter: {
-    card: 'summary_large_image',
+    ...SITE_TWITTER,
     title: SITE_TITLE,
     description: 'My year as a maker, visualized. Generate your PH Wrapped now.',
-    creator: '@alexcloudstar',
-    images: [SITE_OG_IMAGE_PATH],
   },
   robots: {
     index: true,

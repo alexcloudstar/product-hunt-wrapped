@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import PublicShareActions from '@/components/PublicShareActions';
 import YearsPanel from '@/components/YearsPanel';
+import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
 import { selectPersona } from '@/lib/personas';
 import {
   AVATAR_SIZE,
@@ -29,7 +30,6 @@ type TPublicProfileProps = {
 
 const BRAND_LABEL = 'PH WRAPPED';
 const BRAND_MARK = '.';
-const LEADERBOARD_PATH = '/leaderboard';
 const LEADERBOARD_LABEL = 'Leaderboard';
 const SECONDARY_LINK_CLASS =
   'min-h-11 inline-flex items-center text-[11px] font-extrabold text-white/50 transition-colors hover:text-white/80';

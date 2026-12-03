@@ -70,6 +70,7 @@ Links in: the profile identity column gets a "Leaderboard" link. The public page
 - Added to `WrapAccount` as `leaderboardPositions: Record<number, LeaderboardPosition>`. Empty when opted out, truncated, or nothing saved. The share lane reads `account.leaderboardPositions[year]` after merge.
 - Lives in `app/actions/leaderboard-data.ts` so `getUserData.ts` stays under the 400 line cap.
 - Ranked by votes, matching the card's headline number.
+- The card's total can be one higher than the leaderboard page's while the viewer is not yet in the cached pool (reveal pending or cache stale). Accepted by design.
 
 ### Cache invalidation and privacy
 

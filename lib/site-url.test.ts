@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 
 import { DEFAULT_SITE_URL, getSiteUrl, toAbsoluteUrl, toDisplayUrl } from './site-url';
 
 const CUSTOM_SITE_URL = 'https://wrapped.example.com';
+const RELATIVE_SITE_PATH = '/@alex';
+const PARSE_METHOD = 'parse';
 
 describe('getSiteUrl', () => {
   it('uses a valid configured URL', () => {
@@ -20,6 +22,30 @@ describe('getSiteUrl', () => {
 
   it('falls back to the default when not a URL', () => {
     assert.equal(getSiteUrl('not a url').href, `${DEFAULT_SITE_URL}/`);
+  });
+
+  it('falls back to the default for a relative path', () => {
+    assert.equal(getSiteUrl(RELATIVE_SITE_PATH).href, `${DEFAULT_SITE_URL}/`);
+  });
+
+  describe('where URL.parse is missing', () => {
+    const originalParse = Object.getOwnPropertyDescriptor(URL, PARSE_METHOD);
+
+    before(() => {
+      Reflect.deleteProperty(URL, PARSE_METHOD);
+    });
+
+    after(() => {
+      if (originalParse) Object.defineProperty(URL, PARSE_METHOD, originalParse);
+    });
+
+    it('uses a valid configured URL', () => {
+      assert.equal(getSiteUrl(CUSTOM_SITE_URL).href, `${CUSTOM_SITE_URL}/`);
+    });
+
+    it('falls back to the default for an invalid configured value', () => {
+      assert.equal(getSiteUrl('not a url').href, `${DEFAULT_SITE_URL}/`);
+    });
   });
 });
 

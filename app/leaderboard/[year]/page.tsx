@@ -17,6 +17,8 @@ import {
   rankMakers,
   toLeaderboardEntries,
 } from '@/lib/leaderboard';
+import { getLeaderboardYearPath } from '@/lib/leaderboard-links';
+import { getPageMetadata } from '@/lib/site-metadata';
 import { WRAP_YEAR } from '@/lib/year';
 
 type TLeaderboardPageProps = {
@@ -35,13 +37,11 @@ export async function generateMetadata({
   const year = parseLeaderboardYear(rawYear, WRAP_YEAR);
   if (year === null) return {};
 
-  const title = getTitle(year);
-  const description = getDescription(year);
-  return {
-    title,
-    description,
-    openGraph: { title, description, type: 'website' },
-  };
+  return getPageMetadata({
+    title: getTitle(year),
+    description: getDescription(year),
+    url: getLeaderboardYearPath(year),
+  });
 }
 
 const LeaderboardPage = async ({

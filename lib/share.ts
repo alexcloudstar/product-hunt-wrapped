@@ -1,3 +1,4 @@
+import { formatCount } from './format-count';
 import { formatLeaderboardPosition, type LeaderboardPosition } from './leaderboard-position';
 import type { WrapAccount } from './ph-response';
 import type { Persona } from './personas';
@@ -51,16 +52,14 @@ const ROW_LABELS = {
   upvotes: 'Upvotes',
 };
 
-const countFormatter = new Intl.NumberFormat('en-US');
-
 const toRankRow = (label: string, rank: number): ShareCardRow => ({
   label,
-  value: `#${countFormatter.format(rank)}`,
+  value: `#${formatCount(rank)}`,
 });
 
 const toCountRow = (label: string, count: number): ShareCardRow => ({
   label,
-  value: countFormatter.format(count),
+  value: formatCount(count),
 });
 
 const getRankRow = (
