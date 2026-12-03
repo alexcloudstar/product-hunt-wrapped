@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
+import {
+  INITIAL_SHARE_MESSAGE,
+  nextShareMessage,
+  type ShareMessage,
+} from '@/lib/share-message';
 import { cn } from '@/lib/utils';
 
 type TShareButtonProps = {
@@ -19,11 +24,15 @@ const isShareCancelled = (error: unknown): boolean =>
   error instanceof DOMException && error.name === ABORT_ERROR_NAME;
 
 const ShareButton = ({ shareText, className }: TShareButtonProps) => {
-  const [shareMessage, setShareMessage] = useState<string | null>(null);
+  const [shareMessage, setShareMessage] =
+    useState<ShareMessage>(INITIAL_SHARE_MESSAGE);
+
+  const showMessage = (text: string | null) =>
+    setShareMessage((previous) => nextShareMessage(previous, text));
 
   useEffect(() => {
-    if (shareMessage === null) return;
-    const timer = setTimeout(() => setShareMessage(null), SHARE_MESSAGE_DURATION_MS);
+    if (shareMessage.text === null) return;
+    const timer = setTimeout(() => showMessage(null), SHARE_MESSAGE_DURATION_MS);
     return () => clearTimeout(timer);
   }, [shareMessage]);
 
@@ -35,15 +44,15 @@ const ShareButton = ({ shareText, className }: TShareButtonProps) => {
         return;
       }
       if (!navigator.clipboard) {
-        setShareMessage(SHARE_FAILED_LABEL);
+        showMessage(SHARE_FAILED_LABEL);
         return;
       }
       await navigator.clipboard.writeText(url);
-      setShareMessage(LINK_COPIED_LABEL);
+      showMessage(LINK_COPIED_LABEL);
     } catch (error) {
       if (isShareCancelled(error)) return;
       console.error('Failed to share public page', error);
-      setShareMessage(SHARE_FAILED_LABEL);
+      showMessage(SHARE_FAILED_LABEL);
     }
   };
 
@@ -63,10 +72,10 @@ const ShareButton = ({ shareText, className }: TShareButtonProps) => {
         role='status'
         className={cn(
           'text-center text-[11px] font-bold text-white/60',
-          shareMessage === null && 'sr-only'
+          shareMessage.text === null && 'sr-only'
         )}
       >
-        {shareMessage}
+        <span key={shareMessage.id}>{shareMessage.text}</span>
       </p>
     </>
   );

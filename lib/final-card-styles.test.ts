@@ -11,8 +11,13 @@ test('the action row is exactly as wide as the card', () => {
   assert.ok(!FINAL_CARD_ACTIONS_CLASS.split(' ').includes('w-full'));
 });
 
-test('the card width never exceeds 320px', () => {
-  assert.equal(FINAL_CARD_WIDTH_CLASS, 'w-[min(320px,100%)]');
+const MAX_CARD_WIDTH_PX = 320;
+const CAPPED_WIDTH_PATTERN = /^w-\[min\((\d+)px,100%\)\]$/;
+
+test('the card width is capped at 320px and never overflows its container', () => {
+  const match = CAPPED_WIDTH_PATTERN.exec(FINAL_CARD_WIDTH_CLASS);
+  assert.ok(match, FINAL_CARD_WIDTH_CLASS);
+  assert.ok(Number(match[1]) <= MAX_CARD_WIDTH_PX);
 });
 
 test('buttons use the compact size', () => {

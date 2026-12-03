@@ -8,13 +8,14 @@ import { useEffect, useState } from 'react';
 import { getMakers } from '@/app/actions/getMakers';
 import LoadingScreen from '@/components/LoadingScreen';
 import ProfileScreen from '@/components/ProfileScreen';
+import ProfileStatusRegion from '@/components/ProfileStatusRegion';
 import ProgressBar from '@/components/ProgressBar';
 import SignIn from '@/components/SignIn';
 import StoryIntro from '@/components/StoryIntro';
 import WrapSlides from '@/components/WrapSlides';
 import { useWrapStory } from '@/components/useWrapStory';
 import type { AuthErrorCode } from '@/lib/oauth';
-import { HOME_PATH } from '@/lib/profile-copy';
+import { HOME_PATH } from '@/lib/profile-ui';
 import { getProfileLoadError } from '@/lib/profile-load';
 import { PROFILE_STEP, SIGN_IN_STEP } from '@/lib/story-state';
 
@@ -72,6 +73,7 @@ const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
 
   return (
     <main className='relative min-h-dvh bg-black text-white font-sans overflow-hidden select-none'>
+      {hasSession && <ProfileStatusRegion load={profileLoad} />}
       <AnimatePresence mode='wait'>
         {step === SIGN_IN_STEP ? (
           <div key='input-container' className='relative w-full h-full'>

@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 import type { WrapProfile } from '@/app/actions/getUserData';
 import AccountActions from '@/components/AccountActions';
-import { AVATAR_SIZE, VIEW_ON_PRODUCT_HUNT_LABEL } from '@/lib/profile-copy';
+import { AVATAR_SIZE, VIEW_ON_PRODUCT_HUNT_LABEL } from '@/lib/profile-ui';
 import { getProductHuntProfileUrl } from '@/lib/profile-view';
 
 const PUBLIC_PAGE_LABEL = 'Your public page';

@@ -9,6 +9,7 @@ import {
 } from '@/lib/og-avatar';
 import { selectPersona } from '@/lib/personas';
 import type { PublicMaker } from '@/lib/public-profile';
+import { releaseResponseBody } from '@/lib/response-body';
 
 type TOpenGraphImageProps = {
   params: Promise<{ username: string }>;
@@ -50,8 +51,14 @@ const loadAvatarDataUrl = async (avatarUrl: string | null): Promise<string | nul
       signal: AbortSignal.timeout(AVATAR_TIMEOUT_MS),
     });
     const mimeType = response.headers.get('content-type')?.split(';')[0]?.trim() ?? '';
-    if (!response.ok || !SUPPORTED_AVATAR_TYPES.includes(mimeType)) return null;
-    if (!isDeclaredAvatarSizeAllowed(response.headers.get('content-length'))) return null;
+    const isUsableAvatar =
+      response.ok &&
+      SUPPORTED_AVATAR_TYPES.includes(mimeType) &&
+      isDeclaredAvatarSizeAllowed(response.headers.get('content-length'));
+    if (!isUsableAvatar) {
+      await releaseResponseBody(response);
+      return null;
+    }
     const bytes = await readAvatarBytes(response);
     if (bytes === null) return null;
     return `data:${mimeType};base64,${Buffer.from(bytes).toString('base64')}`;

@@ -12,7 +12,6 @@ type TProfileSkeletonProps = {
 };
 
 const TRY_AGAIN_LABEL = 'Try again';
-const LOADING_PROFILE_LABEL = 'Loading your profile';
 const STAT_PLACEHOLDER_COUNT = 3;
 const PULSE_CLASS = 'animate-pulse rounded-md bg-white/10';
 
@@ -24,11 +23,6 @@ const ProfileSkeleton = ({
   onRetry,
 }: TProfileSkeletonProps) => (
   <>
-    {loadError === null && (
-      <p role='status' className='sr-only'>
-        {LOADING_PROFILE_LABEL}
-      </p>
-    )}
     <div className='contents lg:flex lg:flex-col lg:justify-between lg:gap-8'>
       <header
         aria-hidden='true'
