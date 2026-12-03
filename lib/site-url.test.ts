@@ -5,7 +5,7 @@ import { DEFAULT_SITE_URL, getSiteUrl, toAbsoluteUrl, toDisplayUrl } from './sit
 
 const CUSTOM_SITE_URL = 'https://wrapped.example.com';
 const RELATIVE_SITE_PATH = '/@alex';
-const PARSE_METHOD = 'parse';
+const MODERN_URL_METHODS = ['parse', 'canParse'];
 
 describe('getSiteUrl', () => {
   it('uses a valid configured URL', () => {
@@ -28,15 +28,20 @@ describe('getSiteUrl', () => {
     assert.equal(getSiteUrl(RELATIVE_SITE_PATH).href, `${DEFAULT_SITE_URL}/`);
   });
 
-  describe('where URL.parse is missing', () => {
-    const originalParse = Object.getOwnPropertyDescriptor(URL, PARSE_METHOD);
+  describe('where URL.parse and URL.canParse are missing (iOS 16)', () => {
+    const originals = MODERN_URL_METHODS.map((method) => ({
+      method,
+      descriptor: Object.getOwnPropertyDescriptor(URL, method),
+    }));
 
     before(() => {
-      Reflect.deleteProperty(URL, PARSE_METHOD);
+      MODERN_URL_METHODS.forEach((method) => Reflect.deleteProperty(URL, method));
     });
 
     after(() => {
-      if (originalParse) Object.defineProperty(URL, PARSE_METHOD, originalParse);
+      originals.forEach(({ method, descriptor }) => {
+        if (descriptor) Object.defineProperty(URL, method, descriptor);
+      });
     });
 
     it('uses a valid configured URL', () => {
