@@ -84,15 +84,15 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
                   {displayName}
                 </h1>
                 {name && (
-                  <p className='text-[11px] font-bold text-white/40 lg:text-xs'>
+                  <p className='text-[11px] font-bold text-white/50 lg:text-xs'>
                     @{username}
                   </p>
                 )}
-                <p className='text-[11px] font-bold text-white/40 lg:mt-1 lg:text-xs'>
+                <p className='text-[11px] font-bold text-white/50 lg:mt-1 lg:text-xs'>
                   {getWrappedYearsLabel(models.length)}
                 </p>
                 {headline && (
-                  <p className='mt-1 text-xs text-white/45 lg:mt-4'>{headline}</p>
+                  <p className='mt-1 text-xs text-white/50 lg:mt-4'>{headline}</p>
                 )}
               </div>
             </div>

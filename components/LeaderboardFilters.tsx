@@ -40,7 +40,7 @@ const SORT_NAV_LABEL = 'Sort by';
 const PERSONA_NAV_LABEL = 'Persona';
 const ALL_PERSONAS_LABEL = 'All';
 const GROUP_LABEL_CLASS =
-  'mb-2 text-[9px] font-black uppercase tracking-[0.3em] text-white/30';
+  'mb-2 text-[9px] font-black uppercase tracking-[0.3em] text-white/50';
 const PERSONA_LABEL_CLASS = 'min-w-0 truncate';
 const PERSONA_SHARE_CLASS = 'shrink-0 opacity-60';
 

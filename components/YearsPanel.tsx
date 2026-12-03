@@ -49,7 +49,7 @@ const YearsPanel = ({
         />
         {pastModels.length > 0 && (
           <div>
-            <h2 className='mb-2.5 text-[9px] font-black uppercase tracking-[0.3em] text-white/30'>
+            <h2 className='mb-2.5 text-[9px] font-black uppercase tracking-[0.3em] text-white/50'>
               {PAST_YEARS_LABEL}
             </h2>
             <div className='grid grid-cols-2 gap-3.5'>

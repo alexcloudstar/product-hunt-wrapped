@@ -2,11 +2,11 @@
 
 import { motion } from 'framer-motion';
 import { ArrowLeft, Zap, Plus, Loader2 } from 'lucide-react';
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition, useEffect, useId } from 'react';
 import Link from 'next/link';
 import { submitSuggestion } from '@/app/actions/submit-suggestion';
 import { addUpvote } from '@/app/actions/add-upvote';
-import { getButtonClass } from '@/lib/ui-styles';
+import { FOCUS_RING_CLASS, getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
 const GRID_BACKGROUND_CLASS =
@@ -18,8 +18,12 @@ const VOTE_BUTTON_CLASS = 'size-10 lg:size-9 rounded-none border-2 px-0 duration
 const VOTED_CLASS =
   'border-[#FF6154] shadow-[0_0_30px_rgba(255,97,84,0.4)] disabled:cursor-default disabled:opacity-100';
 const NOT_VOTED_CLASS =
-  'border-white/10 bg-transparent text-white/20 hover:border-white hover:bg-transparent hover:text-white';
+  'border-white/10 bg-transparent text-white/50 hover:border-white hover:bg-transparent hover:text-white';
 const SUBMIT_ICON_SIZE = 16;
+const SUGGESTION_INPUT_CLASS =
+  'w-full min-w-0 bg-white/[0.03] border-l-4 border-[#FF6154] p-4 text-base sm:p-6 sm:pr-36 sm:text-2xl font-black uppercase focus:bg-white/[0.07] transition-all disabled:opacity-50 placeholder:text-white/5';
+const SUBMITTING_LABEL = 'Submitting';
+const UPVOTE_LABEL_PREFIX = 'Upvote';
 const VOTE_ICON_SIZE = 18;
 
 type Suggestion = {
@@ -35,6 +39,7 @@ export default function Roadmap({
 }: {
   initialFeatures: Suggestion[];
 }) {
+  const suggestionInputId = useId();
   const [suggestion, setSuggestion] = useState('');
   const [isPending, startTransition] = useTransition();
 
@@ -96,6 +101,7 @@ export default function Roadmap({
           >
             <ArrowLeft
               size={14}
+              aria-hidden='true'
               className='group-hover:-translate-x-1 transition-transform'
             />
             <span className='text-[10px] font-bold uppercase tracking-tighter'>
@@ -106,7 +112,7 @@ export default function Roadmap({
             <div className='text-[#FF6154] text-xs font-bold leading-none mb-1'>
               ROADMAP_v2.0.26
             </div>
-            <div className='text-white/20 text-[10px] uppercase tracking-widest'>
+            <div className='text-white/50 text-[10px] uppercase tracking-widest'>
               Status: Open_Protocol
             </div>
           </div>
@@ -119,7 +125,7 @@ export default function Roadmap({
             </h1>
           </div>
           <div className='flex flex-col justify-end gap-8'>
-            <p className='text-white/40 text-sm leading-relaxed max-w-sm font-sans italic'>
+            <p className='text-white/50 text-sm leading-relaxed max-w-sm font-sans italic'>
               2025 was a snapshot. 2026 is the full feature. Submit your
               protocols below to influence the master build.
             </p>
@@ -128,22 +134,27 @@ export default function Roadmap({
               className='relative group flex flex-col gap-4'
             >
               <div className='flex flex-col'>
-                <label className='text-[10px] font-black text-[#FF6154] uppercase tracking-[0.2em] mb-2 ml-1'>
+                <label
+                  htmlFor={suggestionInputId}
+                  className='text-[10px] font-black text-[#FF6154] uppercase tracking-[0.2em] mb-2 ml-1'
+                >
                   Input_New_Protocol:
                 </label>
                 <div className='relative flex flex-col gap-3 sm:block'>
                   <input
+                    id={suggestionInputId}
                     value={suggestion}
                     onChange={e => setSuggestion(e.target.value)}
                     disabled={isPending}
-                    className='w-full min-w-0 bg-white/[0.03] border-l-4 border-[#FF6154] p-4 text-base sm:p-6 sm:pr-36 sm:text-2xl font-black uppercase outline-none focus:bg-white/[0.07] transition-all disabled:opacity-50 placeholder:text-white/5'
+                    required
+                    className={cn(SUGGESTION_INPUT_CLASS, FOCUS_RING_CLASS)}
                     placeholder={
                       isPending ? 'INITIALIZING...' : 'TYPE_YOUR_IDEA_HERE'
                     }
                   />
                   <button
                     type='submit'
-                    disabled={isPending || !suggestion}
+                    disabled={isPending}
                     className={cn(
                       getButtonClass('accent'),
                       SUBMIT_BUTTON_CLASS,
@@ -151,17 +162,28 @@ export default function Roadmap({
                     )}
                   >
                     {isPending ? (
-                      <Loader2 className='animate-spin' size={SUBMIT_ICON_SIZE} />
+                      <>
+                        <Loader2
+                          className='animate-spin'
+                          size={SUBMIT_ICON_SIZE}
+                          aria-hidden='true'
+                        />
+                        <span className='sr-only'>{SUBMITTING_LABEL}</span>
+                      </>
                     ) : (
                       <>
                         <span>Submit</span>
-                        <Plus size={SUBMIT_ICON_SIZE} strokeWidth={3} />
+                        <Plus
+                          size={SUBMIT_ICON_SIZE}
+                          strokeWidth={3}
+                          aria-hidden='true'
+                        />
                       </>
                     )}
                   </button>
                 </div>
               </div>
-              <p className='text-[9px] text-white/20 uppercase tracking-widest px-1'>
+              <p className='text-[9px] text-white/50 uppercase tracking-widest px-1'>
                 *All submissions are peer-reviewed by the community.
               </p>
             </form>
@@ -190,7 +212,7 @@ export default function Roadmap({
                       <span className='text-[#FF6154] text-[9px] font-bold border border-[#FF6154] px-2 py-0.5 tracking-tighter'>
                         {f.status}
                       </span>
-                      <span className='text-white/20 text-[9px] font-bold tracking-widest uppercase'>
+                      <span className='text-white/50 text-[9px] font-bold tracking-widest uppercase'>
                         {f.code}
                       </span>
                     </div>
@@ -210,7 +232,7 @@ export default function Roadmap({
                     >
                       {voteCount}
                     </motion.div>
-                    <div className='text-[9px] font-bold text-white/20 uppercase tracking-widest'>
+                    <div className='text-[9px] font-bold text-white/50 uppercase tracking-widest'>
                       Confirmed_Votes
                     </div>
                   </div>
@@ -218,6 +240,8 @@ export default function Roadmap({
                   <button
                     onClick={() => handleVote(f.id)}
                     disabled={hasVoted}
+                    aria-pressed={hasVoted}
+                    aria-label={`${UPVOTE_LABEL_PREFIX} ${f.title}`}
                     className={cn(
                       getButtonClass(hasVoted ? 'accent' : 'secondary'),
                       VOTE_BUTTON_CLASS,
@@ -227,6 +251,7 @@ export default function Roadmap({
                     <Zap
                       size={VOTE_ICON_SIZE}
                       fill={hasVoted ? 'currentColor' : 'none'}
+                      aria-hidden='true'
                       className={
                         hasVoted ? 'scale-110 animate-pulse' : 'scale-100'
                       }

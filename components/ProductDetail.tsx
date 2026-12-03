@@ -16,7 +16,7 @@ const ProductDetail = ({ product }: TProductDetailProps) => (
     <div className='flex justify-between items-start gap-3 mb-10'>
       <div className='min-w-0'>
         <h3 className='text-3xl font-black mb-1 break-words'>{product.name}</h3>
-        <span className='text-[10px] font-black uppercase text-white/30 tracking-widest'>
+        <span className='text-[10px] font-black uppercase text-white/50 tracking-widest'>
           {getLaunchYear(product)} Launch
         </span>
       </div>
@@ -30,28 +30,28 @@ const ProductDetail = ({ product }: TProductDetailProps) => (
           <div className={cn(LARGE_TILE_NUMBER_CLASS, 'text-[#FF6154]')}>
             #{product.dailyRank}
           </div>
-          <div className='text-[9px] font-bold opacity-30 uppercase mt-1'>
+          <div className='text-[9px] font-bold opacity-50 uppercase mt-1'>
             Daily Rank
           </div>
         </div>
       )}
       <div className={TILE_CLASS}>
         <div className={LARGE_TILE_NUMBER_CLASS}>{product.votesCount}</div>
-        <div className='text-[9px] font-bold opacity-30 uppercase mt-1'>
+        <div className='text-[9px] font-bold opacity-50 uppercase mt-1'>
           Votes
         </div>
       </div>
       {product.weeklyRank !== null && (
         <div className={TILE_CLASS}>
           <div className={SMALL_TILE_NUMBER_CLASS}>#{product.weeklyRank}</div>
-          <div className='text-[9px] font-bold opacity-30 uppercase mt-1'>
+          <div className='text-[9px] font-bold opacity-50 uppercase mt-1'>
             Weekly
           </div>
         </div>
       )}
       <div className={TILE_CLASS}>
         <div className={SMALL_TILE_NUMBER_CLASS}>{product.commentsCount}</div>
-        <div className='text-[9px] font-bold opacity-30 uppercase mt-1'>
+        <div className='text-[9px] font-bold opacity-50 uppercase mt-1'>
           Comments
         </div>
       </div>

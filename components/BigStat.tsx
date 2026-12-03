@@ -16,7 +16,7 @@ const BigStat = ({ label, val, sub, icon }: TBigStatProps) => (
     <div className='text-stat font-black leading-none mb-[clamp(0.5rem,2dvh,1rem)]'>
       {val}
     </div>
-    <div className='text-white/30 font-bold uppercase text-xs tracking-widest'>
+    <div className='text-white/50 font-bold uppercase text-xs tracking-widest'>
       {sub}
     </div>
   </div>

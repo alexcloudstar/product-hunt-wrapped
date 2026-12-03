@@ -42,7 +42,7 @@ const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
               aria-hidden={isCopy || undefined}
               className={cn(
                 'flex items-center gap-10 font-black italic uppercase tracking-widest',
-                reverse ? 'text-white/[0.05] text-4xl' : 'text-white/30 text-xs'
+                reverse ? 'text-white/[0.05] text-4xl' : 'text-white/50 text-xs'
               )}
             >
               {!reverse && (

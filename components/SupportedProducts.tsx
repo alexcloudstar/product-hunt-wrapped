@@ -17,7 +17,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
       return { label: 'Legendary Hunter', color: 'text-purple-400' };
     if (c > 500) return { label: 'Elite Supporter', color: 'text-blue-400' };
     if (c > 100) return { label: 'Active Citizen', color: 'text-green-400' };
-    return { label: 'Growing Peer', color: 'text-white/40' };
+    return { label: 'Growing Peer', color: 'text-white/50' };
   };
 
   const tier = getTier(count);
@@ -52,7 +52,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
         <h2 className='text-display font-black italic uppercase leading-none tracking-tighter'>
           {count.toLocaleString()}
         </h2>
-        <div className='text-white/30 font-bold uppercase text-xs tracking-widest'>
+        <div className='text-white/50 font-bold uppercase text-xs tracking-widest'>
           {SUPPORTED_LABEL}
         </div>
       </div>
@@ -60,7 +60,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
       <div className='flex flex-col items-center gap-4'>
         <div className='h-[1px] w-12 bg-white/20' />
         <div className='space-y-1'>
-          <p className='text-[10px] font-black uppercase text-white/20 tracking-widest'>
+          <p className='text-[10px] font-black uppercase text-white/50 tracking-widest'>
             Your Maker Identity
           </p>
           <p className={cn('text-xl font-black italic uppercase', tier.color)}>
@@ -70,7 +70,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
 
         <div className='bg-white/[0.03] border border-white/5 px-4 py-2 rounded-full flex items-center gap-2'>
           <ShieldCheck size={14} className='text-white/20' />
-          <span className='text-[9px] font-bold text-white/40 uppercase tracking-tight'>
+          <span className='text-[9px] font-bold text-white/50 uppercase tracking-tight'>
             {VERIFIED_LABEL}
           </span>
         </div>

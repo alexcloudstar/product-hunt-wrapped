@@ -44,7 +44,7 @@ const MOBILE_METRIC_LABELS = {
   launches: COLUMN_LABELS.launches,
 };
 const HEADER_CELL_CLASS =
-  'px-3 pt-3 pb-2 text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/35';
+  'px-3 pt-3 pb-2 text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/50';
 const STAT_HEADER_CLASS = cn(HEADER_CELL_CLASS, 'hidden text-right lg:table-cell');
 const PRIMARY_BUTTON_CLASS = getButtonClass('primary');
 const SHOW_ALL_LINK_CLASS = cn(
@@ -150,7 +150,7 @@ const Leaderboard = ({
             <h1 className={LEADERBOARD_TITLE_CLASS}>
               {TITLE} <span className='text-[#FF6154]'>{year}</span>
             </h1>
-            <p className='text-[11px] font-bold text-white/40'>
+            <p className='text-[11px] font-bold text-white/50'>
               {formatLaunchedMakers(total, year)}
             </p>
           </header>
@@ -171,7 +171,7 @@ const Leaderboard = ({
         <section className='flex min-w-0 flex-col gap-4'>
           {rows.length === 0 ? renderEmptyState() : renderTable()}
           {isTruncated && (
-            <p className='text-[11px] font-bold text-white/40'>
+            <p className='text-[11px] font-bold text-white/50'>
               {getTopLimitNote(rows.length, matchCount)}
             </p>
           )}
