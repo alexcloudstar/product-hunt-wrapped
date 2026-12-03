@@ -2,7 +2,9 @@ import { ArrowDown, ArrowUp, Minus, type LucideIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import {
+  COMPARE_MUTED_TEXT_CLASS,
   getHighlightMetrics,
+  TREND_TEXT_CLASS,
   type Trend,
   type YearComparison,
 } from '@/lib/year-compare';
@@ -13,6 +15,7 @@ type TYearCompareProps = {
 };
 
 const KICKER_LABEL = 'Year over year';
+const TITLE_LABEL = 'Compared to';
 const ARROW_SIZE = 18;
 
 const TREND_ICON: Record<Trend, LucideIcon> = {
@@ -21,21 +24,15 @@ const TREND_ICON: Record<Trend, LucideIcon> = {
   flat: Minus,
 };
 
-const TREND_CLASS: Record<Trend, string> = {
-  up: 'text-emerald-400',
-  down: 'text-red-400',
-  flat: 'text-white/40',
-};
-
 const YearCompare = ({ year, comparison }: TYearCompareProps) => (
   <div className='text-center'>
     <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px] mb-[clamp(0.5rem,2dvh,1rem)]'>
       {KICKER_LABEL}
     </div>
     <h2 className='text-3xl font-black italic uppercase leading-none tracking-tighter'>
-      Compared to <span className='text-[#FF6154]'>{comparison.previousYear}</span>
+      {TITLE_LABEL} <span className='text-[#FF6154]'>{comparison.previousYear}</span>
     </h2>
-    <p className='mt-2 text-white/30 font-bold uppercase text-xs tracking-widest'>
+    <p className={cn('mt-2 font-bold uppercase text-xs tracking-widest', COMPARE_MUTED_TEXT_CLASS)}>
       {year} vs {comparison.previousYear}
     </p>
 
@@ -48,7 +45,7 @@ const YearCompare = ({ year, comparison }: TYearCompareProps) => (
             className='flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left'
           >
             <div className='min-w-0'>
-              <div className='text-white/40 font-bold uppercase text-[10px] tracking-widest'>
+              <div className={cn('font-bold uppercase text-[10px] tracking-widest', COMPARE_MUTED_TEXT_CLASS)}>
                 {metric.label}
               </div>
               <div className='text-3xl font-black leading-none tracking-tight break-words'>
@@ -58,7 +55,7 @@ const YearCompare = ({ year, comparison }: TYearCompareProps) => (
             <div
               className={cn(
                 'flex shrink-0 items-center gap-1.5 text-sm font-black',
-                TREND_CLASS[metric.trend]
+                TREND_TEXT_CLASS[metric.trend]
               )}
             >
               <TrendIcon size={ARROW_SIZE} strokeWidth={3} aria-hidden />

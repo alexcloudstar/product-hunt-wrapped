@@ -86,7 +86,7 @@ const StatGrid = ({ stats }: TStatGridProps) => (
 );
 
 const YearCard = ({ model, variant, action }: TYearCardProps) => {
-  const { summary, persona, comparison, isCurrentYear, isTeased } = model;
+  const { summary, persona, isCurrentYear, isTeased } = model;
   const isFull = variant === 'full';
   const logoUrl = isTeased ? null : summary.bestLaunchThumbnailUrl;
 
@@ -135,9 +135,9 @@ const YearCard = ({ model, variant, action }: TYearCardProps) => {
       ) : (
         <>
           <StatGrid stats={getSummaryStats(summary, variant)} />
-          {comparison && (
+          {model.comparison && (
             <p className='-mt-1 mb-3 text-xs font-bold text-white/60'>
-              {getCompareLine(comparison)}
+              {getCompareLine(model.comparison)}
             </p>
           )}
           {persona && (
