@@ -41,6 +41,7 @@ const LEADERBOARD_LABEL = 'Leaderboard';
 const toYearCardModel = (summary: YearSummary): YearCardModel => ({
   summary,
   persona: selectPersona(summary),
+  comparison: null,
   isCurrentYear: summary.year === WRAP_YEAR,
   isTeased: false,
 });

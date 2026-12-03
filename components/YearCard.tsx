@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { STAT_GRID_CLASS } from '@/lib/profile-ui';
 import type { YearCardModel } from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
+import { getCompareLine } from '@/lib/year-compare';
 import type { YearSummary } from '@/lib/year-summary';
 
 export type YearCardVariant = 'compact' | 'full';
@@ -85,7 +86,7 @@ const StatGrid = ({ stats }: TStatGridProps) => (
 );
 
 const YearCard = ({ model, variant, action }: TYearCardProps) => {
-  const { summary, persona, isCurrentYear, isTeased } = model;
+  const { summary, persona, comparison, isCurrentYear, isTeased } = model;
   const isFull = variant === 'full';
   const logoUrl = isTeased ? null : summary.bestLaunchThumbnailUrl;
 
@@ -134,6 +135,11 @@ const YearCard = ({ model, variant, action }: TYearCardProps) => {
       ) : (
         <>
           <StatGrid stats={getSummaryStats(summary, variant)} />
+          {comparison && (
+            <p className='-mt-1 mb-3 text-xs font-bold text-white/60'>
+              {getCompareLine(comparison)}
+            </p>
+          )}
           {persona && (
             <div>
               <p className='text-xs font-extrabold italic text-[#FF6154]'>

@@ -38,6 +38,7 @@ test('buildSlides for a year with no launches has no product slides and ends wit
     stats: getYearStats([], STORY_YEAR),
     votedCount: 4,
     huntedCount: 2,
+    hasComparison: false,
   });
   assert.equal(slides.filter(isProductSlide).length, 0);
   assert.deepEqual(slides.slice(-3), [
@@ -61,6 +62,7 @@ test('buildSlides caps product slides when the year has more launches than the c
     stats: getYearStats(makeLaunches(LAUNCH_COUNT_ABOVE_CAP), STORY_YEAR),
     votedCount: 4,
     huntedCount: 0,
+    hasComparison: false,
   });
   assert.deepEqual(slides.filter(isProductSlide), [
     `${SLIDE.productPrefix}0`,
@@ -76,6 +78,7 @@ test('buildSlides drops the support slide when nothing was upvoted', () => {
     stats: getYearStats(makeLaunches(1), STORY_YEAR),
     votedCount: 0,
     huntedCount: 0,
+    hasComparison: false,
   });
   assert.ok(!slides.includes(SLIDE.support));
   assert.deepEqual(slides.slice(0, 3), [
@@ -91,12 +94,39 @@ test('buildSlides adds the rank slide only when the best launch has a rank', () 
     stats: getYearStats([rankedLaunch], STORY_YEAR),
     votedCount: 0,
     huntedCount: 0,
+    hasComparison: false,
   });
   const unranked = buildSlides({
     stats: getYearStats([makeLaunch(0)], STORY_YEAR),
     votedCount: 0,
     huntedCount: 0,
+    hasComparison: false,
   });
   assert.ok(ranked.includes(SLIDE.rank));
   assert.ok(!unranked.includes(SLIDE.rank));
+});
+
+test('buildSlides puts the compare slide right before the persona trigger when a comparison exists', () => {
+  const slides = buildSlides({
+    stats: getYearStats(makeLaunches(2), STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 0,
+    hasComparison: true,
+  });
+  assert.deepEqual(slides.slice(-4), [
+    SLIDE.compare,
+    SLIDE.personaTrigger,
+    SLIDE.personaReveal,
+    SLIDE.final,
+  ]);
+});
+
+test('buildSlides skips the compare slide when there is no comparison', () => {
+  const slides = buildSlides({
+    stats: getYearStats(makeLaunches(2), STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 0,
+    hasComparison: false,
+  });
+  assert.ok(!slides.includes(SLIDE.compare));
 });

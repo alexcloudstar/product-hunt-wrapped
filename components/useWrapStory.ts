@@ -27,6 +27,7 @@ import {
   getStoryStartState,
 } from '@/lib/story-state';
 import { WRAP_YEAR } from '@/lib/year';
+import { compareToPreviousYear } from '@/lib/year-compare';
 import { getYearStats } from '@/lib/year-stats';
 import { summarizeYearStats } from '@/lib/year-summary';
 
@@ -94,6 +95,12 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     [stats, selectedYear]
   );
 
+  const comparison = useMemo(
+    () =>
+      wrapData && stats ? compareToPreviousYear(wrapData.launches, stats) : null,
+    [wrapData, stats]
+  );
+
   const slides = useMemo(
     () =>
       wrapData && stats
@@ -101,9 +108,10 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
             stats,
             votedCount: wrapData.profile.votedCount,
             huntedCount: wrapData.profile.huntedCount,
+            hasComparison: comparison !== null,
           })
         : [],
-    [wrapData, stats]
+    [wrapData, stats, comparison]
   );
 
   const totalSteps = slides.length - 1;
@@ -272,6 +280,7 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     isStoryIntroVisible,
     submitError,
     stats,
+    comparison,
     persona,
     slides,
     totalSteps,
