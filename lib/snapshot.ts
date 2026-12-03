@@ -155,3 +155,10 @@ export function toSavedAccount({
     revealedYears: getRevealedYears(savedSnapshots),
   };
 }
+
+export function getRankedRows(
+  account: Pick<SavedAccount, 'hasOptedOut'>,
+  writtenRows: SnapshotRow[] | null,
+): SnapshotRow[] {
+  return account.hasOptedOut || writtenRows === null ? [] : writtenRows;
+}

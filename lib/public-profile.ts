@@ -3,7 +3,7 @@ import type { YearSummary } from './year-summary';
 const USERNAME_PATTERN = /^[a-z0-9_]{1,255}$/;
 const USERNAME_PREFIX = '@';
 
-export type PublicSnapshotRow = {
+export type SnapshotStats = {
   year: number;
   launches: number;
   votesReceived: number;
@@ -11,6 +11,9 @@ export type PublicSnapshotRow = {
   numberOneCount: number;
   bestDailyRank: number | null;
   bestYearlyRank: number | null;
+};
+
+export type PublicSnapshotRow = SnapshotStats & {
   name: string | null;
   headline: string | null;
   avatarUrl: string | null;
@@ -29,6 +32,13 @@ export type PublicMaker = {
 export type PublicProfileResult =
   | { status: 'found'; maker: PublicMaker }
   | { status: 'not_found' };
+
+export type SnapshotVisibility = {
+  year: number;
+  isRevealed: boolean;
+  isMakerOptedOut: boolean;
+  hasPublicConsent: boolean;
+};
 
 type PublicMakerRecord = {
   optedOut: boolean;
@@ -56,7 +66,10 @@ export function normalizeUsername(raw: string): string | null {
   return USERNAME_PATTERN.test(lowered) ? lowered : null;
 }
 
-const toYearSummary = (row: PublicSnapshotRow): YearSummary => ({
+export const toYearSummary = (
+  row: SnapshotStats,
+  bestLaunchThumbnailUrl: string | null,
+): YearSummary => ({
   year: row.year,
   launches: row.launches,
   upvotes: row.votesReceived,
@@ -64,11 +77,14 @@ const toYearSummary = (row: PublicSnapshotRow): YearSummary => ({
   numberOneCount: row.numberOneCount,
   bestDailyRank: row.bestDailyRank,
   bestYearlyRank: row.bestYearlyRank,
-  bestLaunchThumbnailUrl: row.bestLaunchThumbnailUrl,
+  bestLaunchThumbnailUrl,
 });
 
-const isVisibleRow = (row: PublicSnapshotRow, currentYear: number): boolean =>
-  row.year < currentYear || row.revealedAt !== null;
+export const isPublicSnapshotVisible = (
+  { year, isRevealed, isMakerOptedOut, hasPublicConsent }: SnapshotVisibility,
+  currentYear: number,
+): boolean =>
+  !isMakerOptedOut && hasPublicConsent && (year < currentYear || isRevealed);
 
 export function buildPublicProfile({
   username,
@@ -76,10 +92,20 @@ export function buildPublicProfile({
   rows,
   currentYear,
 }: BuildPublicProfileInput): PublicProfileResult {
-  if (!maker || maker.optedOut || maker.publicConsentAt === null) return NOT_FOUND;
+  if (!maker) return NOT_FOUND;
 
   const visibleRows = rows
-    .filter((row) => isVisibleRow(row, currentYear))
+    .filter((row) =>
+      isPublicSnapshotVisible(
+        {
+          year: row.year,
+          isRevealed: row.revealedAt !== null,
+          isMakerOptedOut: maker.optedOut,
+          hasPublicConsent: maker.publicConsentAt !== null,
+        },
+        currentYear,
+      ),
+    )
     .sort((a, b) => b.year - a.year);
   const newest = visibleRows[0];
   if (!newest) return NOT_FOUND;
@@ -91,7 +117,7 @@ export function buildPublicProfile({
       name: newest.name,
       headline: newest.headline,
       avatarUrl: newest.avatarUrl,
-      years: visibleRows.map(toYearSummary),
+      years: visibleRows.map((row) => toYearSummary(row, row.bestLaunchThumbnailUrl)),
     },
   };
 }

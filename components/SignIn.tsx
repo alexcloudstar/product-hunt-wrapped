@@ -7,14 +7,19 @@ import Link from 'next/link';
 import { MouseEvent, useEffect, useState } from 'react';
 
 import { getStatsDisclosure } from '@/lib/auth-messages';
+import { getLeaderboardYearPath } from '@/lib/leaderboard-links';
+import type { MarqueeMakers } from '@/lib/marquee';
 import { cn } from '@/lib/utils';
 
 import UserMarquee from './UserMarquee';
 
 type TSignInProps = {
-  recentMakers: string[];
+  topMakers: MarqueeMakers | null;
   loginPath: string;
 };
+
+const TOP_MAKERS_LABEL = 'Top makers';
+const SEE_LEADERBOARD_LABEL = 'See the leaderboard';
 
 const PAGE_SHOW_EVENT = 'pageshow';
 const PRIMARY_MOUSE_BUTTON = 0;
@@ -31,7 +36,7 @@ const TRUST_LINES = [
   getStatsDisclosure(),
 ];
 
-const SignIn = ({ recentMakers, loginPath }: TSignInProps) => {
+const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   useEffect(() => {
@@ -71,10 +76,26 @@ const SignIn = ({ recentMakers, loginPath }: TSignInProps) => {
       </div>
 
       <div className='w-full pt-12 z-10'>
-        <div className='text-[10px] font-black uppercase tracking-[0.3em] text-center text-white/20 mb-4'>
-          Recently Wrapped
-        </div>
-        <UserMarquee items={recentMakers} />
+        {topMakers && (
+          <>
+            <h2 className='text-[10px] font-black uppercase tracking-[0.3em] text-center text-white/20 mb-4'>
+              {TOP_MAKERS_LABEL} {topMakers.year}
+            </h2>
+            <UserMarquee items={topMakers.usernames} />
+            <div className='mt-2 flex justify-center'>
+              <Link
+                href={getLeaderboardYearPath(topMakers.year)}
+                className='group min-h-11 inline-flex items-center gap-2 text-[10px] font-black italic uppercase tracking-widest text-white/40 hover:text-white transition-colors'
+              >
+                {SEE_LEADERBOARD_LABEL}
+                <ArrowRight
+                  size={10}
+                  className='text-[#FF6154] group-hover:translate-x-1 transition-transform'
+                />
+              </Link>
+            </div>
+          </>
+        )}
       </div>
 
       <div className='w-full max-w-md px-8 z-20 space-y-12'>
@@ -180,7 +201,9 @@ const SignIn = ({ recentMakers, loginPath }: TSignInProps) => {
       </div>
 
       <div className='w-full pb-12 z-10'>
-        <UserMarquee items={recentMakers} reverse={true} />
+        {topMakers && (
+          <UserMarquee items={topMakers.usernames} reverse={true} />
+        )}
       </div>
     </motion.div>
   );

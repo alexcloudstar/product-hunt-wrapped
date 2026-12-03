@@ -1,11 +1,14 @@
 import Image from 'next/image';
+import Link from 'next/link';
 
 import type { WrapProfile } from '@/app/actions/getUserData';
 import AccountActions from '@/components/AccountActions';
+import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
 import { AVATAR_SIZE, VIEW_ON_PRODUCT_HUNT_LABEL } from '@/lib/profile-ui';
 import { getProductHuntProfileUrl } from '@/lib/profile-view';
 
 const PUBLIC_PAGE_LABEL = 'Your public page';
+const LEADERBOARD_LABEL = 'Leaderboard';
 const LINK_CLASS =
   'min-h-11 inline-flex items-center text-[11px] font-extrabold text-white/50 hover:text-white/80 transition-colors';
 
@@ -63,6 +66,9 @@ const ProfileIdentity = ({
             </span>
           </a>
         )}
+        <Link href={LEADERBOARD_PATH} className={LINK_CLASS}>
+          {LEADERBOARD_LABEL}
+        </Link>
         <a
           href={getProductHuntProfileUrl(username)}
           target='_blank'

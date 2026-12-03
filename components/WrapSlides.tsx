@@ -1,6 +1,6 @@
 import { Fingerprint, Globe, Rocket, Search, Zap } from 'lucide-react';
 
-import type { WrapData } from '@/app/actions/getUserData';
+import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
 import AccountAge from '@/components/AccountAge';
 import BigStat from '@/components/BigStat';
 import FinalCard from '@/components/FinalCard';
@@ -8,7 +8,9 @@ import PersonaReveal from '@/components/PersonaReveal';
 import ProductDetail from '@/components/ProductDetail';
 import SupportedProducts from '@/components/SupportedProducts';
 import { getNarrative, type Persona } from '@/lib/personas';
+import { getGlobalRank, getShareLinkPath } from '@/lib/share';
 import { SLIDE } from '@/lib/story-state';
+import { WRAP_YEAR } from '@/lib/year';
 import type { YearStats } from '@/lib/year-stats';
 
 const NO_VALUE_LABEL = '-';
@@ -25,6 +27,8 @@ type TWrapSlidesProps = {
   isStatsRemoved: boolean;
   onStatsRemoved: () => void;
   onReset: () => void;
+  account: WrapAccount | null;
+  revealedYears: number[];
 };
 
 const WrapSlides = ({
@@ -37,6 +41,8 @@ const WrapSlides = ({
   isStatsRemoved,
   onStatsRemoved,
   onReset,
+  account,
+  revealedYears,
 }: TWrapSlidesProps) => {
   const { profile } = data;
 
@@ -145,7 +151,15 @@ const WrapSlides = ({
         profile={profile}
         stats={stats}
         year={year}
-        persona={persona.name}
+        persona={persona}
+        globalRank={getGlobalRank({ account, year, isStatsRemoved })}
+        publicLinkPath={getShareLinkPath({
+          username: profile.username,
+          launches: data.launches,
+          account,
+          revealedYears,
+          currentYear: WRAP_YEAR,
+        })}
         loginPath={loginPath}
         isStatsRemoved={isStatsRemoved}
         onStatsRemoved={onStatsRemoved}

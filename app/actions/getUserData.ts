@@ -1,9 +1,11 @@
 'use server';
 
 import { and, eq, exists, notInArray, sql } from 'drizzle-orm';
-import { revalidatePath } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 
+import { getLeaderboardPositions } from '@/app/actions/leaderboard-data';
 import { db, makers_table, wrap_snapshots } from '@/db';
+import { LEADERBOARD_REVALIDATE_PROFILE, LEADERBOARD_TAG } from '@/lib/leaderboard';
 import { postPhGraphql } from '@/lib/ph-client';
 import { collectWrapData } from '@/lib/ph-pager';
 import { LAUNCH_PAGE_SIZE, MAX_LAUNCH_PAGES, WRAP_QUERY } from '@/lib/ph-query';
@@ -21,8 +23,10 @@ import {
   type ThumbnailFetch,
 } from '@/lib/ph-thumbnails';
 import { getBestLaunchIds, getProfileYears } from '@/lib/profile-years';
+import { hasChangedRows } from '@/lib/row-changes';
 import { deleteSession, getSessionToken } from '@/lib/session';
 import {
+  getRankedRows,
   getStaleDeleteScope,
   planSnapshotWrite,
   toSavedAccount,
@@ -47,11 +51,15 @@ export type {
 } from '@/lib/ph-response';
 export type { Launch } from '@/lib/year-stats';
 
-type ConsentedMaker = SavedMaker & { isFirstInsert: boolean };
-
 type SaveOutcome = {
-  maker: ConsentedMaker | undefined;
+  maker: SavedMaker | undefined;
   savedSnapshots: SavedSnapshot[];
+  hasLeaderboardChange: boolean;
+};
+
+type SavedWrap = {
+  account: SavedAccount;
+  rankedRows: SnapshotRow[];
 };
 
 const UNSAVED_ACCOUNT: SavedAccount = {
@@ -59,6 +67,8 @@ const UNSAVED_ACCOUNT: SavedAccount = {
   hasPublicPage: false,
   revealedYears: [],
 };
+
+const UNSAVED_WRAP: SavedWrap = { account: UNSAVED_ACCOUNT, rankedRows: [] };
 
 const SKIPPED_THUMBNAIL_FETCH: ThumbnailFetch = { thumbnails: {}, isFetchOk: false };
 
@@ -89,10 +99,7 @@ const buildConsentUpsert = (username: string) =>
       target: makers_table.username,
       set: { public_consent_at: sql`now()` },
     })
-    .returning({
-      isFirstInsert: sql<boolean>`(xmax = 0)`,
-      hasOptedOut: makers_table.leaderboard_opt_out,
-    });
+    .returning({ hasOptedOut: makers_table.leaderboard_opt_out });
 
 const buildSnapshotUpsert = (rows: SnapshotRow[], shouldUpdateThumbnails: boolean) =>
   db
@@ -157,23 +164,31 @@ const writeSnapshotsAtomically = async (
   const savedRead = buildSavedSnapshotsRead(username);
 
   if (rows.length === 0) {
-    const [[maker], , , savedSnapshots] = await db.batch([
+    const [[maker], staleResult, guardResult, savedSnapshots] = await db.batch([
       consentUpsert,
       staleDelete,
       guardDelete,
       savedRead,
     ]);
-    return { maker, savedSnapshots };
+    return {
+      maker,
+      savedSnapshots,
+      hasLeaderboardChange: hasChangedRows([staleResult, guardResult]),
+    };
   }
 
-  const [[maker], , , , savedSnapshots] = await db.batch([
+  const [[maker], upsertResult, staleResult, guardResult, savedSnapshots] = await db.batch([
     consentUpsert,
     buildSnapshotUpsert(rows, shouldUpdateThumbnails),
     staleDelete,
     guardDelete,
     savedRead,
   ]);
-  return { maker, savedSnapshots };
+  return {
+    maker,
+    savedSnapshots,
+    hasLeaderboardChange: hasChangedRows([upsertResult, staleResult, guardResult]),
+  };
 };
 
 const readSnapshotsAfterSkippedWrite = async (username: string): Promise<SavedSnapshot[]> => {
@@ -188,14 +203,14 @@ const readSnapshotsAfterSkippedWrite = async (username: string): Promise<SavedSn
 const recordConsentWithoutWrite = async (username: string): Promise<SaveOutcome> => {
   const [maker] = await buildConsentUpsert(username);
   const savedSnapshots = await readSnapshotsAfterSkippedWrite(username);
-  return { maker, savedSnapshots };
+  return { maker, savedSnapshots, hasLeaderboardChange: false };
 };
 
 const saveWrap = async (
   { profile, launches, isTruncated }: WrapData,
   { thumbnails, isFetchOk }: ThumbnailFetch,
   hasOptedOut: boolean,
-): Promise<SavedAccount> => {
+): Promise<SavedWrap> => {
   const { username } = profile;
 
   try {
@@ -205,19 +220,20 @@ const saveWrap = async (
       isThumbnailFetchOk: isFetchOk,
       rows: toSnapshotRows(profile, launches, thumbnails),
     });
-    const { maker, savedSnapshots } =
+    const { maker, savedSnapshots, hasLeaderboardChange } =
       plan === null
         ? await recordConsentWithoutWrite(username)
         : await writeSnapshotsAtomically(username, plan);
 
-    if (maker?.isFirstInsert) {
-      revalidatePath('/');
+    if (hasLeaderboardChange) {
+      revalidateTag(LEADERBOARD_TAG, LEADERBOARD_REVALIDATE_PROFILE);
     }
 
-    return toSavedAccount({ maker, writtenRows: plan?.rows ?? null, savedSnapshots });
+    const account = toSavedAccount({ maker, writtenRows: plan?.rows ?? null, savedSnapshots });
+    return { account, rankedRows: getRankedRows(account, plan?.rows ?? null) };
   } catch (error) {
     console.error('Failed to save wrap', { username, isTruncated, hasOptedOut }, error);
-    return { ...UNSAVED_ACCOUNT, hasOptedOut };
+    return { account: { ...UNSAVED_ACCOUNT, hasOptedOut }, rankedRows: [] };
   }
 };
 
@@ -292,10 +308,11 @@ export const getUserData = async (): Promise<GetUserDataResult> => {
   const hasOptedOut = await readLeaderboardOptOut(profile.username);
   const thumbnailFetch =
     hasOptedOut === true ? SKIPPED_THUMBNAIL_FETCH : await fetchThumbnails(token, launches);
-  const savedAccount =
+  const { account, rankedRows } =
     hasOptedOut === null
-      ? UNSAVED_ACCOUNT
+      ? UNSAVED_WRAP
       : await saveWrap(result.data, thumbnailFetch, hasOptedOut);
+  const leaderboardPositions = await getLeaderboardPositions(rankedRows);
 
   if (isTruncated) {
     console.error('Wrap launches truncated at page cap', profile.username, MAX_LAUNCH_PAGES);
@@ -304,6 +321,6 @@ export const getUserData = async (): Promise<GetUserDataResult> => {
   return {
     ok: true,
     data: result.data,
-    account: { ...savedAccount, thumbnails: thumbnailFetch.thumbnails },
+    account: { ...account, thumbnails: thumbnailFetch.thumbnails, leaderboardPositions },
   };
 };

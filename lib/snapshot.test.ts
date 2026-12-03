@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  getRankedRows,
   getStaleDeleteScope,
   hasPublicPageAfterSave,
   planSnapshotWrite,
@@ -377,4 +378,17 @@ test('toSavedAccount has no page without a consent row', () => {
     }),
     { hasOptedOut: false, hasPublicPage: false, revealedYears: [2026] },
   );
+});
+
+test('getRankedRows ranks the rows written in this save', () => {
+  const rows = [makeRow(2026), makeRow(2025)];
+  assert.deepEqual(getRankedRows({ hasOptedOut: false }, rows), rows);
+});
+
+test('getRankedRows ranks nothing for an opted-out maker even after a write', () => {
+  assert.deepEqual(getRankedRows({ hasOptedOut: true }, [makeRow(2026)]), []);
+});
+
+test('getRankedRows ranks nothing when the write was skipped', () => {
+  assert.deepEqual(getRankedRows({ hasOptedOut: false }, null), []);
 });

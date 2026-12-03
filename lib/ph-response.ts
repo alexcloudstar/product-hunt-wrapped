@@ -1,3 +1,4 @@
+import type { LeaderboardPosition } from './leaderboard-position';
 import type { Launch } from './year-stats';
 
 export type GetUserDataError = 'unauthenticated' | 'rate_limited' | 'ph_error';
@@ -44,6 +45,7 @@ export type WrapAccount = {
   hasPublicPage: boolean;
   revealedYears: number[];
   thumbnails: Record<string, string | null>;
+  leaderboardPositions: Record<number, LeaderboardPosition>;
 };
 
 export type CollectWrapResult =

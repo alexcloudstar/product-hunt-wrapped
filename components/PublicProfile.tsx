@@ -3,8 +3,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import ShareButton from '@/components/ShareButton';
+import PublicShareActions from '@/components/PublicShareActions';
 import YearsPanel from '@/components/YearsPanel';
+import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
 import { selectPersona } from '@/lib/personas';
 import {
   AVATAR_SIZE,
@@ -12,9 +13,14 @@ import {
   VIEW_ON_PRODUCT_HUNT_LABEL,
   WRAP_YOUR_OWN_LABEL,
 } from '@/lib/profile-ui';
-import { getProductHuntProfileUrl, type YearCardModel } from '@/lib/profile-view';
+import {
+  getProductHuntProfileUrl,
+  getPublicProfilePath,
+  type YearCardModel,
+} from '@/lib/profile-view';
 import type { PublicMaker } from '@/lib/public-profile';
-import { getShareText, getWrappedYearsLabel } from '@/lib/share';
+import { getPublicShareText, getWrappedYearsLabel } from '@/lib/share';
+import { toAbsoluteUrl } from '@/lib/site-url';
 import { WRAP_YEAR } from '@/lib/year';
 import type { YearSummary } from '@/lib/year-summary';
 
@@ -24,6 +30,9 @@ type TPublicProfileProps = {
 
 const BRAND_LABEL = 'PH WRAPPED';
 const BRAND_MARK = '.';
+const LEADERBOARD_LABEL = 'Leaderboard';
+const SECONDARY_LINK_CLASS =
+  'min-h-11 inline-flex items-center text-[11px] font-extrabold text-white/50 transition-colors hover:text-white/80';
 
 const toYearCardModel = (summary: YearSummary): YearCardModel => ({
   summary,
@@ -36,11 +45,12 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
   const { username, name, headline, avatarUrl, years } = maker;
   const models = years.map(toYearCardModel);
   const [newestModel] = models;
-  const shareText = getShareText(
+  const shareText = getPublicShareText(
     username,
     selectPersona(newestModel.summary),
     newestModel.summary.year
   );
+  const shareUrl = toAbsoluteUrl(getPublicProfilePath(username));
   const displayName = name ?? `@${username}`;
 
   return (
@@ -91,15 +101,23 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
             >
               {WRAP_YOUR_OWN_LABEL}
             </Link>
-            <ShareButton shareText={shareText} />
-            <a
-              href={getProductHuntProfileUrl(username)}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='min-h-11 inline-flex items-center justify-center text-[11px] font-extrabold text-white/50 transition-colors hover:text-white/80 lg:justify-start'
-            >
-              {VIEW_ON_PRODUCT_HUNT_LABEL}
-            </a>
+            <PublicShareActions text={shareText} url={shareUrl} />
+            <div className='flex items-center justify-center gap-4 lg:justify-start'>
+              <Link
+                href={LEADERBOARD_PATH}
+                className={SECONDARY_LINK_CLASS}
+              >
+                {LEADERBOARD_LABEL}
+              </Link>
+              <a
+                href={getProductHuntProfileUrl(username)}
+                target='_blank'
+                rel='noopener noreferrer'
+                className={SECONDARY_LINK_CLASS}
+              >
+                {VIEW_ON_PRODUCT_HUNT_LABEL}
+              </a>
+            </div>
           </div>
         </div>
 

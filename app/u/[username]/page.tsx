@@ -7,13 +7,13 @@ import { getPublicProfile } from '@/app/actions/getPublicProfile';
 import PublicProfile from '@/components/PublicProfile';
 import { selectPersona } from '@/lib/personas';
 import { NOT_WRAPPED_TITLE } from '@/lib/profile-ui';
+import { getPublicProfilePath } from '@/lib/profile-view';
 import { getPublicPageDescription, getPublicPageTitle } from '@/lib/share';
+import { getPageMetadataWithOwnImages } from '@/lib/site-metadata';
 
 type TPublicPageProps = {
   params: Promise<{ username: string }>;
 };
-
-const LARGE_IMAGE_CARD = 'summary_large_image';
 
 const loadPublicProfile = cache(async (rawUsername: string) => {
   await connection();
@@ -29,18 +29,11 @@ export async function generateMetadata({
 
   const { maker } = result;
   const [newestYear] = maker.years;
-  const title = getPublicPageTitle(maker.username);
-  const description = getPublicPageDescription(
-    selectPersona(newestYear),
-    newestYear.year
-  );
-
-  return {
-    title,
-    description,
-    openGraph: { title, description, type: 'website' },
-    twitter: { card: LARGE_IMAGE_CARD, title, description },
-  };
+  return getPageMetadataWithOwnImages({
+    title: getPublicPageTitle(maker.username),
+    description: getPublicPageDescription(selectPersona(newestYear), newestYear.year),
+    url: getPublicProfilePath(maker.username),
+  });
 }
 
 const PublicPage = async ({ params }: TPublicPageProps) => {
