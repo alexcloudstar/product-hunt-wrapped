@@ -8,6 +8,7 @@ export const SLIDE = {
   hunter: 'hunter',
   rank: 'rank',
   votes: 'votes',
+  compare: 'compare',
   personaTrigger: 'persona-trigger',
   personaReveal: 'persona-reveal',
   final: 'final',
@@ -25,6 +26,7 @@ export type SlideInput = {
   stats: YearStats;
   votedCount: number;
   huntedCount: number;
+  hasComparison: boolean;
 };
 
 export function getStoryStartState(year: number): StoryStart {
@@ -35,6 +37,7 @@ export function buildSlides({
   stats,
   votedCount,
   huntedCount,
+  hasComparison,
 }: SlideInput): string[] {
   const activeSlides: string[] = [SLIDE.summary, SLIDE.age];
   if (votedCount > 0) activeSlides.push(SLIDE.support);
@@ -48,6 +51,7 @@ export function buildSlides({
       stats.bestLaunch.yearlyRank !== null);
   if (hasRank) activeSlides.push(SLIDE.rank);
   if (stats.upvotesReceived > 0) activeSlides.push(SLIDE.votes);
+  if (hasComparison) activeSlides.push(SLIDE.compare);
   activeSlides.push(SLIDE.personaTrigger, SLIDE.personaReveal, SLIDE.final);
   return activeSlides;
 }

@@ -7,10 +7,12 @@ import FinalCard from '@/components/FinalCard';
 import PersonaReveal from '@/components/PersonaReveal';
 import ProductDetail from '@/components/ProductDetail';
 import SupportedProducts from '@/components/SupportedProducts';
+import YearCompare from '@/components/YearCompare';
 import { getNarrative, type Persona } from '@/lib/personas';
 import { getGlobalRank, getShareLinkPath } from '@/lib/share';
 import { SLIDE } from '@/lib/story-state';
 import { WRAP_YEAR } from '@/lib/year';
+import type { YearComparison } from '@/lib/year-compare';
 import type { YearStats } from '@/lib/year-stats';
 
 const NO_VALUE_LABEL = '-';
@@ -21,6 +23,7 @@ type TWrapSlidesProps = {
   slideType: string;
   data: WrapData;
   stats: YearStats;
+  comparison: YearComparison | null;
   year: number;
   persona: Persona;
   loginPath: string;
@@ -35,6 +38,7 @@ const WrapSlides = ({
   slideType,
   data,
   stats,
+  comparison,
   year,
   persona,
   loginPath,
@@ -122,6 +126,10 @@ const WrapSlides = ({
         icon={<Zap className='text-yellow-400' fill='currentColor' />}
       />
     );
+  }
+
+  if (slideType === SLIDE.compare) {
+    return comparison ? <YearCompare year={year} comparison={comparison} /> : null;
   }
 
   if (slideType === SLIDE.personaTrigger) {

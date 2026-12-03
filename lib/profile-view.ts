@@ -1,12 +1,14 @@
 import { getLaunchRows, type LaunchRow } from './launch-list';
 import { selectPersona, type Persona } from './personas';
 import { getProfileYears } from './profile-years';
+import { compareToPreviousYear, type YearComparison } from './year-compare';
 import { getYearStats, type Launch } from './year-stats';
 import { summarizeYearStats, type YearSummary } from './year-summary';
 
 export type YearCardModel = {
   summary: YearSummary;
   persona: Persona | null;
+  comparison: YearComparison | null;
   isCurrentYear: boolean;
   isTeased: boolean;
   launchRows?: LaunchRow[];
@@ -48,6 +50,7 @@ export function getProfileView({
     return {
       summary,
       persona: isTeased ? null : selectPersona(summary),
+      comparison: isTeased ? null : compareToPreviousYear(launches, stats),
       isCurrentYear,
       isTeased,
       launchRows: isTeased ? [] : getLaunchRows(stats.launches),

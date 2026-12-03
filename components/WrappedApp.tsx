@@ -40,6 +40,7 @@ const WrappedApp = ({
     finishedYears,
     revealedYears,
     stats,
+    comparison,
     selectedYear,
     persona,
     profileLoad,
@@ -135,6 +136,7 @@ const WrappedApp = ({
                       slideType={currentSlideType}
                       data={wrapData}
                       stats={stats}
+                      comparison={comparison}
                       year={selectedYear}
                       persona={persona}
                       loginPath={loginPath}

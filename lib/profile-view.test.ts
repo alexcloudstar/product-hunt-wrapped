@@ -102,6 +102,44 @@ describe('getProfileView', () => {
     assert.notEqual(view[0].persona, null);
   });
 
+  it('compares a year to the year before it when that year had launches', () => {
+    const view = getProfileView({
+      launches: twoYearLaunches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [CURRENT_YEAR],
+    });
+
+    assert.equal(view[0].comparison?.previousYear, PAST_YEAR);
+    assert.equal(view[0].comparison?.upvotes.trend, 'down');
+    assert.equal(view[1].comparison, null);
+  });
+
+  it('has no comparison on a teased current year', () => {
+    const view = getProfileView({
+      launches: twoYearLaunches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [],
+    });
+
+    assert.equal(view[0].isTeased, true);
+    assert.equal(view[0].comparison, null);
+  });
+
+  it('has no comparison when the year before had no launches', () => {
+    const view = getProfileView({
+      launches: [buildLaunch({ id: 'old', featuredAt: '2023-06-15T12:00:00Z' }), ...twoYearLaunches],
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [CURRENT_YEAR],
+    });
+
+    assert.equal(view[1].summary.year, PAST_YEAR);
+    assert.equal(view[1].comparison, null);
+    assert.equal(view[2].comparison, null);
+  });
+
   it('uses a null thumbnail when the best launch has none', () => {
     const view = getProfileView({
       launches: twoYearLaunches,
