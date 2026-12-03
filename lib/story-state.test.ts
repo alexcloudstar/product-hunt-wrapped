@@ -1,11 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  MAX_PRODUCT_SLIDES,
-  SLIDE,
-  buildSlides,
-  getStoryStartState,
-} from './story-state';
+import { SLIDE, buildSlides, getStoryStartState } from './story-state';
 import { getYearStats, type Launch } from './year-stats';
 
 const STORY_YEAR = 2025;
@@ -67,7 +62,6 @@ test('buildSlides caps product slides when the year has more launches than the c
     votedCount: 4,
     huntedCount: 0,
   });
-  assert.equal(MAX_PRODUCT_SLIDES, 3);
   assert.deepEqual(slides.filter(isProductSlide), [
     `${SLIDE.productPrefix}0`,
     `${SLIDE.productPrefix}1`,

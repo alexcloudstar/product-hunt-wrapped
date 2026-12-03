@@ -2,6 +2,11 @@ import { ImageResponse } from 'next/og';
 import { connection } from 'next/server';
 
 import { getPublicProfile } from '@/app/actions/getPublicProfile';
+import {
+  isAllowedAvatarUrl,
+  isDeclaredAvatarSizeAllowed,
+  readAvatarBytes,
+} from '@/lib/og-avatar';
 import { selectPersona } from '@/lib/personas';
 import type { PublicMaker } from '@/lib/public-profile';
 
@@ -19,7 +24,6 @@ const BRAND_LABEL = 'PH WRAPPED.';
 const SITE_NAME = 'Product Hunt Wrapped';
 const AVATAR_SIZE = 96;
 const AVATAR_TIMEOUT_MS = 3000;
-const HTTPS_PREFIX = 'https://';
 const SUPPORTED_AVATAR_TYPES = ['image/png', 'image/jpeg'];
 const NO_VALUE_LABEL = '-';
 const STAT_LABELS = {
@@ -39,17 +43,20 @@ const formatRank = (rank: number | null): string =>
   rank === null ? NO_VALUE_LABEL : `#${rank}`;
 
 const loadAvatarDataUrl = async (avatarUrl: string | null): Promise<string | null> => {
-  if (!avatarUrl?.startsWith(HTTPS_PREFIX)) return null;
+  if (!isAllowedAvatarUrl(avatarUrl)) return null;
   try {
     const response = await fetch(avatarUrl, {
+      redirect: 'error',
       signal: AbortSignal.timeout(AVATAR_TIMEOUT_MS),
     });
     const mimeType = response.headers.get('content-type')?.split(';')[0]?.trim() ?? '';
     if (!response.ok || !SUPPORTED_AVATAR_TYPES.includes(mimeType)) return null;
-    const base64 = Buffer.from(await response.arrayBuffer()).toString('base64');
-    return `data:${mimeType};base64,${base64}`;
+    if (!isDeclaredAvatarSizeAllowed(response.headers.get('content-length'))) return null;
+    const bytes = await readAvatarBytes(response);
+    if (bytes === null) return null;
+    return `data:${mimeType};base64,${Buffer.from(bytes).toString('base64')}`;
   } catch (error) {
-    console.error(error);
+    console.error('Failed to load OG avatar', error);
     return null;
   }
 };

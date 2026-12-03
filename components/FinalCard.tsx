@@ -5,17 +5,14 @@ import confetti from 'canvas-confetti';
 import Image from 'next/image';
 
 import type { WrapProfile } from '@/app/actions/getUserData';
-import { revealYear } from '@/app/actions/revealYear';
 import AccountActions from '@/components/AccountActions';
 import {
   FINAL_CARD_ACTIONS_CLASS,
   FINAL_CARD_WIDTH_CLASS,
   getFinalCardButtonClass,
 } from '@/lib/final-card-styles';
-import { shouldRevealYear } from '@/lib/reveal';
 import { getStatSize } from '@/lib/stat-size';
 import { cn } from '@/lib/utils';
-import { WRAP_YEAR } from '@/lib/year';
 import type { YearStats } from '@/lib/year-stats';
 
 const AVATAR_SIZE = 40;
@@ -58,20 +55,6 @@ const FinalCard = ({
   useEffect(() => {
     confetti({ particleCount: 200, spread: 80, origin: { y: 0.6 } });
   }, []);
-
-  useEffect(() => {
-    if (!shouldRevealYear({ year, currentYear: WRAP_YEAR, isStatsRemoved })) return;
-
-    const markYearRevealed = async () => {
-      try {
-        const result = await revealYear(year);
-        if (!result.ok) throw new Error(result.error);
-      } catch (err) {
-        console.error('Reveal year failed', err);
-      }
-    };
-    markYearRevealed();
-  }, [year, isStatsRemoved]);
 
   const downloadImage = async () => {
     if (!ref.current) return;

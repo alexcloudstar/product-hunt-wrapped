@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 
 import AccountActions from '@/components/AccountActions';
-import YearTabs from '@/components/YearTabs';
 import { cn } from '@/lib/utils';
 
 type TProfileSkeletonProps = {
@@ -9,11 +8,11 @@ type TProfileSkeletonProps = {
   loginPath: string;
   action: ReactNode;
   loadError: string | null;
-  onSelectYear: (year: number) => void;
   onRetry: () => void;
 };
 
 const TRY_AGAIN_LABEL = 'Try again';
+const LOADING_PROFILE_LABEL = 'Loading your profile';
 const STAT_PLACEHOLDER_COUNT = 3;
 const PULSE_CLASS = 'animate-pulse rounded-md bg-white/10';
 
@@ -22,10 +21,14 @@ const ProfileSkeleton = ({
   loginPath,
   action,
   loadError,
-  onSelectYear,
   onRetry,
 }: TProfileSkeletonProps) => (
   <>
+    {loadError === null && (
+      <p role='status' className='sr-only'>
+        {LOADING_PROFILE_LABEL}
+      </p>
+    )}
     <div className='contents lg:flex lg:flex-col lg:justify-between lg:gap-8'>
       <header
         aria-hidden='true'
@@ -51,8 +54,10 @@ const ProfileSkeleton = ({
     </div>
 
     <section className='order-2 lg:order-none' aria-busy={loadError === null}>
-      <div className='lg:hidden'>
-        <YearTabs years={[year]} selectedYear={year} onSelect={onSelectYear} />
+      <div className='mb-3 flex lg:hidden'>
+        <span className='min-h-11 min-w-16 flex-1 inline-flex items-center justify-center rounded-full bg-white text-xs font-black text-black'>
+          {year}
+        </span>
       </div>
 
       <article className='@container rounded-[22px] border border-[#FF6154]/40 bg-gradient-to-br from-[#FF6154]/25 to-[#FF6154]/5 p-5'>

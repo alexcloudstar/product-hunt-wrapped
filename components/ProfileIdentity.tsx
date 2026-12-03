@@ -2,11 +2,10 @@ import Image from 'next/image';
 
 import type { WrapProfile } from '@/app/actions/getUserData';
 import AccountActions from '@/components/AccountActions';
+import { AVATAR_SIZE, VIEW_ON_PRODUCT_HUNT_LABEL } from '@/lib/profile-copy';
 import { getProductHuntProfileUrl } from '@/lib/profile-view';
 
-const AVATAR_SIZE = 64;
 const PUBLIC_PAGE_LABEL = 'Your public page';
-const VIEW_ON_PRODUCT_HUNT_LABEL = 'View on Product Hunt';
 const LINK_CLASS =
   'min-h-11 inline-flex items-center text-[11px] font-extrabold text-white/50 hover:text-white/80 transition-colors';
 
@@ -33,7 +32,7 @@ const ProfileIdentity = ({
         {profileImage ? (
           <Image
             src={profileImage}
-            alt={name}
+            alt=''
             width={AVATAR_SIZE}
             height={AVATAR_SIZE}
             unoptimized

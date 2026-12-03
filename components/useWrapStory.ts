@@ -1,21 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getUserData } from '@/app/actions/getUserData';
-import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
+import type {
+  GetUserDataResult,
+  WrapAccount,
+  WrapData,
+} from '@/app/actions/getUserData';
+import { revealYear } from '@/app/actions/revealYear';
 import { useStoryNavigation } from '@/components/useStoryNavigation';
-import {
-  AUTH_MESSAGES,
-  getAuthErrorMessage,
-  getResultErrorMessage,
-} from '@/lib/auth-messages';
+import { getAuthErrorMessage } from '@/lib/auth-messages';
 import type { AuthErrorCode } from '@/lib/oauth';
 import { selectPersona } from '@/lib/personas';
 import {
   getStoryIntroDelayMs,
+  planLoadResult,
   shouldStartStory,
   type ProfileLoad,
 } from '@/lib/profile-load';
-import { addRevealedYear } from '@/lib/profile-view';
+import { addRevealedYear, mergeRevealedYears } from '@/lib/profile-view';
+import { shouldRevealYear } from '@/lib/reveal';
 import {
   PROFILE_STEP,
   SIGN_IN_STEP,
@@ -58,6 +61,7 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
   const [account, setAccount] = useState<WrapAccount | null>(null);
   const [selectedYear, setSelectedYear] = useState(WRAP_YEAR);
   const [step, setStep] = useState(hasSession ? PROFILE_STEP : SIGN_IN_STEP);
+  const [finishedYears, setFinishedYears] = useState<number[]>([]);
   const [revealedYears, setRevealedYears] = useState<number[]>([]);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisText, setAnalysisText] = useState(INITIAL_ANALYSIS_TEXT);
@@ -69,6 +73,7 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
   const hasStartedFetch = useRef(false);
   const analysisTimersRef = useRef<Timer[]>([]);
   const introTimersRef = useRef<Timer[]>([]);
+  const revealRequestsRef = useRef<Set<number>>(new Set());
   const isStoryIntroVisible =
     step > PROFILE_STEP &&
     !shouldStartStory({
@@ -104,11 +109,45 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
   const totalSteps = slides.length - 1;
   const currentSlideType = slides[step] || '';
 
+  const requestReveal = async (year: number) => {
+    const isStatsRemoved = account?.hasOptedOut ?? false;
+    const knownRevealedYears = mergeRevealedYears(
+      revealedYears,
+      account?.revealedYears ?? []
+    );
+    if (
+      revealRequestsRef.current.has(year) ||
+      !shouldRevealYear({
+        year,
+        currentYear: WRAP_YEAR,
+        isStatsRemoved,
+        revealedYears: knownRevealedYears,
+      })
+    ) {
+      return;
+    }
+
+    revealRequestsRef.current.add(year);
+    try {
+      const result = await revealYear(year);
+      if (!result.ok) {
+        console.error('Reveal year failed', year, result.error);
+        return;
+      }
+      setRevealedYears(years => addRevealedYear(years, year));
+    } catch (err) {
+      console.error('Reveal year failed', year, err);
+    } finally {
+      revealRequestsRef.current.delete(year);
+    }
+  };
+
   const next = () => {
     if (step >= totalSteps) return;
     const nextStep = step + 1;
     if (slides[nextStep] === SLIDE.final) {
-      setRevealedYears(years => addRevealedYear(years, selectedYear));
+      setFinishedYears(years => addRevealedYear(years, selectedYear));
+      requestReveal(selectedYear);
     }
     setStep(nextStep);
   };
@@ -172,34 +211,28 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
   };
 
   const loadUserData = useCallback(async () => {
+    let result: GetUserDataResult | null = null;
     try {
-      const result = await getUserData();
-
-      if (result.ok) {
-        setWrapData(result.data);
-        setAccount(result.account);
-        setProfileLoad(READY);
-        return;
-      }
-
-      clearTimers(introTimersRef.current);
-      if (result.error === 'unauthenticated') {
-        setSubmitError(getResultErrorMessage(result.error));
-        setStep(SIGN_IN_STEP);
-        return;
-      }
-
-      setProfileLoad({
-        status: 'failed',
-        message: getResultErrorMessage(result.error),
-      });
-      setStep(PROFILE_STEP);
+      result = await getUserData();
     } catch (err) {
-      console.error(err);
-      clearTimers(introTimersRef.current);
-      setProfileLoad({ status: 'failed', message: AUTH_MESSAGES.failed });
-      setStep(PROFILE_STEP);
+      console.error('Failed to load user data', err);
     }
+
+    const plan = planLoadResult(result);
+    if (plan.status === 'ready') {
+      setWrapData(plan.data);
+      setAccount(plan.account);
+      setProfileLoad(READY);
+      return;
+    }
+
+    clearTimers(introTimersRef.current);
+    if (plan.status === 'sign_in') {
+      setSubmitError(plan.message);
+    } else {
+      setProfileLoad({ status: 'failed', message: plan.message });
+    }
+    setStep(plan.step);
   }, []);
 
   const retryLoad = () => {
@@ -227,6 +260,7 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     account,
     selectedYear,
     step,
+    finishedYears,
     revealedYears,
     analyzing,
     analysisText,

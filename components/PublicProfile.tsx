@@ -2,12 +2,16 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
 
 import ShareButton from '@/components/ShareButton';
-import YearCard from '@/components/YearCard';
-import YearTabs from '@/components/YearTabs';
+import YearsPanel from '@/components/YearsPanel';
 import { selectPersona } from '@/lib/personas';
+import {
+  AVATAR_SIZE,
+  HOME_PATH,
+  VIEW_ON_PRODUCT_HUNT_LABEL,
+  WRAP_YOUR_OWN_LABEL,
+} from '@/lib/profile-copy';
 import { getProductHuntProfileUrl, type YearCardModel } from '@/lib/profile-view';
 import type { PublicMaker } from '@/lib/public-profile';
 import { getShareText, getWrappedYearsLabel } from '@/lib/share';
@@ -18,13 +22,8 @@ type TPublicProfileProps = {
   maker: PublicMaker;
 };
 
-const AVATAR_SIZE = 64;
-const HOME_PATH = '/';
 const BRAND_LABEL = 'PH WRAPPED';
 const BRAND_MARK = '.';
-const WRAP_YOUR_OWN_LABEL = 'Wrap your own year →';
-const VIEW_ON_PRODUCT_HUNT_LABEL = 'View on Product Hunt';
-const PAST_YEARS_LABEL = 'Past years';
 
 const toYearCardModel = (summary: YearSummary): YearCardModel => ({
   summary,
@@ -36,10 +35,7 @@ const toYearCardModel = (summary: YearSummary): YearCardModel => ({
 const PublicProfile = ({ maker }: TPublicProfileProps) => {
   const { username, name, headline, avatarUrl, years } = maker;
   const models = years.map(toYearCardModel);
-  const [newestModel, ...pastModels] = models;
-  const [tabYear, setTabYear] = useState(newestModel.summary.year);
-  const tabModel =
-    models.find(model => model.summary.year === tabYear) ?? newestModel;
+  const [newestModel] = models;
   const shareText = getShareText(
     username,
     selectPersona(newestModel.summary),
@@ -60,7 +56,7 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
               {avatarUrl ? (
                 <Image
                   src={avatarUrl}
-                  alt={displayName}
+                  alt=''
                   width={AVATAR_SIZE}
                   height={AVATAR_SIZE}
                   unoptimized
@@ -107,36 +103,11 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
           </div>
         </div>
 
-        <section className='order-2 lg:order-none'>
-          <div className='lg:hidden'>
-            <YearTabs
-              years={models.map(model => model.summary.year)}
-              selectedYear={tabModel.summary.year}
-              onSelect={setTabYear}
-            />
-            <YearCard model={tabModel} variant='full' />
-          </div>
-
-          <div className='hidden lg:flex lg:flex-col lg:gap-[18px]'>
-            <YearCard model={newestModel} variant='full' />
-            {pastModels.length > 0 && (
-              <div>
-                <h2 className='mb-2.5 text-[9px] font-black uppercase tracking-[0.3em] text-white/30'>
-                  {PAST_YEARS_LABEL}
-                </h2>
-                <div className='grid grid-cols-2 gap-3.5'>
-                  {pastModels.map(model => (
-                    <YearCard
-                      key={model.summary.year}
-                      model={model}
-                      variant='full'
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
+        <YearsPanel
+          models={models}
+          initialYear={newestModel.summary.year}
+          pastVariant='full'
+        />
       </div>
     </main>
   );

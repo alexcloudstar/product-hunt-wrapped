@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
 
-import { getSwipeDirection } from '@/lib/swipe';
+import { getSwipeDirection, shouldIgnoreClickAfterSwipe } from '@/lib/swipe';
 
 type PointerStart = {
   x: number;
@@ -22,7 +22,7 @@ const isInteractiveTarget = (target: EventTarget) =>
   (target.closest('button') !== null || target.closest('a') !== null);
 
 export const useStoryNavigation = ({ goNext, prev }: StoryNavigationInput) => {
-  const didSwipeRef = useRef(false);
+  const swipeAtMsRef = useRef<number | null>(null);
   const pointerStartRef = useRef<PointerStart | null>(null);
   const storyAreaRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +35,7 @@ export const useStoryNavigation = ({ goNext, prev }: StoryNavigationInput) => {
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    didSwipeRef.current = false;
+    swipeAtMsRef.current = null;
     if (!e.isPrimary || e.button !== PRIMARY_POINTER_BUTTON) {
       clearPointerStart();
       return;
@@ -57,17 +57,16 @@ export const useStoryNavigation = ({ goNext, prev }: StoryNavigationInput) => {
       e.clientY - start.y
     );
     if (!direction) return;
-    didSwipeRef.current = true;
+    swipeAtMsRef.current = e.timeStamp;
     if (start.isInteractive) return;
     if (direction === 'next') goNext();
     else prev();
   };
 
   const handleStoryClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (didSwipeRef.current) {
-      didSwipeRef.current = false;
-      return;
-    }
+    const swipeAtMs = swipeAtMsRef.current;
+    swipeAtMsRef.current = null;
+    if (shouldIgnoreClickAfterSwipe(swipeAtMs, e.timeStamp)) return;
     if (isInteractiveTarget(e.target)) return;
     if (e.clientX > window.innerWidth * TAP_SPLIT_RATIO) goNext();
     else prev();

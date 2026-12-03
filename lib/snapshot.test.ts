@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planSnapshotWrite, toSnapshotRows } from './snapshot';
+import {
+  getStaleDeleteScope,
+  hasPublicPageAfterSave,
+  planSnapshotWrite,
+  toSnapshotRows,
+} from './snapshot';
 import type { SnapshotRow } from './snapshot';
 import type { WrapProfile } from './ph-response';
 import { WRAP_YEAR } from './year';
@@ -226,4 +231,87 @@ test('planSnapshotWrite keeps saved thumbnails when the thumbnail fetch failed',
   });
   assert.equal(plan?.shouldUpdateThumbnails, false);
   assert.deepEqual(plan?.rows, rows);
+});
+
+test('hasPublicPageAfterSave is true when rows were written', () => {
+  assert.equal(
+    hasPublicPageAfterSave({
+      hasOptedOut: false,
+      hasConsent: true,
+      writtenRows: [makeRow(2026)],
+      hasExistingRows: false,
+    }),
+    true,
+  );
+});
+
+test('hasPublicPageAfterSave is false when the write had zero rows', () => {
+  assert.equal(
+    hasPublicPageAfterSave({
+      hasOptedOut: false,
+      hasConsent: true,
+      writtenRows: [],
+      hasExistingRows: true,
+    }),
+    false,
+  );
+});
+
+test('hasPublicPageAfterSave keeps a live page when a truncated wrap skipped the write', () => {
+  assert.equal(
+    hasPublicPageAfterSave({
+      hasOptedOut: false,
+      hasConsent: true,
+      writtenRows: null,
+      hasExistingRows: true,
+    }),
+    true,
+  );
+});
+
+test('hasPublicPageAfterSave is false when a truncated wrap has no saved rows', () => {
+  assert.equal(
+    hasPublicPageAfterSave({
+      hasOptedOut: false,
+      hasConsent: true,
+      writtenRows: null,
+      hasExistingRows: false,
+    }),
+    false,
+  );
+});
+
+test('hasPublicPageAfterSave is false when the maker opted out', () => {
+  assert.equal(
+    hasPublicPageAfterSave({
+      hasOptedOut: true,
+      hasConsent: true,
+      writtenRows: null,
+      hasExistingRows: true,
+    }),
+    false,
+  );
+});
+
+test('hasPublicPageAfterSave is false without consent', () => {
+  assert.equal(
+    hasPublicPageAfterSave({
+      hasOptedOut: false,
+      hasConsent: false,
+      writtenRows: [makeRow(2026)],
+      hasExistingRows: true,
+    }),
+    false,
+  );
+});
+
+test('getStaleDeleteScope deletes every row when the cutoff is empty', () => {
+  assert.deepEqual(getStaleDeleteScope([]), { kind: 'all' });
+});
+
+test('getStaleDeleteScope deletes only years outside a non-empty cutoff', () => {
+  assert.deepEqual(getStaleDeleteScope([2026, 2024]), {
+    kind: 'years_not_in',
+    years: [2026, 2024],
+  });
 });

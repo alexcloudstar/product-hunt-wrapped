@@ -11,7 +11,7 @@ import { WRAP_YEAR } from '@/lib/year';
 
 export type RevealYearResult =
   | { ok: true }
-  | { ok: false; error: GetUserDataError | 'invalid_year' };
+  | { ok: false; error: GetUserDataError | 'invalid_year' | 'db_error' };
 
 const markYearRevealed = async (
   username: string,
@@ -53,7 +53,7 @@ export const revealYear = async (year: number): Promise<RevealYearResult> => {
     await markYearRevealed(viewer.username, year);
   } catch (error) {
     console.error('Failed to reveal wrap year', error);
-    return { ok: false, error: 'ph_error' };
+    return { ok: false, error: 'db_error' };
   }
 
   return { ok: true };

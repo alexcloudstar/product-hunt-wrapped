@@ -1,13 +1,18 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
-const HOME_PATH = '/';
-const NOT_WRAPPED_LABEL = 'Not wrapped yet';
-const WRAP_YOUR_OWN_LABEL = 'Wrap your own year →';
+import {
+  HOME_PATH,
+  NOT_WRAPPED_TITLE,
+  WRAP_YOUR_OWN_LABEL,
+} from '@/lib/profile-copy';
+
+export const metadata: Metadata = { title: NOT_WRAPPED_TITLE };
 
 const PublicProfileNotFound = () => (
   <main className='flex min-h-dvh flex-col items-center justify-center gap-6 bg-black px-[18px] text-center text-white'>
     <h1 className='text-3xl font-black italic tracking-tighter'>
-      {NOT_WRAPPED_LABEL}
+      {NOT_WRAPPED_TITLE}
     </h1>
     <Link
       href={HOME_PATH}

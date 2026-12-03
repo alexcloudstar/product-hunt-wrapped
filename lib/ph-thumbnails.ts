@@ -1,5 +1,13 @@
 export const THUMBNAILS_QUERY_NAME = 'LaunchThumbnails';
 
+export type ThumbnailFetch = {
+  thumbnails: Record<string, string | null>;
+  isFetchOk: boolean;
+};
+
+const STATUS_SUCCESS_MIN = 200;
+const STATUS_SUCCESS_MAX = 299;
+
 const getAlias = (index: number): string => `p${index}`;
 const getVariableName = (index: number): string => `id${index}`;
 
@@ -41,4 +49,21 @@ export function readThumbnailUrls(
   return Object.fromEntries(
     launchIds.map((launchId, index) => [launchId, readThumbnailUrl(data[getAlias(index)])]),
   );
+}
+
+function isSuccessStatus(status: number): boolean {
+  return status >= STATUS_SUCCESS_MIN && status <= STATUS_SUCCESS_MAX;
+}
+
+export function classifyThumbnailResponse(
+  launchIds: string[],
+  status: number,
+  body: unknown,
+): ThumbnailFetch {
+  const isFetchOk =
+    isSuccessStatus(status) && isRecord(body) && !('errors' in body) && isRecord(body.data);
+  return {
+    thumbnails: readThumbnailUrls(launchIds, isFetchOk ? body : undefined),
+    isFetchOk,
+  };
 }

@@ -1,18 +1,15 @@
 import { motion } from 'framer-motion';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
 import ProfileIdentity from '@/components/ProfileIdentity';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
-import YearCard from '@/components/YearCard';
-import YearTabs from '@/components/YearTabs';
+import YearsPanel from '@/components/YearsPanel';
 import {
   getProfileView,
-  getPublicProfilePath,
+  getPublicLinkPath,
   getReplayYearLabel,
   getWrapYearLabel,
-  hasVisiblePublicYear,
-  mergeRevealedYears,
   type YearCardModel,
 } from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
@@ -21,6 +18,7 @@ import { WRAP_YEAR } from '@/lib/year';
 type TProfileScreenProps = {
   wrapData: WrapData | null;
   account: WrapAccount | null;
+  finishedYears: number[];
   revealedYears: number[];
   initialYear: number;
   loginPath: string;
@@ -30,13 +28,13 @@ type TProfileScreenProps = {
   onRetry: () => void;
 };
 
-const PAST_YEARS_LABEL = 'Past years';
 const YEAR_BUTTON_CLASS =
   'w-full min-h-11 rounded-xl px-5 py-3 text-sm font-black active:scale-95 transition-all disabled:cursor-not-allowed disabled:opacity-60';
 
 const ProfileScreen = ({
   wrapData,
   account,
+  finishedYears,
   revealedYears,
   initialYear,
   loginPath,
@@ -45,7 +43,6 @@ const ProfileScreen = ({
   onStatsRemoved,
   onRetry,
 }: TProfileScreenProps) => {
-  const [tabYear, setTabYear] = useState(initialYear);
   const launches = wrapData?.launches;
   const thumbnails = account?.thumbnails;
   const models = useMemo(
@@ -55,15 +52,11 @@ const ProfileScreen = ({
             launches,
             currentYear: WRAP_YEAR,
             thumbnails,
-            revealedYears,
+            revealedYears: finishedYears,
           })
         : [],
-    [launches, thumbnails, revealedYears]
+    [launches, thumbnails, finishedYears]
   );
-  const currentModel = models.find(model => model.isCurrentYear) ?? models[0];
-  const pastModels = models.filter(model => !model.isCurrentYear);
-  const tabModel =
-    models.find(model => model.summary.year === tabYear) ?? currentModel;
 
   const renderYearButton = (
     year: number,
@@ -89,14 +82,13 @@ const ProfileScreen = ({
     renderYearButton(summary.year, isTeased);
 
   const renderProfile = (data: WrapData, savedAccount: WrapAccount) => {
-    const publicPath =
-      savedAccount.hasPublicPage &&
-      hasVisiblePublicYear(
-        models,
-        mergeRevealedYears(revealedYears, savedAccount.revealedYears)
-      )
-        ? getPublicProfilePath(data.profile.username)
-        : null;
+    const publicPath = getPublicLinkPath({
+      username: data.profile.username,
+      hasPublicPage: savedAccount.hasPublicPage,
+      models,
+      sessionRevealedYears: revealedYears,
+      savedRevealedYears: savedAccount.revealedYears,
+    });
 
     return (
       <>
@@ -107,46 +99,12 @@ const ProfileScreen = ({
           isStatsRemoved={savedAccount.hasOptedOut}
           onStatsRemoved={onStatsRemoved}
         />
-
-        <section className='order-2 lg:order-none'>
-          <div className='lg:hidden'>
-            <YearTabs
-              years={models.map(model => model.summary.year)}
-              selectedYear={tabModel.summary.year}
-              onSelect={setTabYear}
-            />
-            <YearCard
-              model={tabModel}
-              variant='full'
-              action={renderAction(tabModel)}
-            />
-          </div>
-
-          <div className='hidden lg:flex lg:flex-col lg:gap-[18px]'>
-            <YearCard
-              model={currentModel}
-              variant='full'
-              action={renderAction(currentModel)}
-            />
-            {pastModels.length > 0 && (
-              <div>
-                <h2 className='mb-2.5 text-[9px] font-black uppercase tracking-[0.3em] text-white/30'>
-                  {PAST_YEARS_LABEL}
-                </h2>
-                <div className='grid grid-cols-2 gap-3.5'>
-                  {pastModels.map(model => (
-                    <YearCard
-                      key={model.summary.year}
-                      model={model}
-                      variant='compact'
-                      action={renderAction(model)}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
+        <YearsPanel
+          models={models}
+          initialYear={initialYear}
+          pastVariant='compact'
+          renderAction={renderAction}
+        />
       </>
     );
   };
@@ -165,7 +123,6 @@ const ProfileScreen = ({
             loginPath={loginPath}
             action={renderYearButton(WRAP_YEAR, true, loadError !== null)}
             loadError={loadError}
-            onSelectYear={setTabYear}
             onRetry={onRetry}
           />
         )}

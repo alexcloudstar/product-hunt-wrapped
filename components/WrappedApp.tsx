@@ -14,6 +14,7 @@ import StoryIntro from '@/components/StoryIntro';
 import WrapSlides from '@/components/WrapSlides';
 import { useWrapStory } from '@/components/useWrapStory';
 import type { AuthErrorCode } from '@/lib/oauth';
+import { HOME_PATH } from '@/lib/profile-copy';
 import { getProfileLoadError } from '@/lib/profile-load';
 import { PROFILE_STEP, SIGN_IN_STEP } from '@/lib/story-state';
 
@@ -23,8 +24,6 @@ type TWrappedAppProps = {
   loginPath: string;
 };
 
-const HOME_PATH = '/';
-
 const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
   const router = useRouter();
   const [recentMakers, setRecentMakers] = useState<string[]>([]);
@@ -32,6 +31,7 @@ const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
     step,
     wrapData,
     account,
+    finishedYears,
     revealedYears,
     stats,
     selectedYear,
@@ -97,6 +97,7 @@ const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
             key='profile'
             wrapData={wrapData}
             account={account}
+            finishedYears={finishedYears}
             revealedYears={revealedYears}
             initialYear={selectedYear}
             loginPath={loginPath}

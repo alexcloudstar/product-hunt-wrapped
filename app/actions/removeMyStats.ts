@@ -9,7 +9,7 @@ import { fetchViewerUsername } from '@/lib/viewer-username';
 
 export type RemoveMyStatsResult =
   | { ok: true }
-  | { ok: false; error: GetUserDataError };
+  | { ok: false; error: GetUserDataError | 'db_error' };
 
 const optOutAndDeleteSnapshots = async (username: string): Promise<void> => {
   await db
@@ -43,7 +43,7 @@ export const removeMyStats = async (): Promise<RemoveMyStatsResult> => {
     await optOutAndDeleteSnapshots(viewer.username);
   } catch (error) {
     console.error('Failed to remove maker stats', error);
-    return { ok: false, error: 'ph_error' };
+    return { ok: false, error: 'db_error' };
   }
 
   return { ok: true };

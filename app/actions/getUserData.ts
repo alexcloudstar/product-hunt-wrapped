@@ -1,6 +1,6 @@
 'use server';
 
-import { and, eq, isNotNull, notInArray, sql } from 'drizzle-orm';
+import { and, eq, notInArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 import { db, makers_table, wrap_snapshots } from '@/db';
@@ -17,11 +17,18 @@ import type {
 import {
   buildThumbnailsQuery,
   buildThumbnailsVariables,
+  classifyThumbnailResponse,
   readThumbnailUrls,
+  type ThumbnailFetch,
 } from '@/lib/ph-thumbnails';
 import { getBestLaunchIds, getProfileYears } from '@/lib/profile-years';
 import { deleteSession, getSessionToken } from '@/lib/session';
-import { planSnapshotWrite, toSnapshotRows } from '@/lib/snapshot';
+import {
+  getStaleDeleteScope,
+  hasPublicPageAfterSave,
+  planSnapshotWrite,
+  toSnapshotRows,
+} from '@/lib/snapshot';
 import type { SnapshotRow } from '@/lib/snapshot';
 import { WRAP_YEAR } from '@/lib/year';
 import type { Launch } from '@/lib/year-stats';
@@ -37,12 +44,23 @@ export type { Launch } from '@/lib/year-stats';
 
 type SavedAccount = Pick<WrapAccount, 'hasOptedOut' | 'hasPublicPage' | 'revealedYears'>;
 
-type ThumbnailFetch = {
-  thumbnails: Record<string, string | null>;
-  isFetchOk: boolean;
+type SavedSnapshot = { year: number; revealedAt: Date | null };
+
+const UNSAVED_ACCOUNT: SavedAccount = {
+  hasOptedOut: false,
+  hasPublicPage: false,
+  revealedYears: [],
 };
 
-const recordMakerConsent = async (username: string): Promise<void> => {
+const OPTED_OUT_ACCOUNT: SavedAccount = {
+  hasOptedOut: true,
+  hasPublicPage: false,
+  revealedYears: [],
+};
+
+const SKIPPED_THUMBNAIL_FETCH: ThumbnailFetch = { thumbnails: {}, isFetchOk: false };
+
+const recordMakerConsent = async (username: string): Promise<boolean> => {
   const [maker] = await db
     .insert(makers_table)
     .values({ username, public_consent_at: sql`now()` })
@@ -55,6 +73,8 @@ const recordMakerConsent = async (username: string): Promise<void> => {
   if (maker?.isFirstInsert) {
     revalidatePath('/');
   }
+
+  return maker !== undefined;
 };
 
 const hasOptedOutOfLeaderboard = async (username: string): Promise<boolean> => {
@@ -65,6 +85,15 @@ const hasOptedOutOfLeaderboard = async (username: string): Promise<boolean> => {
     .limit(1);
 
   return maker?.optedOut ?? false;
+};
+
+const readLeaderboardOptOut = async (username: string): Promise<boolean | null> => {
+  try {
+    return await hasOptedOutOfLeaderboard(username);
+  } catch (error) {
+    console.error('Failed to read leaderboard opt-out', error);
+    return null;
+  }
 };
 
 const upsertSnapshotRows = async (
@@ -100,41 +129,46 @@ const upsertSnapshotRows = async (
 
 const deleteStaleSnapshotRows = async (
   username: string,
-  yearsToKeep: number[],
+  staleYearsCutoff: number[],
 ): Promise<void> => {
   const isOwnedByMaker = eq(wrap_snapshots.username, username);
+  const scope = getStaleDeleteScope(staleYearsCutoff);
   const condition =
-    yearsToKeep.length === 0
+    scope.kind === 'all'
       ? isOwnedByMaker
-      : and(isOwnedByMaker, notInArray(wrap_snapshots.year, yearsToKeep));
+      : and(isOwnedByMaker, notInArray(wrap_snapshots.year, scope.years));
 
   await db.delete(wrap_snapshots).where(condition);
 };
 
-const getRevealedYears = async (username: string): Promise<number[]> => {
-  try {
-    const rows = await db
-      .select({ year: wrap_snapshots.year })
-      .from(wrap_snapshots)
-      .where(and(eq(wrap_snapshots.username, username), isNotNull(wrap_snapshots.revealedAt)));
+const deleteAllSnapshotRows = async (username: string): Promise<void> => {
+  await db.delete(wrap_snapshots).where(eq(wrap_snapshots.username, username));
+};
 
-    return rows.map((row) => row.year);
+const readSavedSnapshots = async (username: string): Promise<SavedSnapshot[]> => {
+  try {
+    return await db
+      .select({ year: wrap_snapshots.year, revealedAt: wrap_snapshots.revealedAt })
+      .from(wrap_snapshots)
+      .where(eq(wrap_snapshots.username, username));
   } catch (error) {
-    console.error('Failed to read revealed years', error);
+    console.error('Failed to read saved snapshots', error);
     return [];
   }
 };
 
+const getRevealedYears = (snapshots: SavedSnapshot[]): number[] =>
+  snapshots.filter((snapshot) => snapshot.revealedAt !== null).map((snapshot) => snapshot.year);
+
 const saveWrap = async (
   { profile, launches, isTruncated }: WrapData,
   { thumbnails, isFetchOk }: ThumbnailFetch,
+  hasOptedOut: boolean,
 ): Promise<SavedAccount> => {
-  let hasOptedOut = false;
+  const { username } = profile;
 
   try {
-    await recordMakerConsent(profile.username);
-    hasOptedOut = await hasOptedOutOfLeaderboard(profile.username);
-
+    const hasConsent = await recordMakerConsent(username);
     const plan = planSnapshotWrite({
       isTruncated,
       optedOut: hasOptedOut,
@@ -142,18 +176,31 @@ const saveWrap = async (
       rows: toSnapshotRows(profile, launches, thumbnails),
     });
 
-    if (plan === null) {
-      return { hasOptedOut, hasPublicPage: false, revealedYears: [] };
+    if (plan !== null) {
+      await upsertSnapshotRows(plan.rows, plan.shouldUpdateThumbnails);
+      await deleteStaleSnapshotRows(username, plan.staleYearsCutoff);
+
+      if (await hasOptedOutOfLeaderboard(username)) {
+        await deleteAllSnapshotRows(username);
+        return OPTED_OUT_ACCOUNT;
+      }
     }
 
-    await upsertSnapshotRows(plan.rows, plan.shouldUpdateThumbnails);
-    await deleteStaleSnapshotRows(profile.username, plan.staleYearsCutoff);
-    const revealedYears = await getRevealedYears(profile.username);
+    const savedSnapshots = await readSavedSnapshots(username);
 
-    return { hasOptedOut, hasPublicPage: plan.rows.length > 0, revealedYears };
+    return {
+      hasOptedOut,
+      hasPublicPage: hasPublicPageAfterSave({
+        hasOptedOut,
+        hasConsent,
+        writtenRows: plan?.rows ?? null,
+        hasExistingRows: savedSnapshots.length > 0,
+      }),
+      revealedYears: getRevealedYears(savedSnapshots),
+    };
   } catch (error) {
     console.error('Failed to save wrap', error);
-    return { hasOptedOut, hasPublicPage: false, revealedYears: [] };
+    return { ...UNSAVED_ACCOUNT, hasOptedOut };
   }
 };
 
@@ -180,7 +227,11 @@ const fetchThumbnails = async (
       return failedFetch;
     }
 
-    return { thumbnails: readThumbnailUrls(launchIds, response.body), isFetchOk: true };
+    const thumbnailFetch = classifyThumbnailResponse(launchIds, response.status, response.body);
+    if (!thumbnailFetch.isFetchOk) {
+      console.error('Launch thumbnails response was not usable', response.status);
+    }
+    return thumbnailFetch;
   } catch (error) {
     console.error('Failed to fetch launch thumbnails', error);
     return failedFetch;
@@ -221,8 +272,13 @@ export const getUserData = async (): Promise<GetUserDataResult> => {
 
   const { profile, launches, isTruncated } = result.data;
 
-  const thumbnailFetch = await fetchThumbnails(token, launches);
-  const savedAccount = await saveWrap(result.data, thumbnailFetch);
+  const hasOptedOut = await readLeaderboardOptOut(profile.username);
+  const thumbnailFetch =
+    hasOptedOut === true ? SKIPPED_THUMBNAIL_FETCH : await fetchThumbnails(token, launches);
+  const savedAccount =
+    hasOptedOut === null
+      ? UNSAVED_ACCOUNT
+      : await saveWrap(result.data, thumbnailFetch, hasOptedOut);
 
   if (isTruncated) {
     console.error('Wrap launches truncated at page cap', profile.username, MAX_LAUNCH_PAGES);

@@ -1,7 +1,11 @@
 import { useState } from 'react';
 
 import { removeMyStats } from '@/app/actions/removeMyStats';
-import { STATS_MESSAGES, getResultErrorMessage } from '@/lib/auth-messages';
+import {
+  STATS_MESSAGES,
+  getRemoveStatsErrorMessage,
+  type RemoveStatsError,
+} from '@/lib/auth-messages';
 import { cn } from '@/lib/utils';
 
 const LOGOUT_PATH = '/api/auth/logout';
@@ -10,17 +14,17 @@ const SIGN_IN_LINK_LABEL = 'Sign in';
 const FOOTER_BUTTON_CLASS =
   'min-h-11 inline-flex items-center px-2 text-xs font-bold text-white/40 underline underline-offset-4 decoration-white/20 hover:text-white/70 transition-colors';
 
-type RemoveFailure = 'failed' | 'rate_limited' | 'unauthenticated';
+type RemoveFailure = { message: string; needsSignIn: boolean };
 
-const getRemoveFailureMessage = (failure: RemoveFailure): string => {
-  if (failure === 'unauthenticated') {
-    return STATS_MESSAGES.signInAgain;
-  }
-  if (failure === 'rate_limited') {
-    return getResultErrorMessage('rate_limited');
-  }
-  return STATS_MESSAGES.failed;
+const THROWN_REMOVE_FAILURE: RemoveFailure = {
+  message: STATS_MESSAGES.failed,
+  needsSignIn: false,
 };
+
+const toRemoveFailure = (error: RemoveStatsError): RemoveFailure => ({
+  message: getRemoveStatsErrorMessage(error),
+  needsSignIn: error === 'unauthenticated',
+});
 
 type TAccountActionsProps = {
   loginPath: string;
@@ -43,7 +47,7 @@ const AccountActions = ({
     null
   );
   const isStatsRemoved = isRemoved || hasRemovedStats;
-  const needsSignIn = removeFailure === 'unauthenticated';
+  const needsSignIn = removeFailure?.needsSignIn ?? false;
 
   const handleRemoveStats = async () => {
     setIsRemovingStats(true);
@@ -54,11 +58,11 @@ const AccountActions = ({
         setHasRemovedStats(true);
         onRemoved?.();
       } else {
-        setRemoveFailure(result.error === 'ph_error' ? 'failed' : result.error);
+        setRemoveFailure(toRemoveFailure(result.error));
       }
     } catch (err) {
       console.error('Remove stats failed', err);
-      setRemoveFailure('failed');
+      setRemoveFailure(THROWN_REMOVE_FAILURE);
     } finally {
       setIsRemovingStats(false);
     }
@@ -88,7 +92,7 @@ const AccountActions = ({
       </div>
       {removeFailure && (
         <div role='alert' className='mt-3 text-xs font-bold text-red-500'>
-          {getRemoveFailureMessage(removeFailure)}
+          {removeFailure.message}
           {needsSignIn && (
             <>
               {' '}

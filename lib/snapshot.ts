@@ -25,6 +25,17 @@ export type SnapshotWritePlan = {
   shouldUpdateThumbnails: boolean;
 };
 
+export type StaleDeleteScope =
+  | { kind: 'all' }
+  | { kind: 'years_not_in'; years: number[] };
+
+type PublicPageAfterSaveInput = {
+  hasOptedOut: boolean;
+  hasConsent: boolean;
+  writtenRows: SnapshotRow[] | null;
+  hasExistingRows: boolean;
+};
+
 type SnapshotWriteInput = {
   isTruncated: boolean;
   optedOut: boolean;
@@ -81,4 +92,22 @@ export function planSnapshotWrite({
     staleYearsCutoff: rows.map((row) => row.year),
     shouldUpdateThumbnails: isThumbnailFetchOk,
   };
+}
+
+export function getStaleDeleteScope(staleYearsCutoff: number[]): StaleDeleteScope {
+  return staleYearsCutoff.length === 0
+    ? { kind: 'all' }
+    : { kind: 'years_not_in', years: staleYearsCutoff };
+}
+
+export function hasPublicPageAfterSave({
+  hasOptedOut,
+  hasConsent,
+  writtenRows,
+  hasExistingRows,
+}: PublicPageAfterSaveInput): boolean {
+  if (hasOptedOut || !hasConsent) {
+    return false;
+  }
+  return writtenRows === null ? hasExistingRows : writtenRows.length > 0;
 }

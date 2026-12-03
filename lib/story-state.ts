@@ -13,7 +13,7 @@ export const SLIDE = {
   final: 'final',
 } as const;
 
-export const MAX_PRODUCT_SLIDES = 3;
+const MAX_PRODUCT_SLIDES = 3;
 
 export const SIGN_IN_STEP = -2;
 export const PROFILE_STEP = -1;

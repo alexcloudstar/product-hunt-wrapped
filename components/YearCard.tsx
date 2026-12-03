@@ -5,7 +5,7 @@ import type { YearCardModel } from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
 import type { YearSummary } from '@/lib/year-summary';
 
-type YearCardVariant = 'compact' | 'full';
+export type YearCardVariant = 'compact' | 'full';
 
 type TYearCardProps = {
   model: YearCardModel;
@@ -39,7 +39,7 @@ const formatCount = (count: number): string => countFormatter.format(count);
 const formatRank = (rank: number | null): string =>
   rank === null ? NO_VALUE_LABEL : `#${rank}`;
 
-const getTeasedStats = (): YearStat[] => [
+const TEASED_STATS: YearStat[] = [
   { label: STAT_LABELS.upvotes, value: HIDDEN_VALUE_LABEL },
   { label: STAT_LABELS.bestDay, value: HIDDEN_VALUE_LABEL },
   { label: STAT_LABELS.persona, value: HIDDEN_VALUE_LABEL },
@@ -133,7 +133,7 @@ const YearCard = ({ model, variant, action }: TYearCardProps) => {
           <div className={cn(STAT_LABEL_CLASS, 'mt-1')}>
             {LAUNCHES_SO_FAR_LABEL}
           </div>
-          <StatGrid stats={getTeasedStats()} isWide={false} />
+          <StatGrid stats={TEASED_STATS} isWide={false} />
           <p className='text-xs text-white/45'>{TEASE_HINT}</p>
         </>
       ) : (

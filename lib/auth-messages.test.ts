@@ -5,6 +5,7 @@ import {
   AUTH_MESSAGES,
   STATS_MESSAGES,
   getAuthErrorMessage,
+  getRemoveStatsErrorMessage,
   getResultErrorMessage,
   getStatsDisclosure,
 } from './auth-messages';
@@ -92,5 +93,26 @@ describe('getResultErrorMessage', () => {
 
   it('maps ph_error to the failed copy', () => {
     assert.equal(getResultErrorMessage('ph_error'), FAILED_MESSAGE);
+  });
+});
+
+describe('getRemoveStatsErrorMessage', () => {
+  it('maps db_error to the remove failed copy', () => {
+    assert.equal(getRemoveStatsErrorMessage('db_error'), REMOVE_FAILED_MESSAGE);
+  });
+
+  it('maps ph_error to the remove failed copy', () => {
+    assert.equal(getRemoveStatsErrorMessage('ph_error'), REMOVE_FAILED_MESSAGE);
+  });
+
+  it('maps rate_limited to the rate limited copy', () => {
+    assert.equal(getRemoveStatsErrorMessage('rate_limited'), RATE_LIMITED_MESSAGE);
+  });
+
+  it('maps unauthenticated to the sign in again copy', () => {
+    assert.equal(
+      getRemoveStatsErrorMessage('unauthenticated'),
+      REMOVE_SIGN_IN_AGAIN_MESSAGE
+    );
   });
 });

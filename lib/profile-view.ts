@@ -17,7 +17,15 @@ type ProfileViewInput = {
   revealedYears: number[];
 };
 
-export const PUBLIC_PATH_PREFIX = '/@';
+type PublicLinkInput = {
+  username: string;
+  hasPublicPage: boolean;
+  models: YearCardModel[];
+  sessionRevealedYears: number[];
+  savedRevealedYears: number[];
+};
+
+const PUBLIC_PATH_PREFIX = '/@';
 const PRODUCT_HUNT_PROFILE_PREFIX = 'https://www.producthunt.com/@';
 
 export function getProfileView({
@@ -65,6 +73,19 @@ export function addRevealedYear(revealedYears: number[], year: number): number[]
 
 export function getPublicProfilePath(username: string): string {
   return `${PUBLIC_PATH_PREFIX}${username}`;
+}
+
+export function getPublicLinkPath({
+  username,
+  hasPublicPage,
+  models,
+  sessionRevealedYears,
+  savedRevealedYears,
+}: PublicLinkInput): string | null {
+  const revealedYears = mergeRevealedYears(sessionRevealedYears, savedRevealedYears);
+  return hasPublicPage && hasVisiblePublicYear(models, revealedYears)
+    ? getPublicProfilePath(username)
+    : null;
 }
 
 export function getProductHuntProfileUrl(username: string): string {

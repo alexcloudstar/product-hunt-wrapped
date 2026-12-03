@@ -5,8 +5,15 @@ import {
   THUMBNAILS_QUERY_NAME,
   buildThumbnailsQuery,
   buildThumbnailsVariables,
+  classifyThumbnailResponse,
   readThumbnailUrls,
 } from './ph-thumbnails';
+
+const LAUNCH_IDS = ['1', '2'];
+const ALL_NULL_THUMBNAILS = { '1': null, '2': null };
+const GOOD_BODY = {
+  data: { p0: { thumbnail: { url: 'https://ph-files.imgix.net/a.png' } }, p1: { thumbnail: { url: 'b' } } },
+};
 
 describe('buildThumbnailsQuery', () => {
   it('names the operation and declares one ID variable per launch', () => {
@@ -58,5 +65,53 @@ describe('readThumbnailUrls', () => {
 
   it('gives all null when data is missing', () => {
     assert.deepEqual(readThumbnailUrls(['1'], { errors: [] }), { '1': null });
+  });
+});
+
+describe('classifyThumbnailResponse', () => {
+  it('fails with all-null thumbnails on a 500', () => {
+    assert.deepEqual(classifyThumbnailResponse(LAUNCH_IDS, 500, undefined), {
+      thumbnails: ALL_NULL_THUMBNAILS,
+      isFetchOk: false,
+    });
+  });
+
+  it('fails with all-null thumbnails on a 429', () => {
+    assert.deepEqual(classifyThumbnailResponse(LAUNCH_IDS, 429, GOOD_BODY), {
+      thumbnails: ALL_NULL_THUMBNAILS,
+      isFetchOk: false,
+    });
+  });
+
+  it('fails with all-null thumbnails on a 200 that carries errors', () => {
+    const body = { ...GOOD_BODY, errors: [{ message: 'complexity' }] };
+    assert.deepEqual(classifyThumbnailResponse(LAUNCH_IDS, 200, body), {
+      thumbnails: ALL_NULL_THUMBNAILS,
+      isFetchOk: false,
+    });
+  });
+
+  it('fails with all-null thumbnails on a 200 whose data is null or missing', () => {
+    for (const body of [{ data: null }, {}]) {
+      assert.deepEqual(classifyThumbnailResponse(LAUNCH_IDS, 200, body), {
+        thumbnails: ALL_NULL_THUMBNAILS,
+        isFetchOk: false,
+      });
+    }
+  });
+
+  it('succeeds on a 200 with a null post and gives that id null', () => {
+    const body = { data: { p0: { thumbnail: { url: 'a' } }, p1: null } };
+    assert.deepEqual(classifyThumbnailResponse(LAUNCH_IDS, 200, body), {
+      thumbnails: { '1': 'a', '2': null },
+      isFetchOk: true,
+    });
+  });
+
+  it('maps every url on a good 200 body', () => {
+    assert.deepEqual(classifyThumbnailResponse(LAUNCH_IDS, 200, GOOD_BODY), {
+      thumbnails: { '1': 'https://ph-files.imgix.net/a.png', '2': 'b' },
+      isFetchOk: true,
+    });
   });
 });

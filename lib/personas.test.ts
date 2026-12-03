@@ -43,6 +43,22 @@ test('CHAMPION wins over BLITZSCALER', () => {
   assert.equal(keyOf({ numberOneCount: 1, upvotes: 600, launches: 1 }), 'CHAMPION');
 });
 
+test('GLOBAL wins over CHAMPION', () => {
+  assert.equal(keyOf({ numberOneCount: 1, bestYearlyRank: 500 }), 'GLOBAL');
+});
+
+test('PODIUM wins over BLITZSCALER', () => {
+  assert.equal(keyOf({ bestDailyRank: 2, upvotes: 900 }), 'PODIUM');
+});
+
+test('BLITZSCALER wins over SERIAL', () => {
+  assert.equal(keyOf({ launches: 3, upvotes: 501 }), 'BLITZSCALER');
+});
+
+test('SERIAL wins over CONVERSATION', () => {
+  assert.equal(keyOf({ launches: 3, comments: 100 }), 'SERIAL');
+});
+
 test('PODIUM is a best daily rank of 2 or 3', () => {
   assert.equal(keyOf({ launches: 1, bestDailyRank: 2 }), 'PODIUM');
   assert.equal(keyOf({ launches: 1, bestDailyRank: 3 }), 'PODIUM');

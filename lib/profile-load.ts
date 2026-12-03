@@ -1,7 +1,16 @@
+import { AUTH_MESSAGES, getResultErrorMessage } from './auth-messages';
+import type { GetUserDataResult, WrapAccount, WrapData } from './ph-response';
+import { PROFILE_STEP, SIGN_IN_STEP } from './story-state';
+
 export type ProfileLoad =
   | { status: 'loading' }
   | { status: 'ready' }
   | { status: 'failed'; message: string };
+
+export type LoadPlan =
+  | { status: 'ready'; data: WrapData; account: WrapAccount }
+  | { status: 'sign_in'; step: number; message: string }
+  | { status: 'failed'; step: number; message: string };
 
 type StoryStartInput = {
   isIntroElapsed: boolean;
@@ -28,4 +37,25 @@ export function getStoryIntroText(year: number): string {
 
 export function getProfileLoadError(load: ProfileLoad): string | null {
   return load.status === 'failed' ? load.message : null;
+}
+
+export function planLoadResult(result: GetUserDataResult | null): LoadPlan {
+  if (result === null) {
+    return { status: 'failed', step: PROFILE_STEP, message: AUTH_MESSAGES.failed };
+  }
+  if (result.ok) {
+    return { status: 'ready', data: result.data, account: result.account };
+  }
+  if (result.error === 'unauthenticated') {
+    return {
+      status: 'sign_in',
+      step: SIGN_IN_STEP,
+      message: getResultErrorMessage(result.error),
+    };
+  }
+  return {
+    status: 'failed',
+    step: PROFILE_STEP,
+    message: getResultErrorMessage(result.error),
+  };
 }

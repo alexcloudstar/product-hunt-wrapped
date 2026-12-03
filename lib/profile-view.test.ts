@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  PUBLIC_PATH_PREFIX,
   addRevealedYear,
   getProductHuntProfileUrl,
   getProfileView,
+  getPublicLinkPath,
   getPublicProfilePath,
   getReplayYearLabel,
   getWrapYearLabel,
@@ -189,9 +189,90 @@ describe('addRevealedYear', () => {
   });
 });
 
+describe('getPublicLinkPath', () => {
+  const USERNAME = 'alex';
+  const PUBLIC_PATH = '/@alex';
+  const teasedOnly = getProfileView({
+    launches: [],
+    currentYear: CURRENT_YEAR,
+    thumbnails: {},
+    revealedYears: [],
+  });
+  const withPastYear = getProfileView({
+    launches: twoYearLaunches,
+    currentYear: CURRENT_YEAR,
+    thumbnails: {},
+    revealedYears: [],
+  });
+
+  it('is null when the only year is an unrevealed current year', () => {
+    assert.equal(
+      getPublicLinkPath({
+        username: USERNAME,
+        hasPublicPage: true,
+        models: teasedOnly,
+        sessionRevealedYears: [],
+        savedRevealedYears: [],
+      }),
+      null
+    );
+  });
+
+  it('gives the path when the current year was revealed in an earlier session', () => {
+    assert.equal(
+      getPublicLinkPath({
+        username: USERNAME,
+        hasPublicPage: true,
+        models: teasedOnly,
+        sessionRevealedYears: [],
+        savedRevealedYears: [CURRENT_YEAR],
+      }),
+      PUBLIC_PATH
+    );
+  });
+
+  it('gives the path once the current year is revealed in this session', () => {
+    assert.equal(
+      getPublicLinkPath({
+        username: USERNAME,
+        hasPublicPage: true,
+        models: teasedOnly,
+        sessionRevealedYears: [CURRENT_YEAR],
+        savedRevealedYears: [],
+      }),
+      PUBLIC_PATH
+    );
+  });
+
+  it('is null when there is no public page, for example after opting out', () => {
+    assert.equal(
+      getPublicLinkPath({
+        username: USERNAME,
+        hasPublicPage: false,
+        models: withPastYear,
+        sessionRevealedYears: [CURRENT_YEAR],
+        savedRevealedYears: [CURRENT_YEAR],
+      }),
+      null
+    );
+  });
+
+  it('gives the path when a past year card exists', () => {
+    assert.equal(
+      getPublicLinkPath({
+        username: USERNAME,
+        hasPublicPage: true,
+        models: withPastYear,
+        sessionRevealedYears: [],
+        savedRevealedYears: [],
+      }),
+      PUBLIC_PATH
+    );
+  });
+});
+
 describe('profile links and labels', () => {
   it('builds the public page path', () => {
-    assert.equal(PUBLIC_PATH_PREFIX, '/@');
     assert.equal(getPublicProfilePath('alex'), '/@alex');
   });
 

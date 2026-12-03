@@ -6,13 +6,13 @@ import { cache } from 'react';
 import { getPublicProfile } from '@/app/actions/getPublicProfile';
 import PublicProfile from '@/components/PublicProfile';
 import { selectPersona } from '@/lib/personas';
+import { NOT_WRAPPED_TITLE } from '@/lib/profile-copy';
 import { getPublicPageDescription, getPublicPageTitle } from '@/lib/share';
 
 type TPublicPageProps = {
   params: Promise<{ username: string }>;
 };
 
-const NOT_FOUND_TITLE = 'Not wrapped yet';
 const LARGE_IMAGE_CARD = 'summary_large_image';
 
 const loadPublicProfile = cache(async (rawUsername: string) => {
@@ -25,7 +25,7 @@ export async function generateMetadata({
 }: TPublicPageProps): Promise<Metadata> {
   const { username } = await params;
   const result = await loadPublicProfile(username);
-  if (result.status === 'not_found') return { title: NOT_FOUND_TITLE };
+  if (result.status === 'not_found') return { title: NOT_WRAPPED_TITLE };
 
   const { maker } = result;
   const [newestYear] = maker.years;
