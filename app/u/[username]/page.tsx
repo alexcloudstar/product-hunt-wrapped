@@ -7,6 +7,7 @@ import { getPublicProfile } from '@/app/actions/getPublicProfile';
 import PublicProfile from '@/components/PublicProfile';
 import { selectPersona } from '@/lib/personas';
 import { NOT_WRAPPED_TITLE } from '@/lib/profile-ui';
+import { getPublicProfilePath } from '@/lib/profile-view';
 import { getPublicPageDescription, getPublicPageTitle } from '@/lib/share';
 
 type TPublicPageProps = {
@@ -38,7 +39,12 @@ export async function generateMetadata({
   return {
     title,
     description,
-    openGraph: { title, description, type: 'website' },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      url: getPublicProfilePath(maker.username),
+    },
     twitter: { card: LARGE_IMAGE_CARD, title, description },
   };
 }

@@ -1,9 +1,15 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Sora } from 'next/font/google';
+
+import { SITE_ROOT_PATH, getSiteUrl } from '@/lib/site-url';
+import { cn } from '@/lib/utils';
+import { WRAP_YEAR } from '@/lib/year';
 import './globals.css';
 
-const DEFAULT_SITE_URL = 'https://product-hunt-wrapped.vercel.app';
+const SITE_OG_IMAGE_PATH = '/og-image.jpg';
+const SITE_OG_IMAGE_SIZE = { width: 1200, height: 630 };
+const SITE_TITLE = `Product Hunt Wrapped ${WRAP_YEAR}`;
 
 const soraFont = Sora({
   variable: '--font-sora',
@@ -12,14 +18,12 @@ const soraFont = Sora({
 });
 
 export const metadata: Metadata = {
-  metadataBase:
-    URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? '') ?? new URL(DEFAULT_SITE_URL),
-  title: 'Product Hunt Wrapped 2025 | Your Maker Year in Review',
-  description:
-    'Discover your 2025 Product Hunt impact. Analyze your launches, upvotes, and global rankings with a personalized data-driven story.',
+  metadataBase: getSiteUrl(),
+  title: `${SITE_TITLE} | Your Maker Year in Review`,
+  description: `Discover your ${WRAP_YEAR} Product Hunt impact. Analyze your launches, upvotes, and global rankings with a personalized data-driven story.`,
   keywords: [
     'Product Hunt',
-    'Wrapped 2025',
+    `Wrapped ${WRAP_YEAR}`,
     'Maker Stats',
     'ShipFast',
     'Tech Trends',
@@ -27,17 +31,15 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Alex Cloudstar' }],
   openGraph: {
-    title: 'Product Hunt Wrapped 2025',
-    description:
-      'I just generated my Product Hunt 2025 Maker Recap. Check out my stats!',
-    url: 'https://github.com/alexcloudstar/product-hunt-wrap',
+    title: SITE_TITLE,
+    description: `I just generated my Product Hunt ${WRAP_YEAR} Maker Recap. Check out my stats!`,
+    url: SITE_ROOT_PATH,
     siteName: 'PH Wrapped',
     images: [
       {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Product Hunt Wrapped 2025 Dashboard',
+        url: SITE_OG_IMAGE_PATH,
+        ...SITE_OG_IMAGE_SIZE,
+        alt: `${SITE_TITLE} Dashboard`,
       },
     ],
     locale: 'en_US',
@@ -45,11 +47,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Product Hunt Wrapped 2025',
-    description:
-      'My year as a maker, visualized. Generate your PH Wrapped now.',
+    title: SITE_TITLE,
+    description: 'My year as a maker, visualized. Generate your PH Wrapped now.',
     creator: '@alexcloudstar',
-    images: ['/og-image.png'],
+    images: [SITE_OG_IMAGE_PATH],
   },
   robots: {
     index: true,
@@ -64,7 +65,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang='en'>
-      <body className={`${soraFont.variable} ${soraFont.variable} antialiased`}>
+      <body className={cn(soraFont.variable, 'antialiased')}>
         {children}
         <Analytics />
       </body>
