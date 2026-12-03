@@ -1,13 +1,27 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import PersonaChip from '@/components/ui/PersonaChip';
+import UpvoteBox from '@/components/ui/UpvoteBox';
 import { formatCount } from '@/lib/format-count';
 import { getPersonaLabel, type RankedEntry } from '@/lib/leaderboard';
 import type { LeaderboardSort } from '@/lib/leaderboard-links';
 import {
-  LEADERBOARD_CELL_X_CLASS,
-  LEADERBOARD_RANK_CELL_CLASS,
+  LEADERBOARD_AVATAR_CLASS,
+  LEADERBOARD_CHIP_LINE_CLASS,
+  LEADERBOARD_MAKER_LINK_CLASS,
+  LEADERBOARD_MAKER_TEXT_CLASS,
+  LEADERBOARD_METRIC_CLASS,
+  LEADERBOARD_METRIC_UNIT_CLASS,
+  LEADERBOARD_METRIC_VALUE_CLASS,
+  LEADERBOARD_METRICS_CLASS,
+  LEADERBOARD_NAME_CLASS,
+  LEADERBOARD_RANK_CLASS,
+  LEADERBOARD_ROW_CLASS,
+  LEADERBOARD_USERNAME_CLASS,
+  getAvatarRingClass,
 } from '@/lib/leaderboard-styles';
+import { getPersonaDataProps } from '@/lib/persona-theme';
 import { getPublicProfilePath } from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
 
@@ -16,93 +30,77 @@ type TLeaderboardRowProps = {
   sort: LeaderboardSort;
 };
 
-type SortMetric = { value: string; unit: string };
+type TRowMetric = {
+  sort: LeaderboardSort;
+  unit: string;
+  value: string;
+};
 
-const AVATAR_SIZE = 32;
-const PODIUM_LAST_RANK = 3;
+const AVATAR_SIZE = 36;
 const NO_VALUE_LABEL = '-';
 const USERNAME_PREFIX = '@';
-const CELL_VERTICAL_CLASS = 'py-3 align-middle';
-const CELL_CLASS = cn(CELL_VERTICAL_CLASS, LEADERBOARD_CELL_X_CLASS);
-const STAT_CELL_CLASS = cn(CELL_CLASS, 'hidden text-right font-black tabular-nums lg:table-cell');
+const VOTES_SORT: LeaderboardSort = 'votes';
+const VOTES_UNIT = 'votes';
+const HIDDEN_ON_MOBILE_CLASS = 'hidden lg:flex';
+const UPVOTE_CELL_CLASS = 'flex';
 
 const formatRank = (rank: number | null): string =>
   rank === null ? NO_VALUE_LABEL : `#${rank}`;
 
-const SORT_METRICS: Record<LeaderboardSort, (entry: RankedEntry) => SortMetric> = {
-  votes: entry => ({ value: formatCount(entry.votesReceived), unit: 'votes' }),
-  rank: entry => ({ value: formatRank(entry.bestDailyRank), unit: 'best day' }),
-  launches: entry => ({ value: formatCount(entry.launches), unit: 'launches' }),
-};
+const getRowMetrics = (entry: RankedEntry): TRowMetric[] => [
+  { sort: 'rank', unit: 'best day', value: formatRank(entry.bestDailyRank) },
+  { sort: 'launches', unit: 'launches', value: formatCount(entry.launches) },
+];
 
 const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
   const { username, name, avatarUrl, persona, rank } = entry;
-  const isPodium = rank <= PODIUM_LAST_RANK;
-  const metric = SORT_METRICS[sort](entry);
-  const personaLabel = getPersonaLabel(persona);
+  const avatarClass = cn(LEADERBOARD_AVATAR_CLASS, getAvatarRingClass());
 
   return (
-    <tr className='border-t border-white/5 first:border-t-0'>
-      <td
-        className={cn(
-          CELL_VERTICAL_CLASS,
-          LEADERBOARD_RANK_CELL_CLASS,
-          'text-sm font-black italic tabular-nums',
-          isPodium ? 'text-ph' : 'text-white/50'
+    <li {...getPersonaDataProps(persona.key)} className={LEADERBOARD_ROW_CLASS}>
+      <span className={LEADERBOARD_RANK_CLASS}>{rank}</span>
+      <Link href={getPublicProfilePath(username)} className={LEADERBOARD_MAKER_LINK_CLASS}>
+        {avatarUrl ? (
+          <Image
+            src={avatarUrl}
+            alt=''
+            width={AVATAR_SIZE}
+            height={AVATAR_SIZE}
+            unoptimized
+            className={avatarClass}
+          />
+        ) : (
+          <span className={avatarClass} />
         )}
-      >
-        {rank}
-      </td>
-      <td className={cn(CELL_CLASS, 'max-w-0 w-full')}>
-        <Link
-          href={getPublicProfilePath(username)}
-          className='group flex items-center gap-3 min-w-0'
-        >
-          {avatarUrl ? (
-            <Image
-              src={avatarUrl}
-              alt=''
-              width={AVATAR_SIZE}
-              height={AVATAR_SIZE}
-              unoptimized
-              className='size-8 shrink-0 rounded-full'
-            />
-          ) : (
-            <span className='size-8 shrink-0 rounded-full bg-white/10' />
-          )}
-          <span className='min-w-0'>
-            <span className='block truncate text-sm font-black group-hover:text-ph transition-colors'>
-              {name ?? `${USERNAME_PREFIX}${username}`}
-            </span>
-            <span className='block truncate text-[11px] font-bold text-white/50'>
-              {USERNAME_PREFIX}
-              {username}
-              <span className='lg:hidden'>
-                {' · '}
-                <span className='italic text-ph'>{personaLabel}</span>
-              </span>
-            </span>
+        <span className={LEADERBOARD_MAKER_TEXT_CLASS}>
+          <span className={LEADERBOARD_NAME_CLASS}>
+            {name ?? `${USERNAME_PREFIX}${username}`}
           </span>
-        </Link>
-      </td>
-      <td
-        className={cn(
-          CELL_CLASS,
-          'hidden whitespace-nowrap text-xs font-extrabold italic text-ph lg:table-cell'
-        )}
-      >
-        {personaLabel}
-      </td>
-      <td className={STAT_CELL_CLASS}>{formatCount(entry.votesReceived)}</td>
-      <td className={STAT_CELL_CLASS}>{formatRank(entry.bestDailyRank)}</td>
-      <td className={STAT_CELL_CLASS}>{formatCount(entry.launches)}</td>
-      <td className={cn(CELL_CLASS, 'text-right lg:hidden')}>
-        <span className='block text-sm font-black tabular-nums'>{metric.value}</span>
-        <span className='block text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/50'>
-          {metric.unit}
+          <span className={LEADERBOARD_USERNAME_CLASS}>
+            {USERNAME_PREFIX}
+            {username}
+          </span>
+          <span className={LEADERBOARD_CHIP_LINE_CLASS}>
+            <PersonaChip persona={persona.key} label={getPersonaLabel(persona)} />
+          </span>
         </span>
-      </td>
-    </tr>
+      </Link>
+      <div className={LEADERBOARD_METRICS_CLASS}>
+        {getRowMetrics(entry).map(metric => (
+          <span
+            key={metric.sort}
+            className={cn(LEADERBOARD_METRIC_CLASS, metric.sort !== sort && HIDDEN_ON_MOBILE_CLASS)}
+          >
+            <span className={LEADERBOARD_METRIC_VALUE_CLASS}>{metric.value}</span>
+            <span className={LEADERBOARD_METRIC_UNIT_CLASS}>{metric.unit}</span>
+          </span>
+        ))}
+        <span className={cn(UPVOTE_CELL_CLASS, sort !== VOTES_SORT && HIDDEN_ON_MOBILE_CLASS)}>
+          <UpvoteBox count={formatCount(entry.votesReceived)} />
+          <span className='sr-only'>{VOTES_UNIT}</span>
+        </span>
+      </div>
+    </li>
   );
 };
 
