@@ -3,12 +3,11 @@ import type { ReactNode } from 'react';
 import LaunchList from '@/components/LaunchList';
 import YearCard, { type YearCardVariant } from '@/components/YearCard';
 import YearTabs from '@/components/YearTabs';
-import { getPersonaDataProps } from '@/lib/persona-theme';
 import { SECONDARY_TEXT_CLASS } from '@/lib/profile-styles';
 import { PAST_YEARS_LABEL } from '@/lib/profile-ui';
 import { shouldShowYearTabs, type YearCardModel } from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
-import { getYearCardPersona } from '@/lib/year-card-persona';
+import { getYearCardScopeProps } from '@/lib/year-card-persona';
 
 type TYearsPanelProps = {
   models: YearCardModel[];
@@ -35,7 +34,7 @@ const YearsPanel = ({
 
   return (
     <section className='order-2 lg:order-none'>
-      <div className='lg:hidden' {...getPersonaDataProps(getYearCardPersona(tabModel))}>
+      <div className='lg:hidden' {...getYearCardScopeProps(tabModel)}>
         {shouldShowYearTabs(models.length) && (
           <YearTabs
             years={models.map(model => model.summary.year)}

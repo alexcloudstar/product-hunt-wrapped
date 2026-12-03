@@ -2,7 +2,6 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import PersonaChip from '@/components/ui/PersonaChip';
-import { getPersonaDataProps } from '@/lib/persona-theme';
 import {
   PERSONA_RING_CLASS,
   SECONDARY_TEXT_CLASS,
@@ -12,7 +11,7 @@ import { STAT_GRID_CLASS } from '@/lib/profile-ui';
 import type { YearCardModel } from '@/lib/profile-view';
 import { CARD_CLASS } from '@/lib/ui-block-styles';
 import { cn } from '@/lib/utils';
-import { getYearCardPersona } from '@/lib/year-card-persona';
+import { getYearCardScopeProps } from '@/lib/year-card-persona';
 import { getCompareLine } from '@/lib/year-compare';
 import type { YearSummary } from '@/lib/year-summary';
 
@@ -106,7 +105,7 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
         isFull && 'p-6',
         isCurrentYear && PERSONA_RING_CLASS
       )}
-      {...getPersonaDataProps(getYearCardPersona(model))}
+      {...getYearCardScopeProps(model)}
     >
       <div className='flex items-start justify-between gap-4'>
         <h2

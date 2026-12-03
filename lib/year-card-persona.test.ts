@@ -1,8 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { BRAND_SCOPE_PROPS } from './persona-theme';
 import type { Persona } from './personas';
-import { getSelectedYearPersona, getYearCardPersona } from './year-card-persona';
+import {
+  getSelectedYearPersona,
+  getYearCardPersona,
+  getYearCardScopeProps,
+} from './year-card-persona';
 
 const SERIAL_PERSONA: Persona = { key: 'SERIAL', name: 'The Serial Launcher', desc: 'Ships often.' };
 const LEGEND_PERSONA: Persona = { key: 'LEGEND', name: 'The Legend', desc: 'Top of the year.' };
@@ -42,4 +47,21 @@ test('an unknown selected year falls back to the newest year like the year panel
 
 test('no years means the brand colour', () => {
   assert.equal(getSelectedYearPersona([], CURRENT_YEAR), null);
+});
+
+test('a teased year card resets to the brand scope instead of inheriting the page persona', () => {
+  assert.deepEqual(
+    getYearCardScopeProps({ persona: SERIAL_PERSONA, isTeased: true }),
+    BRAND_SCOPE_PROPS,
+  );
+});
+
+test('a year card without a persona resets to the brand scope', () => {
+  assert.deepEqual(getYearCardScopeProps({ persona: null, isTeased: false }), BRAND_SCOPE_PROPS);
+});
+
+test('a revealed year card scopes itself to its own persona', () => {
+  assert.deepEqual(getYearCardScopeProps({ persona: SERIAL_PERSONA, isTeased: false }), {
+    'data-persona': 'SERIAL',
+  });
 });

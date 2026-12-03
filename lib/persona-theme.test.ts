@@ -5,6 +5,7 @@ import path from 'node:path';
 
 import { blendHex, getContrastRatio } from './color-contrast';
 import {
+  BRAND_SCOPE_PROPS,
   BRAND_THEME,
   PERSONA_THEMES,
   getPersonaDataProps,
@@ -114,6 +115,14 @@ test('getPersonaDataProps returns a data-persona attribute only for a persona', 
 
 test('persona-theme.css :root holds the brand values', () => {
   assertBlockMatchesTheme(getBlock(':root'), BRAND_THEME);
+});
+
+test('persona-theme.css [data-persona=BRAND] resets a nested scope to the brand values', () => {
+  assertBlockMatchesTheme(getBlock(`[data-persona='BRAND']`), BRAND_THEME);
+});
+
+test('BRAND_SCOPE_PROPS points a wrapper at the brand reset block', () => {
+  assert.deepEqual(BRAND_SCOPE_PROPS, { 'data-persona': 'BRAND' });
 });
 
 for (const key of PERSONA_KEYS) {
