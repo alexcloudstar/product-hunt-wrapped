@@ -1,0 +1,158 @@
+import Image from 'next/image';
+import type { ReactNode } from 'react';
+
+import type { YearCardModel } from '@/lib/profile-view';
+import { cn } from '@/lib/utils';
+import type { YearSummary } from '@/lib/year-summary';
+
+type YearCardVariant = 'compact' | 'full';
+
+type TYearCardProps = {
+  model: YearCardModel;
+  variant: YearCardVariant;
+  action?: ReactNode;
+};
+
+type YearStat = { label: string; value: string };
+
+const LOGO_SIZE = 40;
+const NO_VALUE_LABEL = '-';
+const HIDDEN_VALUE_LABEL = '?';
+const LAUNCHES_SO_FAR_LABEL = 'Launches so far';
+const TEASE_HINT = 'Wrap it to reveal the rest.';
+const STAT_LABELS = {
+  launches: 'Launches',
+  upvotes: 'Upvotes',
+  comments: 'Comments',
+  bestDay: 'Best day',
+  numberOnes: '#1 finishes',
+  yearRank: 'Year rank',
+  persona: 'Persona',
+};
+const STAT_LABEL_CLASS =
+  'text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/35';
+
+const countFormatter = new Intl.NumberFormat('en-US');
+
+const formatCount = (count: number): string => countFormatter.format(count);
+
+const formatRank = (rank: number | null): string =>
+  rank === null ? NO_VALUE_LABEL : `#${rank}`;
+
+const getTeasedStats = (): YearStat[] => [
+  { label: STAT_LABELS.upvotes, value: HIDDEN_VALUE_LABEL },
+  { label: STAT_LABELS.bestDay, value: HIDDEN_VALUE_LABEL },
+  { label: STAT_LABELS.persona, value: HIDDEN_VALUE_LABEL },
+];
+
+const getSummaryStats = (
+  summary: YearSummary,
+  variant: YearCardVariant
+): YearStat[] => {
+  const compactStats = [
+    { label: STAT_LABELS.launches, value: formatCount(summary.launches) },
+    { label: STAT_LABELS.upvotes, value: formatCount(summary.upvotes) },
+    { label: STAT_LABELS.bestDay, value: formatRank(summary.bestDailyRank) },
+  ];
+  if (variant === 'compact') return compactStats;
+
+  return [
+    compactStats[0],
+    compactStats[1],
+    { label: STAT_LABELS.comments, value: formatCount(summary.comments) },
+    compactStats[2],
+    { label: STAT_LABELS.numberOnes, value: formatCount(summary.numberOneCount) },
+    { label: STAT_LABELS.yearRank, value: formatRank(summary.bestYearlyRank) },
+  ];
+};
+
+type TStatGridProps = {
+  stats: YearStat[];
+  isWide: boolean;
+};
+
+const StatGrid = ({ stats, isWide }: TStatGridProps) => (
+  <dl
+    className={cn(
+      'grid grid-cols-3 gap-x-2 gap-y-4 my-4',
+      isWide && '@xl:grid-cols-6'
+    )}
+  >
+    {stats.map(stat => (
+      <div key={stat.label} className='flex flex-col-reverse min-w-0'>
+        <dt className={STAT_LABEL_CLASS}>{stat.label}</dt>
+        <dd className='font-black text-lg tracking-tight break-words'>
+          {stat.value}
+        </dd>
+      </div>
+    ))}
+  </dl>
+);
+
+const YearCard = ({ model, variant, action }: TYearCardProps) => {
+  const { summary, persona, isCurrentYear, isTeased } = model;
+  const isFull = variant === 'full';
+  const logoUrl = isTeased ? null : summary.bestLaunchThumbnailUrl;
+
+  return (
+    <article
+      className={cn(
+        '@container rounded-[22px] border p-4',
+        isFull && 'p-5',
+        isCurrentYear
+          ? 'border-[#FF6154]/40 bg-gradient-to-br from-[#FF6154]/25 to-[#FF6154]/5'
+          : 'border-white/8 bg-white/4'
+      )}
+    >
+      <div className='flex items-start justify-between gap-3'>
+        <h2
+          className={cn(
+            'font-black italic tracking-tighter leading-none',
+            isFull ? 'text-4xl @xl:text-5xl' : 'text-3xl'
+          )}
+        >
+          {summary.year}
+        </h2>
+        {logoUrl && (
+          <Image
+            src={logoUrl}
+            alt=''
+            width={LOGO_SIZE}
+            height={LOGO_SIZE}
+            unoptimized
+            className='size-10 shrink-0 rounded-xl'
+          />
+        )}
+      </div>
+
+      {isTeased ? (
+        <>
+          <div className='mt-5 text-6xl font-black tracking-tighter leading-none'>
+            {formatCount(summary.launches)}
+          </div>
+          <div className={cn(STAT_LABEL_CLASS, 'mt-1')}>
+            {LAUNCHES_SO_FAR_LABEL}
+          </div>
+          <StatGrid stats={getTeasedStats()} isWide={false} />
+          <p className='text-xs text-white/45'>{TEASE_HINT}</p>
+        </>
+      ) : (
+        <>
+          <StatGrid stats={getSummaryStats(summary, variant)} isWide={isFull} />
+          {persona && (
+            <div>
+              <p className='text-xs font-extrabold italic text-[#FF6154]'>
+                {persona.name}
+              </p>
+              <p className='mt-1 text-xs text-white/45'>{persona.desc}</p>
+            </div>
+          )}
+        </>
+      )}
+
+      {action && <div className='mt-4 @xl:max-w-xs'>{action}</div>}
+    </article>
+  );
+};
+
+export default YearCard;

@@ -1,0 +1,80 @@
+import { selectPersona, type Persona } from './personas';
+import { getProfileYears } from './profile-years';
+import { getYearStats, type Launch } from './year-stats';
+import { summarizeYearStats, type YearSummary } from './year-summary';
+
+export type YearCardModel = {
+  summary: YearSummary;
+  persona: Persona | null;
+  isCurrentYear: boolean;
+  isTeased: boolean;
+};
+
+type ProfileViewInput = {
+  launches: Launch[];
+  currentYear: number;
+  thumbnails: Record<string, string | null>;
+  revealedYears: number[];
+};
+
+export const PUBLIC_PATH_PREFIX = '/@';
+const PRODUCT_HUNT_PROFILE_PREFIX = 'https://www.producthunt.com/@';
+
+export function getProfileView({
+  launches,
+  currentYear,
+  thumbnails,
+  revealedYears,
+}: ProfileViewInput): YearCardModel[] {
+  return getProfileYears(launches, currentYear).map((year) => {
+    const stats = getYearStats(launches, year);
+    const thumbnailUrl =
+      stats.bestLaunch === null ? null : (thumbnails[stats.bestLaunch.id] ?? null);
+    const summary = summarizeYearStats(stats, thumbnailUrl);
+    const isCurrentYear = year === currentYear;
+    const isTeased = isCurrentYear && !revealedYears.includes(year);
+
+    return {
+      summary,
+      persona: isTeased ? null : selectPersona(summary),
+      isCurrentYear,
+      isTeased,
+    };
+  });
+}
+
+export function hasVisiblePublicYear(
+  models: YearCardModel[],
+  revealedYears: number[]
+): boolean {
+  return models.some(
+    (model) => !model.isCurrentYear || revealedYears.includes(model.summary.year)
+  );
+}
+
+export function mergeRevealedYears(
+  sessionYears: number[],
+  savedYears: number[]
+): number[] {
+  return [...new Set([...sessionYears, ...savedYears])];
+}
+
+export function addRevealedYear(revealedYears: number[], year: number): number[] {
+  return revealedYears.includes(year) ? revealedYears : [...revealedYears, year];
+}
+
+export function getPublicProfilePath(username: string): string {
+  return `${PUBLIC_PATH_PREFIX}${username}`;
+}
+
+export function getProductHuntProfileUrl(username: string): string {
+  return `${PRODUCT_HUNT_PROFILE_PREFIX}${username}`;
+}
+
+export function getWrapYearLabel(year: number): string {
+  return `Wrap your ${year} →`;
+}
+
+export function getReplayYearLabel(year: number): string {
+  return `Replay ${year}`;
+}

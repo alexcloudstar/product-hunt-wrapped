@@ -36,6 +36,13 @@
       "when": 1796232291560,
       "tag": "0004_wrap_snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796286309292,
+      "tag": "0005_profile_public_page",
+      "breakpoints": true
     }
   ]
 }

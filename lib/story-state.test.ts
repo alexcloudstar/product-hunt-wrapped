@@ -1,0 +1,108 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  MAX_PRODUCT_SLIDES,
+  SLIDE,
+  buildSlides,
+  getStoryStartState,
+} from './story-state';
+import { getYearStats, type Launch } from './year-stats';
+
+const STORY_YEAR = 2025;
+const LAUNCH_COUNT_ABOVE_CAP = 5;
+
+const makeLaunch = (index: number): Launch => ({
+  id: `launch-${index}`,
+  name: `Launch ${index}`,
+  tagline: 'A product',
+  slug: `launch-${index}`,
+  url: `https://example.com/launch-${index}`,
+  featuredAt: '2025-06-15T12:00:00Z',
+  scheduledAt: null,
+  createdAt: '2025-06-01T12:00:00Z',
+  votesCount: 10 + index,
+  commentsCount: 2,
+  dailyRank: null,
+  weeklyRank: null,
+  monthlyRank: null,
+  yearlyRank: null,
+});
+
+const makeLaunches = (count: number): Launch[] =>
+  Array.from({ length: count }, (_, index) => makeLaunch(index));
+
+const isProductSlide = (slide: string) =>
+  slide.startsWith(SLIDE.productPrefix);
+
+test('getStoryStartState starts the given year at the first slide', () => {
+  assert.deepEqual(getStoryStartState(STORY_YEAR), { year: STORY_YEAR, step: 0 });
+});
+
+test('buildSlides for a year with no launches has no product slides and ends with the persona and final slides', () => {
+  const slides = buildSlides({
+    stats: getYearStats([], STORY_YEAR),
+    votedCount: 4,
+    huntedCount: 2,
+  });
+  assert.equal(slides.filter(isProductSlide).length, 0);
+  assert.deepEqual(slides.slice(-3), [
+    SLIDE.personaTrigger,
+    SLIDE.personaReveal,
+    SLIDE.final,
+  ]);
+  assert.deepEqual(slides, [
+    SLIDE.summary,
+    SLIDE.age,
+    SLIDE.support,
+    SLIDE.hunter,
+    SLIDE.personaTrigger,
+    SLIDE.personaReveal,
+    SLIDE.final,
+  ]);
+});
+
+test('buildSlides caps product slides when the year has more launches than the cap', () => {
+  const slides = buildSlides({
+    stats: getYearStats(makeLaunches(LAUNCH_COUNT_ABOVE_CAP), STORY_YEAR),
+    votedCount: 4,
+    huntedCount: 0,
+  });
+  assert.equal(MAX_PRODUCT_SLIDES, 3);
+  assert.deepEqual(slides.filter(isProductSlide), [
+    `${SLIDE.productPrefix}0`,
+    `${SLIDE.productPrefix}1`,
+    `${SLIDE.productPrefix}2`,
+  ]);
+  assert.ok(slides.includes(SLIDE.votes));
+  assert.ok(!slides.includes(SLIDE.hunter));
+});
+
+test('buildSlides drops the support slide when nothing was upvoted', () => {
+  const slides = buildSlides({
+    stats: getYearStats(makeLaunches(1), STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 0,
+  });
+  assert.ok(!slides.includes(SLIDE.support));
+  assert.deepEqual(slides.slice(0, 3), [
+    SLIDE.summary,
+    SLIDE.age,
+    `${SLIDE.productPrefix}0`,
+  ]);
+});
+
+test('buildSlides adds the rank slide only when the best launch has a rank', () => {
+  const rankedLaunch = { ...makeLaunch(0), dailyRank: 4 };
+  const ranked = buildSlides({
+    stats: getYearStats([rankedLaunch], STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 0,
+  });
+  const unranked = buildSlides({
+    stats: getYearStats([makeLaunch(0)], STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 0,
+  });
+  assert.ok(ranked.includes(SLIDE.rank));
+  assert.ok(!unranked.includes(SLIDE.rank));
+});

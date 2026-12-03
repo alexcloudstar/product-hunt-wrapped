@@ -8,7 +8,6 @@ import { MouseEvent, useEffect, useState } from 'react';
 
 import { getStatsDisclosure } from '@/lib/auth-messages';
 import { cn } from '@/lib/utils';
-import { WRAP_YEAR } from '@/lib/year';
 
 import UserMarquee from './UserMarquee';
 
@@ -29,7 +28,7 @@ const BADGE_IMAGE_URL =
 const TRUST_LINES = [
   'Read-only: we read your launches, votes and ranks',
   'Your login is never stored and expires in 1 hour',
-  getStatsDisclosure(WRAP_YEAR),
+  getStatsDisclosure(),
 ];
 
 const SignIn = ({ recentMakers, loginPath }: TSignInProps) => {

@@ -1,0 +1,53 @@
+import type { YearStats } from './year-stats';
+
+export const SLIDE = {
+  summary: 'summary',
+  age: 'age',
+  support: 'support',
+  productPrefix: 'product-',
+  hunter: 'hunter',
+  rank: 'rank',
+  votes: 'votes',
+  personaTrigger: 'persona-trigger',
+  personaReveal: 'persona-reveal',
+  final: 'final',
+} as const;
+
+export const MAX_PRODUCT_SLIDES = 3;
+
+export const SIGN_IN_STEP = -2;
+export const PROFILE_STEP = -1;
+const FIRST_STORY_STEP = 0;
+
+export type StoryStart = { year: number; step: 0 };
+
+export type SlideInput = {
+  stats: YearStats;
+  votedCount: number;
+  huntedCount: number;
+};
+
+export function getStoryStartState(year: number): StoryStart {
+  return { year, step: FIRST_STORY_STEP };
+}
+
+export function buildSlides({
+  stats,
+  votedCount,
+  huntedCount,
+}: SlideInput): string[] {
+  const activeSlides: string[] = [SLIDE.summary, SLIDE.age];
+  if (votedCount > 0) activeSlides.push(SLIDE.support);
+  stats.launches
+    .slice(0, MAX_PRODUCT_SLIDES)
+    .forEach((_, i) => activeSlides.push(`${SLIDE.productPrefix}${i}`));
+  if (huntedCount > 0) activeSlides.push(SLIDE.hunter);
+  const hasRank =
+    stats.bestLaunch !== null &&
+    (stats.bestLaunch.dailyRank !== null ||
+      stats.bestLaunch.yearlyRank !== null);
+  if (hasRank) activeSlides.push(SLIDE.rank);
+  if (stats.upvotesReceived > 0) activeSlides.push(SLIDE.votes);
+  activeSlides.push(SLIDE.personaTrigger, SLIDE.personaReveal, SLIDE.final);
+  return activeSlides;
+}

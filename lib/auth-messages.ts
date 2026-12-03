@@ -27,8 +27,11 @@ export function getAuthErrorMessage(code: AuthErrorCode): string {
   return AUTH_MESSAGES[code];
 }
 
-export function getStatsDisclosure(year: number): string {
-  return `Your ${year} launch stats are saved for the leaderboard. Remove them anytime.`;
+const STATS_DISCLOSURE =
+  'Your launch stats appear on your public page and the leaderboard. Remove them anytime.';
+
+export function getStatsDisclosure(): string {
+  return STATS_DISCLOSURE;
 }
 
 export function getResultErrorMessage(error: ResultError): string {

@@ -7,24 +7,9 @@ import FinalCard from '@/components/FinalCard';
 import PersonaReveal from '@/components/PersonaReveal';
 import ProductDetail from '@/components/ProductDetail';
 import SupportedProducts from '@/components/SupportedProducts';
-import { NARRATIVES, type Persona } from '@/lib/personas';
-import { WRAP_YEAR } from '@/lib/year';
+import { getNarrative, type Persona } from '@/lib/personas';
+import { SLIDE } from '@/lib/story-state';
 import type { YearStats } from '@/lib/year-stats';
-
-export const SLIDE = {
-  summary: 'summary',
-  age: 'age',
-  support: 'support',
-  productPrefix: 'product-',
-  hunter: 'hunter',
-  rank: 'rank',
-  votes: 'votes',
-  personaTrigger: 'persona-trigger',
-  personaReveal: 'persona-reveal',
-  final: 'final',
-} as const;
-
-export const MAX_PRODUCT_SLIDES = 3;
 
 const NO_VALUE_LABEL = '-';
 const BEST_DAILY_RANK_LABEL = 'Best Daily Rank';
@@ -34,8 +19,11 @@ type TWrapSlidesProps = {
   slideType: string;
   data: WrapData;
   stats: YearStats;
+  year: number;
   persona: Persona;
   loginPath: string;
+  isStatsRemoved: boolean;
+  onStatsRemoved: () => void;
   onReset: () => void;
 };
 
@@ -43,8 +31,11 @@ const WrapSlides = ({
   slideType,
   data,
   stats,
+  year,
   persona,
   loginPath,
+  isStatsRemoved,
+  onStatsRemoved,
   onReset,
 }: TWrapSlidesProps) => {
   const { profile } = data;
@@ -52,7 +43,7 @@ const WrapSlides = ({
   if (slideType === SLIDE.summary) {
     return (
       <BigStat
-        label={`The ${WRAP_YEAR} Summary`}
+        label={`The ${year} Summary`}
         val={stats.launchCount}
         sub='Products Launched'
         icon={<Rocket className='text-[#FF6154]' />}
@@ -121,7 +112,7 @@ const WrapSlides = ({
       <BigStat
         label='The Crowd Roared'
         val={stats.upvotesReceived}
-        sub={`Total Upvotes across ${WRAP_YEAR}`}
+        sub={`Total Upvotes across ${year}`}
         icon={<Zap className='text-yellow-400' fill='currentColor' />}
       />
     );
@@ -131,7 +122,7 @@ const WrapSlides = ({
     return (
       <div className='text-center'>
         <div className='text-white/40 mb-10 text-sm font-medium uppercase tracking-widest leading-relaxed px-4'>
-          &quot;{NARRATIVES[profile.username.length % NARRATIVES.length]}&quot;
+          &quot;{getNarrative(profile.username, stats.year)}&quot;
         </div>
         <div className='w-24 h-24 bg-white/5 border border-white/10 rounded-full flex items-center justify-center mx-auto mb-6'>
           <Fingerprint size={40} className='text-[#FF6154]' />
@@ -153,8 +144,11 @@ const WrapSlides = ({
       <FinalCard
         profile={profile}
         stats={stats}
+        year={year}
         persona={persona.name}
         loginPath={loginPath}
+        isStatsRemoved={isStatsRemoved}
+        onStatsRemoved={onStatsRemoved}
         onReset={onReset}
       />
     );

@@ -1,10 +1,16 @@
 import type { WrapProfile } from './ph-response';
-import type { YearStats } from './year-stats';
+import { WRAP_YEAR } from './year';
+import { getLaunchYear, getYearStats } from './year-stats';
+import type { Launch } from './year-stats';
+import { summarizeYearStats } from './year-summary';
 
 export type SnapshotRow = {
   username: string;
   year: number;
+  name: string;
+  headline: string | null;
   avatarUrl: string;
+  bestLaunchThumbnailUrl: string | null;
   launches: number;
   votesReceived: number;
   comments: number;
@@ -13,32 +19,66 @@ export type SnapshotRow = {
   bestYearlyRank: number | null;
 };
 
-type SnapshotWriteInput = {
-  isTruncated: boolean;
-  launchCount: number;
-  optedOut: boolean;
+export type SnapshotWritePlan = {
+  rows: SnapshotRow[];
+  staleYearsCutoff: number[];
+  shouldUpdateThumbnails: boolean;
 };
 
-const MIN_LAUNCHES_FOR_SNAPSHOT = 1;
+type SnapshotWriteInput = {
+  isTruncated: boolean;
+  optedOut: boolean;
+  isThumbnailFetchOk: boolean;
+  rows: SnapshotRow[];
+};
 
-export function toSnapshotRow(profile: WrapProfile, stats: YearStats): SnapshotRow {
-  return {
-    username: profile.username,
-    year: stats.year,
-    avatarUrl: profile.profileImage,
-    launches: stats.launchCount,
-    votesReceived: stats.upvotesReceived,
-    comments: stats.comments,
-    numberOneCount: stats.numberOneCount,
-    bestDailyRank: stats.bestDailyRank,
-    bestYearlyRank: stats.bestYearlyRank,
-  };
+function getLaunchYearsNewestFirst(launches: Launch[]): number[] {
+  const years = new Set<number>(
+    launches.map(getLaunchYear).filter((year) => year <= WRAP_YEAR),
+  );
+  return [...years].sort((a, b) => b - a);
 }
 
-export function shouldWriteSnapshot({
+export function toSnapshotRows(
+  profile: WrapProfile,
+  launches: Launch[],
+  thumbnails: Record<string, string | null>,
+): SnapshotRow[] {
+  return getLaunchYearsNewestFirst(launches).map((year) => {
+    const stats = getYearStats(launches, year);
+    const bestLaunchId = stats.bestLaunch?.id;
+    const thumbnailUrl = bestLaunchId === undefined ? null : (thumbnails[bestLaunchId] ?? null);
+    const summary = summarizeYearStats(stats, thumbnailUrl);
+
+    return {
+      username: profile.username,
+      year: summary.year,
+      name: profile.name,
+      headline: profile.headline,
+      avatarUrl: profile.profileImage,
+      bestLaunchThumbnailUrl: summary.bestLaunchThumbnailUrl,
+      launches: summary.launches,
+      votesReceived: summary.upvotes,
+      comments: summary.comments,
+      numberOneCount: summary.numberOneCount,
+      bestDailyRank: summary.bestDailyRank,
+      bestYearlyRank: summary.bestYearlyRank,
+    };
+  });
+}
+
+export function planSnapshotWrite({
   isTruncated,
-  launchCount,
   optedOut,
-}: SnapshotWriteInput): boolean {
-  return !isTruncated && !optedOut && launchCount >= MIN_LAUNCHES_FOR_SNAPSHOT;
+  isThumbnailFetchOk,
+  rows,
+}: SnapshotWriteInput): SnapshotWritePlan | null {
+  if (isTruncated || optedOut) {
+    return null;
+  }
+  return {
+    rows,
+    staleYearsCutoff: rows.map((row) => row.year),
+    shouldUpdateThumbnails: isThumbnailFetchOk,
+  };
 }

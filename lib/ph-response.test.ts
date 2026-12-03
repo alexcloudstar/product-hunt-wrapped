@@ -22,12 +22,13 @@ const RATE_LIMIT_BODY = {
 };
 const COMPLEXITY_BODY = { errors: [{ message: COMPLEXITY_MESSAGE }] };
 
-function buildPageBody(username: unknown, madePosts: unknown): unknown {
+function buildPageBody(username: unknown, madePosts: unknown, headline?: unknown): unknown {
   return {
     data: {
       viewer: {
         user: {
           username,
+          headline,
           name: 'Maker',
           profileImage: 'https://example.com/a.png',
           createdAt: '2020-01-01T00:00:00Z',
@@ -116,6 +117,24 @@ describe('classifyPhResponse', () => {
 
   it('maps a 200 with a null body to ph_error', () => {
     assert.deepEqual(classifyPhResponse(STATUS_OK, null), PH_ERROR);
+  });
+
+  it('accepts a page with a null headline', () => {
+    const result = classifyPhResponse(STATUS_OK, buildPageBody('maker', VALID_MADE_POSTS, null));
+    assert.equal(result.ok, true);
+  });
+
+  it('accepts a page with a string headline', () => {
+    const result = classifyPhResponse(
+      STATUS_OK,
+      buildPageBody('maker', VALID_MADE_POSTS, 'Building things'),
+    );
+    assert.equal(result.ok, true);
+  });
+
+  it('accepts a page with no headline', () => {
+    const result = classifyPhResponse(STATUS_OK, buildPageBody('maker', VALID_MADE_POSTS));
+    assert.equal(result.ok, true);
   });
 
   it('returns ok with the same body object as page for a valid 200', () => {

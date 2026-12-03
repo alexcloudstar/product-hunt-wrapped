@@ -1,71 +1,229 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shouldWriteSnapshot, toSnapshotRow } from './snapshot';
+import { planSnapshotWrite, toSnapshotRows } from './snapshot';
+import type { SnapshotRow } from './snapshot';
 import type { WrapProfile } from './ph-response';
-import type { YearStats } from './year-stats';
+import { WRAP_YEAR } from './year';
+import type { Launch } from './year-stats';
 
 const profile: WrapProfile = {
   username: 'maker',
   name: 'Maker Name',
+  headline: 'Builds things',
   profileImage: 'https://example.com/avatar.png',
   createdAt: '2020-01-01T00:00:00Z',
   votedCount: 120,
   huntedCount: 7,
 };
 
-const stats: YearStats = {
-  year: 2026,
-  launches: [],
-  launchCount: 4,
-  upvotesReceived: 321,
-  comments: 45,
-  numberOneCount: 2,
-  bestDailyRank: 1,
-  bestYearlyRank: 9,
-  bestLaunch: null,
+const makeLaunch = (overrides: Partial<Launch>): Launch => ({
+  id: 'launch',
+  name: 'Launch',
+  tagline: 'Tagline',
+  slug: 'launch',
+  url: 'https://example.com/launch',
+  featuredAt: '2026-06-10T12:00:00Z',
+  scheduledAt: null,
+  createdAt: '2026-06-01T00:00:00Z',
+  votesCount: 10,
+  commentsCount: 2,
+  dailyRank: null,
+  weeklyRank: null,
+  monthlyRank: null,
+  yearlyRank: null,
+  ...overrides,
+});
+
+const launch2024 = makeLaunch({
+  id: 'launch-2024',
+  featuredAt: '2024-05-10T12:00:00Z',
+  votesCount: 100,
+  commentsCount: 20,
+  dailyRank: 3,
+  yearlyRank: 40,
+});
+
+const launch2026Best = makeLaunch({
+  id: 'launch-2026-best',
+  votesCount: 300,
+  commentsCount: 30,
+  dailyRank: 1,
+  yearlyRank: 9,
+});
+
+const launch2026Other = makeLaunch({
+  id: 'launch-2026-other',
+  featuredAt: '2026-08-10T12:00:00Z',
+  votesCount: 21,
+  commentsCount: 15,
+  dailyRank: 8,
+});
+
+const launches = [launch2024, launch2026Best, launch2026Other];
+
+const thumbnails: Record<string, string | null> = {
+  'launch-2024': 'https://example.com/2024.png',
+  'launch-2026-best': 'https://example.com/2026.png',
 };
 
-const writableInput = { isTruncated: false, launchCount: 1, optedOut: false };
+const makeRow = (year: number): SnapshotRow => ({
+  username: 'maker',
+  year,
+  name: 'Maker Name',
+  headline: null,
+  avatarUrl: 'https://example.com/avatar.png',
+  bestLaunchThumbnailUrl: null,
+  launches: 1,
+  votesReceived: 1,
+  comments: 1,
+  numberOneCount: 0,
+  bestDailyRank: null,
+  bestYearlyRank: null,
+});
 
-test('toSnapshotRow maps every stat field', () => {
-  assert.deepEqual(toSnapshotRow(profile, stats), {
+test('toSnapshotRows gives one row per year with launches', () => {
+  const rows = toSnapshotRows(profile, launches, thumbnails);
+  assert.deepEqual(
+    rows.map((row) => row.year).sort(),
+    [2024, 2026],
+  );
+});
+
+test('toSnapshotRows maps each year stats, profile fields and thumbnail', () => {
+  const rows = toSnapshotRows(profile, launches, thumbnails);
+  const row2026 = rows.find((row) => row.year === 2026);
+  const row2024 = rows.find((row) => row.year === 2024);
+
+  assert.deepEqual(row2026, {
     username: 'maker',
     year: 2026,
+    name: 'Maker Name',
+    headline: 'Builds things',
     avatarUrl: 'https://example.com/avatar.png',
-    launches: 4,
+    bestLaunchThumbnailUrl: 'https://example.com/2026.png',
+    launches: 2,
     votesReceived: 321,
     comments: 45,
-    numberOneCount: 2,
+    numberOneCount: 1,
     bestDailyRank: 1,
     bestYearlyRank: 9,
   });
+  assert.deepEqual(row2024, {
+    username: 'maker',
+    year: 2024,
+    name: 'Maker Name',
+    headline: 'Builds things',
+    avatarUrl: 'https://example.com/avatar.png',
+    bestLaunchThumbnailUrl: 'https://example.com/2024.png',
+    launches: 1,
+    votesReceived: 100,
+    comments: 20,
+    numberOneCount: 0,
+    bestDailyRank: 3,
+    bestYearlyRank: 40,
+  });
 });
 
-test('toSnapshotRow keeps null ranks', () => {
-  const row = toSnapshotRow(profile, { ...stats, bestDailyRank: null, bestYearlyRank: null });
+test('toSnapshotRows uses a null thumbnail when the best launch is not in the map', () => {
+  const rows = toSnapshotRows(profile, launches, {});
+  for (const row of rows) {
+    assert.equal(row.bestLaunchThumbnailUrl, null);
+  }
+});
+
+test('toSnapshotRows keeps a null headline and null ranks', () => {
+  const unrankedLaunch = makeLaunch({ id: 'unranked' });
+  const [row] = toSnapshotRows({ ...profile, headline: null }, [unrankedLaunch], {});
+  assert.equal(row.headline, null);
   assert.equal(row.bestDailyRank, null);
   assert.equal(row.bestYearlyRank, null);
 });
 
-test('toSnapshotRow has no all-time counts, persona or token keys', () => {
-  const keys = Object.keys(toSnapshotRow(profile, stats));
-  for (const forbidden of ['votedCount', 'huntedCount', 'persona', 'token', 'name']) {
+test('toSnapshotRows has no all-time counts, persona or token keys', () => {
+  const [row] = toSnapshotRows(profile, launches, thumbnails);
+  const keys = Object.keys(row);
+  for (const forbidden of ['votedCount', 'huntedCount', 'persona', 'token']) {
     assert.equal(keys.includes(forbidden), false, forbidden);
   }
 });
 
-test('shouldWriteSnapshot is true for a complete, opted-in year with launches', () => {
-  assert.equal(shouldWriteSnapshot(writableInput), true);
+test('toSnapshotRows gives no rows without launches', () => {
+  assert.deepEqual(toSnapshotRows(profile, [], thumbnails), []);
 });
 
-test('shouldWriteSnapshot is false when launches are truncated', () => {
-  assert.equal(shouldWriteSnapshot({ ...writableInput, isTruncated: true }), false);
+test('toSnapshotRows ignores launches after the current wrap year', () => {
+  const futureLaunch = makeLaunch({
+    id: 'launch-future',
+    featuredAt: `${WRAP_YEAR + 1}-02-10T12:00:00Z`,
+    createdAt: `${WRAP_YEAR + 1}-02-01T00:00:00Z`,
+  });
+  const rows = toSnapshotRows(profile, [...launches, futureLaunch], thumbnails);
+  assert.deepEqual(
+    rows.map((row) => row.year),
+    [2026, 2024],
+  );
 });
 
-test('shouldWriteSnapshot is false with no launches in the year', () => {
-  assert.equal(shouldWriteSnapshot({ ...writableInput, launchCount: 0 }), false);
+test('planSnapshotWrite is null when launches are truncated', () => {
+  assert.equal(
+    planSnapshotWrite({
+      isTruncated: true,
+      optedOut: false,
+      isThumbnailFetchOk: true,
+      rows: [makeRow(2026)],
+    }),
+    null,
+  );
 });
 
-test('shouldWriteSnapshot is false when the maker opted out', () => {
-  assert.equal(shouldWriteSnapshot({ ...writableInput, optedOut: true }), false);
+test('planSnapshotWrite is null when the maker opted out', () => {
+  assert.equal(
+    planSnapshotWrite({
+      isTruncated: false,
+      optedOut: true,
+      isThumbnailFetchOk: true,
+      rows: [makeRow(2026)],
+    }),
+    null,
+  );
+});
+
+test('planSnapshotWrite keeps the rows and lists their years as the stale cutoff', () => {
+  const rows = [makeRow(2026), makeRow(2024)];
+  assert.deepEqual(
+    planSnapshotWrite({ isTruncated: false, optedOut: false, isThumbnailFetchOk: true, rows }),
+    {
+      rows,
+      staleYearsCutoff: [2026, 2024],
+      shouldUpdateThumbnails: true,
+    },
+  );
+});
+
+test('planSnapshotWrite with zero rows marks every saved row stale', () => {
+  assert.deepEqual(
+    planSnapshotWrite({
+      isTruncated: false,
+      optedOut: false,
+      isThumbnailFetchOk: true,
+      rows: [],
+    }),
+    {
+      rows: [],
+      staleYearsCutoff: [],
+      shouldUpdateThumbnails: true,
+    },
+  );
+});
+
+test('planSnapshotWrite keeps saved thumbnails when the thumbnail fetch failed', () => {
+  const rows = [makeRow(2026)];
+  const plan = planSnapshotWrite({
+    isTruncated: false,
+    optedOut: false,
+    isThumbnailFetchOk: false,
+    rows,
+  });
+  assert.equal(plan?.shouldUpdateThumbnails, false);
+  assert.deepEqual(plan?.rows, rows);
 });
