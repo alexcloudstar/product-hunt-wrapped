@@ -66,6 +66,18 @@
 4. **Open in your browser**
 	- Visit [https://localhost:3000](https://localhost:3000)
 
+
+## 🧪 Scripts
+
+| Command | What it does |
+| --- | --- |
+| `bun run lint` | ESLint. |
+| `bun run typecheck` | `tsc --noEmit`. |
+| `bun run test` | Unit tests in `lib/*.test.ts`. |
+| `bun run db:migrate` | Applies pending Drizzle migrations from `db/migrations`. Needs `DATABASE_URL`. |
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck and tests on every pull request and on pushes to `2026` and `main`. It does not run `bun run build`, which needs `DATABASE_URL` while Next collects page data.
+
 ---
 
 _Built with 🧡 by [Alex Cloudstar](https://www.producthunt.com/@alexcloudstar) for the Maker Community._
