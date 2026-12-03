@@ -1,4 +1,5 @@
 import { REVEAL_MESSAGES, type RevealFailure } from '@/lib/feedback-messages';
+import { PAGE_MUTED_TEXT_CLASS } from '@/lib/story-styles';
 import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
@@ -18,7 +19,8 @@ const RevealStatus = ({
   <div
     role='status'
     className={cn(
-      'text-center text-[11px] font-bold text-white/60',
+      'text-center text-[11px] font-bold',
+      PAGE_MUTED_TEXT_CLASS,
       failure === null && 'sr-only',
       className
     )}

@@ -1,3 +1,16 @@
+import { MessageCircle } from 'lucide-react';
+
+import Badge from '@/components/ui/Badge';
+import Card from '@/components/ui/Card';
+import StatGrid from '@/components/ui/StatGrid';
+import { formatCount } from '@/lib/format-count';
+import {
+  LAUNCH_LOGO_CLASS,
+  MAKER_PILL_CLASS,
+  PAGE_MUTED_TEXT_CLASS,
+  SOLID_PILL_CLASS,
+  getLaunchInitial,
+} from '@/lib/story-styles';
 import { cn } from '@/lib/utils';
 import { getLaunchYear, type Launch } from '@/lib/year-stats';
 
@@ -5,58 +18,62 @@ type TProductDetailProps = {
   product: Launch;
 };
 
-const TILE_CLASS = 'bg-black/40 p-[clamp(1rem,5vw,1.75rem)] rounded-3xl';
-const TILE_LABEL_CLASS = 'text-[9px] font-bold opacity-50 uppercase mt-2';
-const LARGE_TILE_NUMBER_CLASS =
-  'text-[length:clamp(1.5rem,9vw,2.25rem)] leading-[calc(2.5/2.25)] font-black';
-const SMALL_TILE_NUMBER_CLASS =
-  'text-[length:clamp(1.25rem,6.5vw,1.5rem)] leading-[calc(2/1.5)] font-black';
+const LAUNCH_LABEL = 'Launch';
+const DAILY_RANK_LABEL = 'Daily Rank';
+const VOTES_LABEL = 'Votes';
+const WEEKLY_LABEL = 'Weekly';
+const COMMENTS_LABEL = 'Comments';
+const MAKER_LABEL = 'Maker';
+const COMMENT_ICON_SIZE = 14;
+
+const getProductStats = (product: Launch) => [
+  { label: VOTES_LABEL, value: formatCount(product.votesCount) },
+  ...(product.weeklyRank !== null
+    ? [{ label: WEEKLY_LABEL, value: `#${product.weeklyRank}` }]
+    : []),
+];
 
 const ProductDetail = ({ product }: TProductDetailProps) => (
-  <div className='bg-white/5 border border-white/10 p-[clamp(1.5rem,7vw,3rem)] rounded-[3rem] backdrop-blur-3xl'>
-    <div className='flex justify-between items-start gap-4 mb-12'>
-      <div className='min-w-0'>
-        <h3 className='text-3xl font-black mb-2 break-words'>{product.name}</h3>
-        <span className='text-[10px] font-black uppercase text-white/50 tracking-widest'>
-          {getLaunchYear(product)} Launch
+  <div className='flex flex-col items-center gap-4'>
+    <Card className='w-full p-[clamp(1rem,5vw,1.5rem)] text-left'>
+      <div className='flex items-start gap-3'>
+        <span aria-hidden='true' className={LAUNCH_LOGO_CLASS}>
+          {getLaunchInitial(product.name)}
+        </span>
+        <div className='min-w-0 flex-1'>
+          <h3 className='text-2xl font-extrabold leading-tight tracking-tight break-words'>
+            {product.name}
+          </h3>
+          <span className={cn('text-xs font-bold', PAGE_MUTED_TEXT_CLASS)}>
+            {getLaunchYear(product)} Launch
+          </span>
+        </div>
+        <span className={SOLID_PILL_CLASS}>{LAUNCH_LABEL}</span>
+      </div>
+
+      <div className='mt-5'>
+        <StatGrid stats={getProductStats(product)} />
+      </div>
+
+      <div className='mt-4 flex items-center gap-2 border-t border-persona-ink/10 pt-4'>
+        <span className='inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-persona-tint'>
+          <MessageCircle size={COMMENT_ICON_SIZE} aria-hidden='true' />
+        </span>
+        <span className='text-sm font-extrabold tabular-nums'>
+          {formatCount(product.commentsCount)}
+        </span>
+        <span className={cn('text-sm font-bold', PAGE_MUTED_TEXT_CLASS)}>
+          {COMMENTS_LABEL}
+        </span>
+        <span aria-hidden='true' className={MAKER_PILL_CLASS}>
+          {MAKER_LABEL}
         </span>
       </div>
-      <div className='shrink-0 bg-ph text-white px-4 py-1 rounded-full text-[10px] font-black uppercase'>
-        Launch
-      </div>
-    </div>
-    <div className='grid grid-cols-2 gap-5'>
-      {product.dailyRank !== null && (
-        <div className={TILE_CLASS}>
-          <div className={cn(LARGE_TILE_NUMBER_CLASS, 'text-ph')}>
-            #{product.dailyRank}
-          </div>
-          <div className={TILE_LABEL_CLASS}>
-            Daily Rank
-          </div>
-        </div>
-      )}
-      <div className={TILE_CLASS}>
-        <div className={LARGE_TILE_NUMBER_CLASS}>{product.votesCount}</div>
-        <div className={TILE_LABEL_CLASS}>
-          Votes
-        </div>
-      </div>
-      {product.weeklyRank !== null && (
-        <div className={TILE_CLASS}>
-          <div className={SMALL_TILE_NUMBER_CLASS}>#{product.weeklyRank}</div>
-          <div className={TILE_LABEL_CLASS}>
-            Weekly
-          </div>
-        </div>
-      )}
-      <div className={TILE_CLASS}>
-        <div className={SMALL_TILE_NUMBER_CLASS}>{product.commentsCount}</div>
-        <div className={TILE_LABEL_CLASS}>
-          Comments
-        </div>
-      </div>
-    </div>
+    </Card>
+
+    {product.dailyRank !== null && (
+      <Badge rank={`#${product.dailyRank}`} label={DAILY_RANK_LABEL} />
+    )}
   </div>
 );
 

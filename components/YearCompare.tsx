@@ -1,10 +1,17 @@
 import { ArrowDown, ArrowUp, Minus, type LucideIcon } from 'lucide-react';
 
+import {
+  HIGHLIGHT_CLASS,
+  PAGE_MUTED_TEXT_CLASS,
+  SLIDE_GAP_CLASS,
+  SLIDE_KICKER_CLASS,
+  SLIDE_TITLE_CLASS,
+  STORY_TREND_TEXT_CLASS,
+} from '@/lib/story-styles';
+import { CARD_CLASS } from '@/lib/ui-block-styles';
 import { cn } from '@/lib/utils';
 import {
-  COMPARE_MUTED_TEXT_CLASS,
   getHighlightMetrics,
-  TREND_TEXT_CLASS,
   type Trend,
   type YearComparison,
 } from '@/lib/year-compare';
@@ -26,36 +33,39 @@ const TREND_ICON: Record<Trend, LucideIcon> = {
 
 const YearCompare = ({ year, comparison }: TYearCompareProps) => (
   <div className='text-center'>
-    <div className='text-ph font-black uppercase tracking-[0.4em] text-[10px] mb-[clamp(0.75rem,3dvh,1.25rem)]'>
+    <div className={cn(SLIDE_KICKER_CLASS, SLIDE_GAP_CLASS, PAGE_MUTED_TEXT_CLASS)}>
       {KICKER_LABEL}
     </div>
-    <h2 className='text-3xl font-black italic uppercase leading-none tracking-tighter'>
-      {TITLE_LABEL} <span className='text-ph'>{comparison.previousYear}</span>
+    <h2 className={cn(SLIDE_TITLE_CLASS, 'text-3xl leading-tight')}>
+      {TITLE_LABEL} <span className={HIGHLIGHT_CLASS}>{comparison.previousYear}</span>
     </h2>
-    <p className={cn('mt-3 font-bold uppercase text-xs tracking-widest', COMPARE_MUTED_TEXT_CLASS)}>
+    <p className={cn('mt-3 font-bold uppercase text-xs tracking-widest', PAGE_MUTED_TEXT_CLASS)}>
       {year} vs {comparison.previousYear}
     </p>
 
-    <ul className='mt-[clamp(1.25rem,5dvh,2.5rem)] space-y-4'>
+    <ul className='mt-[clamp(1.25rem,5dvh,2.5rem)] space-y-3'>
       {getHighlightMetrics(comparison).map(metric => {
         const TrendIcon = TREND_ICON[metric.trend];
         return (
           <li
             key={metric.label}
-            className='flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-5 py-3.5 text-left'
+            className={cn(
+              CARD_CLASS,
+              'flex items-center justify-between gap-4 px-5 py-3.5 text-left'
+            )}
           >
             <div className='min-w-0'>
-              <div className={cn('font-bold uppercase text-[10px] tracking-widest', COMPARE_MUTED_TEXT_CLASS)}>
+              <div className={cn('font-bold uppercase text-[11px] tracking-widest', PAGE_MUTED_TEXT_CLASS)}>
                 {metric.label}
               </div>
-              <div className='mt-1 text-3xl font-black leading-none tracking-tight break-words'>
+              <div className='mt-1 text-3xl font-extrabold leading-none tracking-tight tabular-nums break-words'>
                 {metric.value}
               </div>
             </div>
             <div
               className={cn(
                 'flex shrink-0 items-center gap-1.5 text-sm font-black',
-                TREND_TEXT_CLASS[metric.trend]
+                STORY_TREND_TEXT_CLASS[metric.trend]
               )}
             >
               <TrendIcon size={ARROW_SIZE} strokeWidth={3} aria-hidden />
@@ -69,12 +79,12 @@ const YearCompare = ({ year, comparison }: TYearCompareProps) => (
     {comparison.personaShift && (
       <p
         className={cn(
-          'mt-[clamp(1rem,4dvh,2rem)] font-black uppercase text-sm tracking-widest',
-          COMPARE_MUTED_TEXT_CLASS
+          'mt-[clamp(1rem,4dvh,2rem)] font-bold text-sm',
+          PAGE_MUTED_TEXT_CLASS
         )}
       >
         {comparison.personaShift.lead}{' '}
-        <span className='text-ph'>{comparison.personaShift.name}</span>
+        <span className='font-black text-persona-ink'>{comparison.personaShift.name}</span>
       </p>
     )}
   </div>
