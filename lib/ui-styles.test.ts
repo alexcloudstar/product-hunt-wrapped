@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   FOCUS_RING_CLASS,
+  NUMBER_INPUT_CLASS,
   SHOW_ON_FOCUS_CLASS,
   TEXT_LINK_CLASS,
   getButtonClass,
@@ -68,6 +69,18 @@ test('every shared control shows a visible focus ring', () => {
 
 test('text links keep enough contrast on black', () => {
   const classes = toClasses(TEXT_LINK_CLASS);
+  for (const lowContrast of LOW_CONTRAST_TEXT_CLASSES) {
+    assert.ok(!classes.includes(lowContrast), lowContrast);
+  }
+});
+
+test('number inputs match the button height, show a focus ring and keep contrast', () => {
+  const classes = toClasses(NUMBER_INPUT_CLASS);
+  assert.ok(classes.includes('h-10'));
+  assert.ok(classes.includes('lg:h-9'));
+  for (const focusClass of toClasses(FOCUS_RING_CLASS)) {
+    assert.ok(classes.includes(focusClass), focusClass);
+  }
   for (const lowContrast of LOW_CONTRAST_TEXT_CLASSES) {
     assert.ok(!classes.includes(lowContrast), lowContrast);
   }

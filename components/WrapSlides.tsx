@@ -4,11 +4,13 @@ import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
 import AccountAge from '@/components/AccountAge';
 import BigStat from '@/components/BigStat';
 import FinalCard from '@/components/FinalCard';
+import GoalRecapSlide from '@/components/GoalRecapSlide';
 import PersonaReveal from '@/components/PersonaReveal';
 import ProductDetail from '@/components/ProductDetail';
 import SupportedProducts from '@/components/SupportedProducts';
 import YearCompare from '@/components/YearCompare';
 import type { RevealFailure } from '@/lib/feedback-messages';
+import { canSetLaunchGoal } from '@/lib/launch-goal';
 import { getNarrative, type Persona } from '@/lib/personas';
 import { getGlobalRank, getShareLinkPath } from '@/lib/share';
 import { SLIDE } from '@/lib/story-state';
@@ -35,6 +37,7 @@ type TWrapSlidesProps = {
   revealedYears: number[];
   revealFailure: RevealFailure | null;
   onRetryReveal: () => void;
+  onLaunchGoalSaved: (goal: number) => void;
 };
 
 const WrapSlides = ({
@@ -52,8 +55,19 @@ const WrapSlides = ({
   revealedYears,
   revealFailure,
   onRetryReveal,
+  onLaunchGoalSaved,
 }: TWrapSlidesProps) => {
   const { profile } = data;
+
+  if (slideType === SLIDE.goalRecap) {
+    return (
+      <GoalRecapSlide
+        goals={account?.launchGoals ?? {}}
+        year={year}
+        launchCount={stats.launchCount}
+      />
+    );
+  }
 
   if (slideType === SLIDE.summary) {
     return (
@@ -179,6 +193,14 @@ const WrapSlides = ({
         onReset={onReset}
         revealFailure={revealFailure}
         onRetryReveal={onRetryReveal}
+        launchGoal={account?.launchGoals[WRAP_YEAR] ?? null}
+        canSetLaunchGoal={canSetLaunchGoal({
+          year,
+          currentYear: WRAP_YEAR,
+          isStatsRemoved,
+          launchCount: stats.launchCount,
+        })}
+        onLaunchGoalSaved={onLaunchGoalSaved}
       />
     );
   }

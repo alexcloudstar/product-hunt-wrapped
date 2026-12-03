@@ -38,6 +38,7 @@ const account: WrapAccount = {
   hasOptedOut: false,
   hasPublicPage: false,
   revealedYears: [],
+  launchGoals: {},
   thumbnails: {},
   leaderboardPositions: {},
 };

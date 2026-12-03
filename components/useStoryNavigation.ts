@@ -18,9 +18,7 @@ type StoryNavigationInput = {
 const PRIMARY_POINTER_BUTTON = 0;
 const TAP_SPLIT_RATIO = 0.5;
 
-const isInteractiveTarget = (target: EventTarget) =>
-  target instanceof Element &&
-  (target.closest('button') !== null || target.closest('a') !== null);
+const isInteractiveTarget = (target: EventTarget) => isControlTarget(target);
 
 export const useStoryNavigation = ({ goNext, prev }: StoryNavigationInput) => {
   const swipeAtMsRef = useRef<number | null>(null);

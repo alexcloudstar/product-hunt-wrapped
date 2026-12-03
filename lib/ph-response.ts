@@ -1,3 +1,4 @@
+import type { LaunchGoals } from './launch-goal';
 import type { LeaderboardPosition } from './leaderboard-position';
 import type { Launch } from './year-stats';
 
@@ -44,6 +45,7 @@ export type WrapAccount = {
   hasOptedOut: boolean;
   hasPublicPage: boolean;
   revealedYears: number[];
+  launchGoals: LaunchGoals;
   thumbnails: Record<string, string | null>;
   leaderboardPositions: Record<number, LeaderboardPosition>;
 };

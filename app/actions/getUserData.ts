@@ -66,6 +66,7 @@ const UNSAVED_ACCOUNT: SavedAccount = {
   hasOptedOut: false,
   hasPublicPage: false,
   revealedYears: [],
+  launchGoals: {},
 };
 
 const UNSAVED_WRAP: SavedWrap = { account: UNSAVED_ACCOUNT, rankedRows: [] };
@@ -150,7 +151,11 @@ const buildOptOutGuardDelete = (username: string) => {
 
 const buildSavedSnapshotsRead = (username: string) =>
   db
-    .select({ year: wrap_snapshots.year, revealedAt: wrap_snapshots.revealedAt })
+    .select({
+      year: wrap_snapshots.year,
+      revealedAt: wrap_snapshots.revealedAt,
+      launchGoal: wrap_snapshots.launchGoal,
+    })
     .from(wrap_snapshots)
     .where(eq(wrap_snapshots.username, username));
 
