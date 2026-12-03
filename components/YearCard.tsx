@@ -12,6 +12,7 @@ type TYearCardProps = {
   model: YearCardModel;
   variant: YearCardVariant;
   action?: ReactNode;
+  launchList?: ReactNode;
 };
 
 type YearStat = { label: string; value: string };
@@ -84,7 +85,7 @@ const StatGrid = ({ stats }: TStatGridProps) => (
   </dl>
 );
 
-const YearCard = ({ model, variant, action }: TYearCardProps) => {
+const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
   const { summary, persona, isCurrentYear, isTeased } = model;
   const isFull = variant === 'full';
   const logoUrl = isTeased ? null : summary.bestLaunchThumbnailUrl;
@@ -146,6 +147,7 @@ const YearCard = ({ model, variant, action }: TYearCardProps) => {
       )}
 
       {action && <div className='mt-4'>{action}</div>}
+      {launchList}
     </article>
   );
 };
