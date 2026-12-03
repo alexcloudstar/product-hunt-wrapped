@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 
 import { getPublicProfile } from '@/app/actions/getPublicProfile';
 import { loadAvatarDataUrl } from '@/lib/og-avatar';
+import { getPersonaPillFontSize } from '@/lib/og-persona-pill';
 import { getThemeColors, type ThemeColors } from '@/lib/persona-theme';
 import { selectPersona } from '@/lib/personas';
 import type { PublicMaker } from '@/lib/public-profile';
@@ -22,6 +23,8 @@ const SITE_NAME = 'Product Hunt Wrapped';
 const AVATAR_SIZE = 96;
 const AVATAR_RING_PX = 6;
 const SECONDARY_TEXT_OPACITY = 0.7;
+const PERSONA_PILL_FONT_SIZE = 76;
+const PERSONA_PILL_LONG_NAME_FONT_SIZE = 60;
 const NO_VALUE_LABEL = '-';
 const STAT_LABELS = {
   launches: 'Launches',
@@ -47,7 +50,12 @@ const getFillStyle = ({ color, onColor }: ThemeColors) => ({
   color: onColor,
 });
 
-const getAvatarStyle = ({ color }: ThemeColors) => ({
+const getPersonaPillStyle = (colors: ThemeColors, name: string) => ({
+  ...getFillStyle(colors),
+  fontSize: getPersonaPillFontSize(name, PERSONA_PILL_FONT_SIZE, PERSONA_PILL_LONG_NAME_FONT_SIZE),
+});
+
+const getAvatarStyle =({ color }: ThemeColors) => ({
   border: `${AVATAR_RING_PX}px solid ${color}`,
 });
 
@@ -103,7 +111,10 @@ const renderMakerImage = (maker: PublicMaker, avatarDataUrl: string | null) => {
         <div tw='text-[22px] uppercase tracking-widest' style={SECONDARY_TEXT_STYLE}>
           {`${newestYear.year} persona`}
         </div>
-        <div tw='mt-4 flex rounded-[32px] px-10 py-3 text-[76px]' style={getFillStyle(colors)}>
+        <div
+          tw='mt-4 flex rounded-[32px] px-10 py-3'
+          style={getPersonaPillStyle(colors, persona.name)}
+        >
           {persona.name}
         </div>
       </div>

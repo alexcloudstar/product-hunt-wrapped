@@ -12,6 +12,8 @@ import {
   type CompareStatRow,
 } from '@/lib/compare';
 import { loadAvatarDataUrl } from '@/lib/og-avatar';
+import { SECONDARY_TEXT_OPACITY, getOgLabelStyle } from '@/lib/og-label-style';
+import { getPersonaPillFontSize } from '@/lib/og-persona-pill';
 import { getThemeColors, type ThemeColors } from '@/lib/persona-theme';
 import { selectPersona, type Persona } from '@/lib/personas';
 
@@ -35,7 +37,8 @@ const SITE_NAME = 'Product Hunt Wrapped';
 const VERSUS_LABEL = 'vs';
 const AVATAR_SIZE = 72;
 const PANEL_BORDER_PX = 4;
-const SECONDARY_TEXT_OPACITY = 0.7;
+const PERSONA_PILL_FONT_SIZE = 36;
+const PERSONA_PILL_LONG_NAME_FONT_SIZE = 28;
 const STAT_BOX_COLOR = '#FFFFFF';
 
 const REVALIDATE_CACHE_HEADERS = {
@@ -57,7 +60,12 @@ const getPanelStyle = (colors: ThemeColors) => ({
   border: `${PANEL_BORDER_PX}px solid ${colors.color}`,
 });
 
-const getStatBoxStyle = (colors: ThemeColors, isWinner: boolean) =>
+const getPersonaPillStyle = (colors: ThemeColors, name: string) => ({
+  ...getFillStyle(colors),
+  fontSize: getPersonaPillFontSize(name, PERSONA_PILL_FONT_SIZE, PERSONA_PILL_LONG_NAME_FONT_SIZE),
+});
+
+const getStatBoxStyle =(colors: ThemeColors, isWinner: boolean) =>
   isWinner ? getFillStyle(colors) : { backgroundColor: STAT_BOX_COLOR, color: colors.ink };
 
 const renderSiteImage = () => (
@@ -93,7 +101,7 @@ const renderColumn = ({ side, handle, avatarDataUrl, persona }: OgColumn, rows: 
         <div tw='text-[36px]'>{handle}</div>
       </div>
       <div tw='mt-4 flex'>
-        <div tw='flex rounded-full px-6 py-1 text-[36px]' style={getFillStyle(colors)}>
+        <div tw='flex rounded-full px-6 py-1' style={getPersonaPillStyle(colors, persona.name)}>
           {persona.name}
         </div>
       </div>
@@ -105,7 +113,7 @@ const renderColumn = ({ side, handle, avatarDataUrl, persona }: OgColumn, rows: 
             style={getStatBoxStyle(colors, row.winner === side)}
           >
             <div tw='text-[44px]'>{row.values[side]}</div>
-            <div tw='text-[18px] uppercase tracking-wider' style={SECONDARY_TEXT_STYLE}>
+            <div tw='text-[18px] uppercase tracking-wider' style={getOgLabelStyle(row.winner === side)}>
               {row.label}
             </div>
           </div>
