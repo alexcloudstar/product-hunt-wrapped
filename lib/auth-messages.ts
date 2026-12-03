@@ -2,6 +2,7 @@ import type { AuthErrorCode } from './oauth';
 
 type ResultError = 'unauthenticated' | 'rate_limited' | 'ph_error';
 type AuthMessageKey = AuthErrorCode | 'rate_limited';
+export type RemoveStatsError = ResultError | 'db_error';
 
 export const AUTH_MESSAGES: Record<AuthMessageKey, string> = {
   denied: 'Sign in was cancelled. Nothing was shared.',
@@ -27,10 +28,25 @@ export function getAuthErrorMessage(code: AuthErrorCode): string {
   return AUTH_MESSAGES[code];
 }
 
-export function getStatsDisclosure(year: number): string {
-  return `Your ${year} launch stats are saved for the leaderboard. Remove them anytime.`;
+const STATS_DISCLOSURE =
+  'Your launch stats appear on your public page and the leaderboard. Remove them anytime.';
+
+export function getStatsDisclosure(): string {
+  return STATS_DISCLOSURE;
 }
 
 export function getResultErrorMessage(error: ResultError): string {
   return AUTH_MESSAGES[RESULT_ERROR_KEYS[error]];
+}
+
+export function getRemoveStatsErrorMessage(error: RemoveStatsError): string {
+  switch (error) {
+    case 'unauthenticated':
+      return STATS_MESSAGES.signInAgain;
+    case 'rate_limited':
+      return getResultErrorMessage(error);
+    case 'ph_error':
+    case 'db_error':
+      return STATS_MESSAGES.failed;
+  }
 }

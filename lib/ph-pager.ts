@@ -1,4 +1,4 @@
-import type { GetUserDataResult, PhPageResult, WrapProfile } from './ph-response';
+import type { CollectWrapResult, PhPageResult, WrapProfile } from './ph-response';
 import type { Launch } from './year-stats';
 
 function isUsableCursor(cursor: unknown): cursor is string {
@@ -8,7 +8,7 @@ function isUsableCursor(cursor: unknown): cursor is string {
 export async function collectWrapData(
   fetchPage: (after: string | null) => Promise<PhPageResult>,
   maxPages: number,
-): Promise<GetUserDataResult> {
+): Promise<CollectWrapResult> {
   const launches: Launch[] = [];
   let profile: WrapProfile | null = null;
   let cursor: string | null = null;
@@ -26,6 +26,7 @@ export async function collectWrapData(
     profile ??= {
       username: user.username,
       name: user.name,
+      headline: user.headline ?? null,
       profileImage: user.profileImage,
       createdAt: user.createdAt,
       votedCount: user.votedPosts.totalCount,

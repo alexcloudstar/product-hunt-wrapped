@@ -5,6 +5,7 @@ import {
   AUTH_MESSAGES,
   STATS_MESSAGES,
   getAuthErrorMessage,
+  getRemoveStatsErrorMessage,
   getResultErrorMessage,
   getStatsDisclosure,
 } from './auth-messages';
@@ -19,9 +20,8 @@ const REMOVED_MESSAGE = 'Stats removed';
 const REMOVE_FAILED_MESSAGE = "Couldn't remove your stats. Try again.";
 const REMOVE_SIGN_IN_AGAIN_MESSAGE =
   'Your session expired. Sign in again to remove your stats.';
-const DISCLOSURE_YEAR = 2026;
 const DISCLOSURE_MESSAGE =
-  'Your 2026 launch stats are saved for the leaderboard. Remove them anytime.';
+  'Your launch stats appear on your public page and the leaderboard. Remove them anytime.';
 const EM_DASH = '\u{2014}';
 
 describe('STATS_MESSAGES', () => {
@@ -42,12 +42,12 @@ describe('STATS_MESSAGES', () => {
 });
 
 describe('getStatsDisclosure', () => {
-  it('returns the exact trust line for the year', () => {
-    assert.equal(getStatsDisclosure(DISCLOSURE_YEAR), DISCLOSURE_MESSAGE);
+  it('returns the exact year-free trust line', () => {
+    assert.equal(getStatsDisclosure(), DISCLOSURE_MESSAGE);
   });
 
   it('contains no em dash', () => {
-    assert.equal(getStatsDisclosure(DISCLOSURE_YEAR).includes(EM_DASH), false);
+    assert.equal(getStatsDisclosure().includes(EM_DASH), false);
   });
 });
 
@@ -93,5 +93,26 @@ describe('getResultErrorMessage', () => {
 
   it('maps ph_error to the failed copy', () => {
     assert.equal(getResultErrorMessage('ph_error'), FAILED_MESSAGE);
+  });
+});
+
+describe('getRemoveStatsErrorMessage', () => {
+  it('maps db_error to the remove failed copy', () => {
+    assert.equal(getRemoveStatsErrorMessage('db_error'), REMOVE_FAILED_MESSAGE);
+  });
+
+  it('maps ph_error to the remove failed copy', () => {
+    assert.equal(getRemoveStatsErrorMessage('ph_error'), REMOVE_FAILED_MESSAGE);
+  });
+
+  it('maps rate_limited to the rate limited copy', () => {
+    assert.equal(getRemoveStatsErrorMessage('rate_limited'), RATE_LIMITED_MESSAGE);
+  });
+
+  it('maps unauthenticated to the sign in again copy', () => {
+    assert.equal(
+      getRemoveStatsErrorMessage('unauthenticated'),
+      REMOVE_SIGN_IN_AGAIN_MESSAGE
+    );
   });
 });

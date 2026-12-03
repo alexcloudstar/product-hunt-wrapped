@@ -8,6 +8,7 @@ export type PhViewerPage = {
       user: {
         username: string;
         name: string;
+        headline: string | null;
         profileImage: string;
         createdAt: string;
         votedPosts: { totalCount: number };
@@ -25,6 +26,7 @@ export type PhViewerPage = {
 export type WrapProfile = {
   username: string;
   name: string;
+  headline: string | null;
   profileImage: string;
   createdAt: string;
   votedCount: number;
@@ -37,8 +39,19 @@ export type WrapData = {
   isTruncated: boolean;
 };
 
-export type GetUserDataResult =
+export type WrapAccount = {
+  hasOptedOut: boolean;
+  hasPublicPage: boolean;
+  revealedYears: number[];
+  thumbnails: Record<string, string | null>;
+};
+
+export type CollectWrapResult =
   | { ok: true; data: WrapData }
+  | { ok: false; error: GetUserDataError };
+
+export type GetUserDataResult =
+  | { ok: true; data: WrapData; account: WrapAccount }
   | { ok: false; error: GetUserDataError };
 
 export type PhPageResult =

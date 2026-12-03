@@ -11,6 +11,7 @@ const HUNTED_COUNT = 7;
 const TWO_PAGES = 2;
 const THREE_PAGES = 3;
 const MAX_PAGES_DEFAULT = 25;
+const HEADLINE = 'Building things';
 
 function buildLaunch(index: number): Launch {
   return {
@@ -40,6 +41,7 @@ function buildPage(
   endCursor: string | null,
   hasNextPage: boolean,
   username = 'maker',
+  headline: string | null = HEADLINE,
 ): PhPageResult {
   return {
     ok: true,
@@ -48,6 +50,7 @@ function buildPage(
         viewer: {
           user: {
             username,
+            headline,
             name: 'Maker',
             profileImage: 'https://example.com/a.png',
             createdAt: '2020-01-01T00:00:00Z',
@@ -102,11 +105,34 @@ describe('collectWrapData', () => {
       assert.deepEqual(result.data.profile, {
         username: 'maker',
         name: 'Maker',
+        headline: HEADLINE,
         profileImage: 'https://example.com/a.png',
         createdAt: '2020-01-01T00:00:00Z',
         votedCount: VOTED_COUNT,
         huntedCount: HUNTED_COUNT,
       });
+    }
+  });
+
+  it('stores a null headline when the page has none', async () => {
+    const page = buildPage(buildLaunches(0, 1), null, false);
+    if (page.ok) {
+      delete (page.page.data.viewer.user as { headline?: string | null }).headline;
+    }
+    const { fetchPage } = buildFetcher([page]);
+    const result = await collectWrapData(fetchPage, MAX_PAGES_DEFAULT);
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.data.profile.headline, null);
+    }
+  });
+
+  it('stores a null headline when the page headline is null', async () => {
+    const { fetchPage } = buildFetcher([buildPage(buildLaunches(0, 1), null, false, 'maker', null)]);
+    const result = await collectWrapData(fetchPage, MAX_PAGES_DEFAULT);
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.data.profile.headline, null);
     }
   });
 

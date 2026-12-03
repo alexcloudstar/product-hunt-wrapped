@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { Sora } from 'next/font/google';
 import './globals.css';
 
+const DEFAULT_SITE_URL = 'https://product-hunt-wrapped.vercel.app';
+
 const soraFont = Sora({
   variable: '--font-sora',
   subsets: ['latin'],
@@ -10,6 +12,8 @@ const soraFont = Sora({
 });
 
 export const metadata: Metadata = {
+  metadataBase:
+    URL.parse(process.env.NEXT_PUBLIC_SITE_URL ?? '') ?? new URL(DEFAULT_SITE_URL),
   title: 'Product Hunt Wrapped 2025 | Your Maker Year in Review',
   description:
     'Discover your 2025 Product Hunt impact. Analyze your launches, upvotes, and global rankings with a personalized data-driven story.',

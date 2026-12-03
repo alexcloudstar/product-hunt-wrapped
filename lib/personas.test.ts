@@ -1,92 +1,214 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NARRATIVES, PERSONAS, selectPersona, type PersonaInput } from './personas';
-import { WRAP_YEAR } from './year';
+import { getNarrative, selectPersona, type PersonaKey } from './personas';
+import type { YearSummary } from './year-summary';
 
-const emptyInput: PersonaInput = {
+const EM_DASH = String.fromCharCode(0x2014);
+
+const emptySummary: YearSummary = {
+  year: 2026,
   launches: 0,
   upvotes: 0,
+  comments: 0,
+  numberOneCount: 0,
+  bestDailyRank: null,
   bestYearlyRank: null,
-  hunted: 0,
-  supported: 0,
+  bestLaunchThumbnailUrl: null,
 };
 
-const withInput = (overrides: Partial<PersonaInput>): PersonaInput => ({
-  ...emptyInput,
+const withSummary = (overrides: Partial<YearSummary>): YearSummary => ({
+  ...emptySummary,
   ...overrides,
 });
 
-test('LEGEND needs more than 3 launches, over 2000 upvotes and a yearly rank under 500', () => {
-  const input = withInput({ launches: 4, upvotes: 2001, bestYearlyRank: 499 });
-  assert.equal(selectPersona(input), PERSONAS.LEGEND);
+const keyOf = (overrides: Partial<YearSummary>): PersonaKey =>
+  selectPersona(withSummary(overrides)).key;
+
+test('LEGEND is a yearly rank under 100', () => {
+  assert.equal(keyOf({ launches: 1, bestYearlyRank: 99 }), 'LEGEND');
+  assert.notEqual(keyOf({ launches: 1, bestYearlyRank: 100 }), 'LEGEND');
 });
 
-test('LEGEND is not awarded at the boundary values', () => {
-  assert.notEqual(
-    selectPersona(withInput({ launches: 3, upvotes: 2001, bestYearlyRank: 499 })),
-    PERSONAS.LEGEND
-  );
-  assert.notEqual(
-    selectPersona(withInput({ launches: 4, upvotes: 2000, bestYearlyRank: 499 })),
-    PERSONAS.LEGEND
-  );
-  assert.notEqual(
-    selectPersona(withInput({ launches: 4, upvotes: 2001, bestYearlyRank: 500 })),
-    PERSONAS.LEGEND
-  );
+test('LEGEND is 2 or more number one finishes, 1 is CHAMPION', () => {
+  assert.equal(keyOf({ launches: 2, numberOneCount: 2 }), 'LEGEND');
+  assert.equal(keyOf({ launches: 1, numberOneCount: 1 }), 'CHAMPION');
 });
 
 test('GLOBAL is a yearly rank under 1000', () => {
-  assert.equal(selectPersona(withInput({ bestYearlyRank: 999 })), PERSONAS.GLOBAL);
-  assert.notEqual(selectPersona(withInput({ bestYearlyRank: 1000 })), PERSONAS.GLOBAL);
+  assert.equal(keyOf({ launches: 1, bestYearlyRank: 999 }), 'GLOBAL');
+  assert.notEqual(keyOf({ launches: 1, bestYearlyRank: 1000 }), 'GLOBAL');
 });
 
-test('SERIAL is 5 or more launches', () => {
-  assert.equal(selectPersona(withInput({ launches: 5 })), PERSONAS.SERIAL);
-  assert.notEqual(selectPersona(withInput({ launches: 4 })), PERSONAS.SERIAL);
+test('CHAMPION wins over BLITZSCALER', () => {
+  assert.equal(keyOf({ numberOneCount: 1, upvotes: 600, launches: 1 }), 'CHAMPION');
 });
 
-test('BLITZSCALER is more than 1000 upvotes', () => {
-  assert.equal(selectPersona(withInput({ upvotes: 1001 })), PERSONAS.BLITZSCALER);
-  assert.notEqual(selectPersona(withInput({ upvotes: 1000 })), PERSONAS.BLITZSCALER);
+test('GLOBAL wins over CHAMPION', () => {
+  assert.equal(keyOf({ numberOneCount: 1, bestYearlyRank: 500 }), 'GLOBAL');
 });
 
-test('HUNTER hunted more than launches and more than 5', () => {
-  assert.equal(selectPersona(withInput({ hunted: 6, launches: 1 })), PERSONAS.HUNTER);
-  assert.notEqual(selectPersona(withInput({ hunted: 5, launches: 1 })), PERSONAS.HUNTER);
-  assert.notEqual(selectPersona(withInput({ hunted: 6, launches: 6 })), PERSONAS.HUNTER);
+test('PODIUM wins over BLITZSCALER', () => {
+  assert.equal(keyOf({ bestDailyRank: 2, upvotes: 900 }), 'PODIUM');
 });
 
-test('PILLAR is more than 100 supported products', () => {
-  assert.equal(selectPersona(withInput({ supported: 101 })), PERSONAS.PILLAR);
-  assert.notEqual(selectPersona(withInput({ supported: 100 })), PERSONAS.PILLAR);
+test('BLITZSCALER wins over SERIAL', () => {
+  assert.equal(keyOf({ launches: 3, upvotes: 501 }), 'BLITZSCALER');
 });
 
-test('ARCHITECT is at least one launch', () => {
-  assert.equal(selectPersona(withInput({ launches: 1 })), PERSONAS.ARCHITECT);
+test('SERIAL wins over CONVERSATION', () => {
+  assert.equal(keyOf({ launches: 3, comments: 100 }), 'SERIAL');
 });
 
-test('NEWBIE is all zero input and null input', () => {
-  assert.equal(selectPersona(emptyInput), PERSONAS.NEWBIE);
-  assert.equal(selectPersona(null), PERSONAS.NEWBIE);
+test('PODIUM is a best daily rank of 2 or 3', () => {
+  assert.equal(keyOf({ launches: 1, bestDailyRank: 2 }), 'PODIUM');
+  assert.equal(keyOf({ launches: 1, bestDailyRank: 3 }), 'PODIUM');
+  assert.notEqual(keyOf({ launches: 1, bestDailyRank: 4 }), 'PODIUM');
 });
 
-test('a null best yearly rank never returns LEGEND or GLOBAL', () => {
-  const persona = selectPersona(
-    withInput({ launches: 10, upvotes: 5000, bestYearlyRank: null })
+test('SHARPSHOOTER is exactly 1 launch with a best daily rank of 4 to 10', () => {
+  assert.equal(keyOf({ launches: 1, bestDailyRank: 4 }), 'SHARPSHOOTER');
+  assert.equal(keyOf({ launches: 1, bestDailyRank: 10 }), 'SHARPSHOOTER');
+  assert.equal(keyOf({ launches: 2, bestDailyRank: 4 }), 'TOP_TEN');
+  assert.equal(keyOf({ launches: 1, bestDailyRank: 11 }), 'ARCHITECT');
+});
+
+test('TOP_TEN is a best daily rank of 4 to 10 with more than 1 launch', () => {
+  assert.equal(keyOf({ launches: 2, bestDailyRank: 10 }), 'TOP_TEN');
+  assert.notEqual(keyOf({ launches: 2, bestDailyRank: 11 }), 'TOP_TEN');
+});
+
+test('BLITZSCALER is more than 500 upvotes', () => {
+  assert.equal(keyOf({ launches: 1, upvotes: 501 }), 'BLITZSCALER');
+  assert.notEqual(keyOf({ launches: 1, upvotes: 500 }), 'BLITZSCALER');
+});
+
+test('SERIAL is 3 or more launches', () => {
+  assert.equal(keyOf({ launches: 3 }), 'SERIAL');
+  assert.notEqual(keyOf({ launches: 2 }), 'SERIAL');
+});
+
+test('CONVERSATION is 100 or more comments', () => {
+  assert.equal(keyOf({ launches: 2, comments: 100 }), 'CONVERSATION');
+  assert.equal(keyOf({ launches: 2, comments: 99 }), 'STEADY');
+});
+
+test('STEADY is 2 launches', () => {
+  assert.equal(keyOf({ launches: 2 }), 'STEADY');
+});
+
+test('ARCHITECT is 1 launch', () => {
+  assert.equal(keyOf({ launches: 1 }), 'ARCHITECT');
+});
+
+test('RISING is no launches, and its line uses the summary year', () => {
+  const persona = selectPersona(withSummary({ launches: 0, year: 2025 }));
+  assert.equal(persona.key, 'RISING');
+  assert.equal(persona.desc, '2025 was the warm-up.');
+});
+
+test('null ranks never match a rank rule', () => {
+  assert.equal(
+    keyOf({ launches: 1, bestDailyRank: null, bestYearlyRank: null }),
+    'ARCHITECT'
   );
-  assert.notEqual(persona, PERSONAS.LEGEND);
-  assert.notEqual(persona, PERSONAS.GLOBAL);
-  assert.equal(persona, PERSONAS.SERIAL);
 });
 
-test('rules apply in order: LEGEND beats GLOBAL and SERIAL', () => {
-  const input = withInput({ launches: 9, upvotes: 3000, bestYearlyRank: 10 });
-  assert.equal(selectPersona(input), PERSONAS.LEGEND);
+const EXPECTED_COPY: { overrides: Partial<YearSummary>; key: PersonaKey; name: string; desc: string }[] = [
+  {
+    overrides: { launches: 1, bestYearlyRank: 50 },
+    key: 'LEGEND',
+    name: 'The Industry Legend',
+    desc: 'You define Product Hunt.',
+  },
+  {
+    overrides: { launches: 1, bestYearlyRank: 500 },
+    key: 'GLOBAL',
+    name: 'The Global Contender',
+    desc: 'Top 1000 of the whole year. Elite company.',
+  },
+  {
+    overrides: { launches: 1, numberOneCount: 1 },
+    key: 'CHAMPION',
+    name: 'The Day One Champion',
+    desc: 'You took the top spot. The day was yours.',
+  },
+  {
+    overrides: { launches: 1, bestDailyRank: 2 },
+    key: 'PODIUM',
+    name: 'The Podium Finisher',
+    desc: 'So close to gold you could taste it.',
+  },
+  {
+    overrides: { launches: 1, bestDailyRank: 5 },
+    key: 'SHARPSHOOTER',
+    name: 'The Sharpshooter',
+    desc: 'One shot, one hit.',
+  },
+  {
+    overrides: { launches: 2, bestDailyRank: 5 },
+    key: 'TOP_TEN',
+    name: 'The Top 10 Regular',
+    desc: 'The front page knows your name.',
+  },
+  {
+    overrides: { launches: 1, upvotes: 900 },
+    key: 'BLITZSCALER',
+    name: 'The Blitzscaler',
+    desc: 'You ship fast and scale hard.',
+  },
+  {
+    overrides: { launches: 4 },
+    key: 'SERIAL',
+    name: 'The Serial Maker',
+    desc: "You don't launch once. You iterate.",
+  },
+  {
+    overrides: { launches: 2, comments: 150 },
+    key: 'CONVERSATION',
+    name: 'The Conversation Starter',
+    desc: 'Your launches get people talking.',
+  },
+  {
+    overrides: { launches: 2 },
+    key: 'STEADY',
+    name: 'The Steady Shipper',
+    desc: 'Two launches, zero excuses.',
+  },
+  {
+    overrides: { launches: 1 },
+    key: 'ARCHITECT',
+    name: 'The Growth Architect',
+    desc: 'Every launch is a lesson in execution.',
+  },
+  {
+    overrides: { launches: 0, year: 2026 },
+    key: 'RISING',
+    name: 'The Rising Star',
+    desc: '2026 was the warm-up.',
+  },
+];
+
+test('every persona name and card line matches the spec table', () => {
+  for (const { overrides, key, name, desc } of EXPECTED_COPY) {
+    const persona = selectPersona(withSummary(overrides));
+    assert.equal(persona.key, key);
+    assert.equal(persona.name, name);
+    assert.equal(persona.desc, desc);
+    assert.ok(!persona.desc.includes(EM_DASH));
+  }
 });
 
-test('persona copy follows WRAP_YEAR', () => {
-  assert.ok(PERSONAS.NEWBIE.desc.includes(String(WRAP_YEAR)));
-  assert.ok(NARRATIVES.some(line => line.includes(String(WRAP_YEAR))));
-  assert.ok(!NARRATIVES.some(line => line.includes('2025')));
+test('getNarrative takes the year and never mentions another one', () => {
+  for (const username of ['a', 'ab', 'abc', 'abcd', 'abcde', 'abcdef', 'abcdefg', 'abcdefgh']) {
+    const line = getNarrative(username, 2025);
+    assert.ok(!line.includes('2026'));
+    assert.ok(!line.includes(EM_DASH));
+  }
+  assert.ok(getNarrative('a', 2025).includes('2025'));
+  assert.ok(getNarrative('abcde', 2025).includes('2025'));
+});
+
+test('getNarrative picks by username length', () => {
+  assert.equal(getNarrative('abc', 2025), getNarrative('xyz', 2025));
+  assert.equal(getNarrative('abc', 2025), getNarrative('abcdefghijk', 2025));
 });

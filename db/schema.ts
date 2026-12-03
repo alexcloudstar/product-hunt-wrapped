@@ -15,6 +15,7 @@ export const makers_table = pgTable('makers', {
   username: varchar('username', { length: 255 }).notNull().unique(),
   created_at: timestamp('created_at', { withTimezone: true }).defaultNow(),
   leaderboard_opt_out: boolean('leaderboard_opt_out').default(false).notNull(),
+  public_consent_at: timestamp('public_consent_at', { withTimezone: true }),
 });
 
 export const wrap_snapshots = pgTable(
@@ -23,7 +24,11 @@ export const wrap_snapshots = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     username: varchar('username', { length: 255 }).notNull(),
     year: integer('year').notNull(),
+    name: text('name'),
+    headline: text('headline'),
     avatarUrl: text('avatar_url'),
+    bestLaunchThumbnailUrl: text('best_launch_thumbnail_url'),
+    revealedAt: timestamp('revealed_at', { withTimezone: true }),
     launches: integer('launches').notNull(),
     votesReceived: integer('votes_received').notNull(),
     comments: integer('comments').notNull(),

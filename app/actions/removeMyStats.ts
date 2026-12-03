@@ -3,27 +3,13 @@
 import { eq } from 'drizzle-orm';
 
 import { db, makers_table, wrap_snapshots } from '@/db';
-import { postPhGraphql } from '@/lib/ph-client';
-import { VIEWER_USERNAME_QUERY } from '@/lib/ph-query';
-import { classifyViewerUsername } from '@/lib/ph-response';
 import type { GetUserDataError } from '@/lib/ph-response';
 import { deleteSession, getSessionToken } from '@/lib/session';
+import { fetchViewerUsername } from '@/lib/viewer-username';
 
 export type RemoveMyStatsResult =
   | { ok: true }
-  | { ok: false; error: GetUserDataError };
-
-const fetchViewerUsername = async (
-  token: string,
-): Promise<ReturnType<typeof classifyViewerUsername>> => {
-  const response = await postPhGraphql(token, { query: VIEWER_USERNAME_QUERY });
-
-  if (!response.ok) {
-    return response;
-  }
-
-  return classifyViewerUsername(response.status, response.body);
-};
+  | { ok: false; error: GetUserDataError | 'db_error' };
 
 const optOutAndDeleteSnapshots = async (username: string): Promise<void> => {
   await db
@@ -57,7 +43,7 @@ export const removeMyStats = async (): Promise<RemoveMyStatsResult> => {
     await optOutAndDeleteSnapshots(viewer.username);
   } catch (error) {
     console.error('Failed to remove maker stats', error);
-    return { ok: false, error: 'ph_error' };
+    return { ok: false, error: 'db_error' };
   }
 
   return { ok: true };

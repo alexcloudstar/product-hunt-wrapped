@@ -6,6 +6,7 @@ export const WRAP_QUERY = `query Wrap($first: Int!, $after: String) {
     user {
       username
       name
+      headline
       profileImage
       createdAt
       votedPosts {
