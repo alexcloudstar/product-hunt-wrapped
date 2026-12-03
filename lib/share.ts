@@ -126,6 +126,21 @@ export function getShareImageFileName(username: string, year: number): string {
   return `${username}-wrapped-${year}.${SHARE_IMAGE_EXTENSION}`;
 }
 
+type GlobalRankInput = {
+  account: WrapAccount | null;
+  year: number;
+  isStatsRemoved: boolean;
+};
+
+export function getGlobalRank({
+  account,
+  year,
+  isStatsRemoved,
+}: GlobalRankInput): LeaderboardPosition | null {
+  if (account === null || isStatsRemoved) return null;
+  return account.leaderboardPositions[year] ?? null;
+}
+
 export function getShareLinkPath({
   username,
   launches,

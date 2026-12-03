@@ -8,7 +8,7 @@ import PersonaReveal from '@/components/PersonaReveal';
 import ProductDetail from '@/components/ProductDetail';
 import SupportedProducts from '@/components/SupportedProducts';
 import { getNarrative, type Persona } from '@/lib/personas';
-import { getShareLinkPath } from '@/lib/share';
+import { getGlobalRank, getShareLinkPath } from '@/lib/share';
 import { SLIDE } from '@/lib/story-state';
 import { WRAP_YEAR } from '@/lib/year';
 import type { YearStats } from '@/lib/year-stats';
@@ -154,7 +154,7 @@ const WrapSlides = ({
         stats={stats}
         year={year}
         persona={persona}
-        globalRank={null}
+        globalRank={getGlobalRank({ account, year, isStatsRemoved })}
         publicLinkPath={getShareLinkPath({
           username: profile.username,
           launches: data.launches,

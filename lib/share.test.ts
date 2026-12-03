@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import type { WrapAccount } from './ph-response';
 import type { Persona } from './personas';
 import {
+  getGlobalRank,
   getIntentText,
   getPublicPageDescription,
   getPublicPageTitle,
@@ -66,7 +67,31 @@ const buildAccount = (overrides: Partial<WrapAccount>): WrapAccount => ({
   hasPublicPage: true,
   revealedYears: [],
   thumbnails: {},
+  leaderboardPositions: {},
   ...overrides,
+});
+
+describe('getGlobalRank', () => {
+  const account = buildAccount({ leaderboardPositions: { [YEAR]: LEADERBOARD_POSITION } });
+
+  it('returns the leaderboard position for the year', () => {
+    assert.deepEqual(
+      getGlobalRank({ account, year: YEAR, isStatsRemoved: false }),
+      LEADERBOARD_POSITION
+    );
+  });
+
+  it('is null for a year without a position', () => {
+    assert.equal(getGlobalRank({ account, year: YEAR - 1, isStatsRemoved: false }), null);
+  });
+
+  it('is null once the maker removed their stats', () => {
+    assert.equal(getGlobalRank({ account, year: YEAR, isStatsRemoved: true }), null);
+  });
+
+  it('is null without an account', () => {
+    assert.equal(getGlobalRank({ account: null, year: YEAR, isStatsRemoved: false }), null);
+  });
 });
 
 describe('getShareCardModel', () => {

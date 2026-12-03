@@ -199,7 +199,12 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
 
   const markStatsRemoved = () => {
     setAccount(current =>
-      current && { ...current, hasOptedOut: true, hasPublicPage: false }
+      current && {
+        ...current,
+        hasOptedOut: true,
+        hasPublicPage: false,
+        leaderboardPositions: {},
+      }
     );
   };
 
