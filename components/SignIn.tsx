@@ -6,11 +6,24 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { MouseEvent, useEffect, useState } from 'react';
 
+import Card from '@/components/ui/Card';
+import WrappedMark from '@/components/ui/WrappedMark';
 import { getStatsDisclosure } from '@/lib/auth-messages';
 import { getLeaderboardYearPath } from '@/lib/leaderboard-links';
 import type { MarqueeMakers } from '@/lib/marquee';
-import { getButtonClass } from '@/lib/ui-styles';
+import {
+  ACCENT_HIGHLIGHT_CLASS,
+  AFFILIATION_NOTE,
+  AFFILIATION_NOTE_CLASS,
+  DIVIDER_CLASS,
+  EYEBROW_CLASS,
+  INLINE_LINK_CLASS,
+  PUBLIC_SCREEN_CLASS,
+  SECONDARY_TEXT_CLASS,
+} from '@/lib/public-screen-styles';
+import { FOCUS_RING_CLASS, getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
+import { WRAP_YEAR } from '@/lib/year';
 
 import UserMarquee from './UserMarquee';
 
@@ -37,6 +50,16 @@ const TRUST_LINES = [
   'Your login is never stored and expires in 1 hour',
   getStatsDisclosure(),
 ];
+const SMALL_LINK_CLASS = cn(
+  'group inline-flex items-center gap-2 rounded-md py-2 text-xs font-bold transition-colors hover:text-persona-ink',
+  SECONDARY_TEXT_CLASS,
+  FOCUS_RING_CLASS
+);
+const ROADMAP_LINK_CLASS = cn(
+  'group flex items-center gap-2 rounded-full bg-white px-5 py-2.5 ring-1 ring-persona-ink/10 transition-all duration-300 hover:ring-persona',
+  FOCUS_RING_CLASS
+);
+const CHECK_ICON_CLASS = 'mt-0.5 shrink-0 text-persona';
 
 const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -71,29 +94,28 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className='min-h-dvh flex flex-col items-center justify-between gap-10 sm:gap-16 bg-black relative overflow-hidden'
+      className={cn(
+        PUBLIC_SCREEN_CLASS,
+        'relative flex flex-col items-center justify-between gap-10 overflow-hidden sm:gap-16'
+      )}
     >
-      <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full pointer-events-none'>
-        <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-ph/5 blur-[120px] rounded-full' />
-      </div>
-
-      <div className='w-full pt-8 sm:pt-12 z-10'>
+      <div className='w-full pt-6 sm:pt-8'>
+        <header className='mb-6 flex justify-center px-6 sm:mb-8'>
+          <WrappedMark year={WRAP_YEAR} />
+        </header>
         {topMakers && (
           <>
-            <h2 className='text-[10px] font-black uppercase tracking-[0.3em] text-center text-white/50 mb-4'>
+            <h2 className={cn('mb-4 text-center', EYEBROW_CLASS)}>
               {TOP_MAKERS_LABEL} {topMakers.year}
             </h2>
             <UserMarquee items={topMakers.usernames} />
             <div className='mt-2 flex justify-center'>
-              <Link
-                href={getLeaderboardYearPath(topMakers.year)}
-                className='group inline-flex items-center gap-2 py-2 text-[10px] font-black italic uppercase tracking-widest text-white/50 hover:text-white transition-colors'
-              >
+              <Link href={getLeaderboardYearPath(topMakers.year)} className={SMALL_LINK_CLASS}>
                 {SEE_LEADERBOARD_LABEL}
                 <ArrowRight
-                  size={10}
+                  size={12}
                   aria-hidden='true'
-                  className='text-ph group-hover:translate-x-1 transition-transform'
+                  className='text-persona transition-transform group-hover:translate-x-1'
                 />
               </Link>
             </div>
@@ -101,13 +123,13 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
         )}
       </div>
 
-      <div className='w-full max-w-md px-6 sm:px-8 z-20 space-y-8 sm:space-y-12'>
-        <div className='text-center space-y-4'>
+      <div className='w-full max-w-md space-y-8 px-6 sm:space-y-10 sm:px-8'>
+        <div className='space-y-5 text-center'>
           <a
             href={BADGE_URL}
             target='_blank'
             rel='noopener noreferrer'
-            className='flex items-center justify-center'
+            className={cn('flex items-center justify-center rounded-md', FOCUS_RING_CLASS)}
           >
             <Image
               alt='Product Hunt Wrapped 2025 - Your 2025 maker journey, visualized. | Product Hunt'
@@ -117,109 +139,101 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
             />
           </a>
 
-          <h1 className='text-6xl font-black italic uppercase tracking-tighter leading-none'>
+          <h1 className='text-6xl font-extrabold leading-[1.05] tracking-tighter'>
             Find Your <br />
-            <span className='text-ph'>Rank.</span>
+            <span className={ACCENT_HIGHLIGHT_CLASS}>Rank.</span>
           </h1>
         </div>
 
-        <div className='space-y-6'>
-          <div className='relative group mx-auto w-full sm:w-fit'>
-            <div className='absolute -inset-1 bg-gradient-to-r from-ph to-orange-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000' />
-            <a
-              href={loginPath}
-              onClick={handleSignInClick}
-              aria-disabled={isRedirecting}
-              className={cn(
-                getButtonClass('accent'),
-                'relative w-full sm:w-auto',
-                isRedirecting && 'cursor-not-allowed brightness-75 active:scale-100'
-              )}
-            >
-              {isRedirecting ? (
-                <>
-                  <Loader2
-                    size={SIGN_IN_ICON_SIZE}
-                    aria-hidden='true'
-                    className='animate-spin'
-                  />
-                  <span>{REDIRECTING_LABEL}</span>
-                </>
-              ) : (
-                <>
-                  <span
-                    aria-hidden='true'
-                    className='size-5 bg-white text-ph rounded-full flex items-center justify-center text-[11px] font-black'
-                  >
-                    P
-                  </span>
-                  <span>{SIGN_IN_LABEL}</span>
-                </>
-              )}
-            </a>
-          </div>
+        <Card className='space-y-5 p-5'>
+          <a
+            href={loginPath}
+            onClick={handleSignInClick}
+            aria-disabled={isRedirecting}
+            className={cn(
+              getButtonClass('accent'),
+              'w-full',
+              isRedirecting && 'cursor-not-allowed brightness-90 active:scale-100'
+            )}
+          >
+            {isRedirecting ? (
+              <>
+                <Loader2
+                  size={SIGN_IN_ICON_SIZE}
+                  aria-hidden='true'
+                  className='animate-spin'
+                />
+                <span>{REDIRECTING_LABEL}</span>
+              </>
+            ) : (
+              <>
+                <span
+                  aria-hidden='true'
+                  className='flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-black text-ph-ink'
+                >
+                  P
+                </span>
+                <span>{SIGN_IN_LABEL}</span>
+              </>
+            )}
+          </a>
 
-          <ul className='space-y-2 text-xs font-medium text-white/50'>
+          <ul className={cn('space-y-2 text-xs font-medium', SECONDARY_TEXT_CLASS)}>
             {TRUST_LINES.map(line => (
               <li key={line} className='flex items-start gap-2'>
-                <Check
-                  size={14}
-                  aria-hidden='true'
-                  className='text-ph mt-0.5 shrink-0'
-                />
+                <Check size={14} aria-hidden='true' className={CHECK_ICON_CLASS} />
                 <span>{line}</span>
               </li>
             ))}
             <li className='flex items-start gap-2'>
-              <Check
-                size={14}
-                aria-hidden='true'
-                className='text-ph mt-0.5 shrink-0'
-              />
+              <Check size={14} aria-hidden='true' className={CHECK_ICON_CLASS} />
               <span>
                 Open source:{' '}
                 <a
                   href={GITHUB_URL}
                   target='_blank'
                   rel='noopener noreferrer'
-                  className='text-white/60 underline underline-offset-4 decoration-white/20 hover:text-white transition-colors'
+                  className={INLINE_LINK_CLASS}
                 >
                   see the code on GitHub
                 </a>
               </span>
             </li>
           </ul>
+        </Card>
 
-          <div className='pt-6 border-t border-white/5 flex flex-col items-center gap-3'>
-            <p className='text-[9px] font-bold text-white/50 uppercase tracking-[0.3em]'>
-              System_Update: 2026_Protocols
-            </p>
-            <Link
-              href='/roadmap'
-              className='group flex items-center gap-2 bg-white/[0.03] border border-white/10 hover:border-ph/50 px-6 py-2.5 rounded-full transition-all duration-300'
+        <div className={cn('flex flex-col items-center gap-3 pt-6', DIVIDER_CLASS)}>
+          <p className={EYEBROW_CLASS}>
+            System_Update: 2026_Protocols
+          </p>
+          <Link href='/roadmap' className={ROADMAP_LINK_CLASS}>
+            <Zap
+              size={12}
+              aria-hidden='true'
+              className='text-persona group-hover:animate-pulse'
+            />
+            <span
+              className={cn(
+                'text-xs font-extrabold transition-colors group-hover:text-persona-ink',
+                SECONDARY_TEXT_CLASS
+              )}
             >
-              <Zap
-                size={12}
-                aria-hidden='true'
-                className='text-ph group-hover:animate-pulse'
-              />
-              <span className='text-[10px] font-black italic uppercase tracking-widest text-white/60 group-hover:text-white'>
-                Influence the Roadmap
-              </span>
-              <ArrowRight
-                size={10}
-                aria-hidden='true'
-                className='text-white/20 group-hover:translate-x-1 group-hover:text-ph transition-all'
-              />
-            </Link>
-          </div>
+              Influence the Roadmap
+            </span>
+            <ArrowRight
+              size={12}
+              aria-hidden='true'
+              className='text-persona-ink/30 transition-all group-hover:translate-x-1 group-hover:text-persona'
+            />
+          </Link>
         </div>
       </div>
 
-      <div className='w-full pb-8 sm:pb-12 z-10'>
+      <div className='w-full space-y-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]'>
         {topMakers && (
           <UserMarquee items={topMakers.usernames} reverse={true} />
         )}
+        <p className={AFFILIATION_NOTE_CLASS}>{AFFILIATION_NOTE}</p>
       </div>
     </motion.div>
   );

@@ -1,19 +1,49 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import * as leaderboardStyles from './leaderboard-styles';
 import {
   FILTER_LIST_CLASS,
-  LEADERBOARD_CELL_X_CLASS,
-  LEADERBOARD_RANK_CELL_CLASS,
+  LEADERBOARD_NAME_CLASS,
+  LEADERBOARD_RANK_CLASS,
   LEADERBOARD_TITLE_CLASS,
   PERSONA_LIST_CLASS,
+  VIEWER_LABEL,
+  VIEWER_PILL_CLASS,
+  getAvatarRingClass,
+  getLeaderboardRowClass,
   getPersonaItemClass,
 } from './leaderboard-styles';
+import { findLegacyClasses } from './legacy-classes';
 
 const SCROLLING_CLASSES = ['overflow-x-auto', 'overflow-x-scroll'];
 const OVERSIZED_CLASSES = ['min-h-11', 'h-11', 'text-4xl'];
+const STYLE_FUNCTION_VARIANTS = [true, false];
+
+type StyleFunction = (variant: boolean) => string;
 
 const toClasses = (value: string): string[] => value.split(' ');
+
+const isStyleFunction = (value: unknown): value is StyleFunction =>
+  typeof value === 'function';
+
+const flattenStyles = (exported: unknown): string[] => {
+  if (typeof exported === 'string') {
+    return [exported];
+  }
+  if (isStyleFunction(exported)) {
+    return STYLE_FUNCTION_VARIANTS.map((variant) => exported(variant));
+  }
+  return [];
+};
+
+test('no leaderboard style export carries a legacy dark class', () => {
+  const styles = Object.values(leaderboardStyles).flatMap(flattenStyles);
+  assert.ok(styles.length > 0);
+  for (const style of styles) {
+    assert.deepEqual(findLegacyClasses(style), [], style);
+  }
+});
 
 test('filter rows wrap instead of scrolling sideways', () => {
   for (const listClass of [FILTER_LIST_CLASS, PERSONA_LIST_CLASS]) {
@@ -42,20 +72,6 @@ test('persona rows get wider side padding from lg', () => {
   }
 });
 
-test('the rank column stays narrow on small phones so names have room', () => {
-  const classes = toClasses(LEADERBOARD_RANK_CELL_CLASS);
-  assert.ok(classes.includes('w-9'));
-  assert.ok(classes.includes('pl-3'));
-  assert.ok(classes.includes('min-[400px]:w-12'));
-  assert.ok(classes.includes('min-[400px]:pl-4'));
-});
-
-test('table cells widen their side padding once the screen allows it', () => {
-  const classes = toClasses(LEADERBOARD_CELL_X_CLASS);
-  assert.ok(classes.includes('px-3'));
-  assert.ok(classes.includes('min-[400px]:px-4'));
-});
-
 test('persona items are 32px chips that become full-width rows from lg', () => {
   for (const isSelected of [true, false]) {
     const classes = toClasses(getPersonaItemClass(isSelected));
@@ -68,6 +84,13 @@ test('persona items are 32px chips that become full-width rows from lg', () => {
   assert.ok(!toClasses(getPersonaItemClass(false)).includes('bg-persona'));
 });
 
+test('the rank column stays narrow on small phones so names have room', () => {
+  const classes = toClasses(LEADERBOARD_RANK_CLASS);
+  assert.ok(classes.includes('w-6'));
+  assert.ok(classes.includes('shrink-0'));
+  assert.ok(classes.includes('min-[400px]:w-8'));
+});
+
 test('title shrinks so it fits phones and the lg sidebar', () => {
   const classes = toClasses(LEADERBOARD_TITLE_CLASS);
   assert.ok(classes.some((value) => value.startsWith('text-[clamp(')));
@@ -75,4 +98,32 @@ test('title shrinks so it fits phones and the lg sidebar', () => {
   for (const oversized of OVERSIZED_CLASSES) {
     assert.ok(!classes.includes(oversized), oversized);
   }
+});
+
+test('only the viewer row gets the brand orange ring', () => {
+  const viewerClasses = toClasses(getLeaderboardRowClass(true));
+  const otherClasses = toClasses(getLeaderboardRowClass(false));
+  assert.ok(viewerClasses.includes('ring-2'));
+  assert.ok(viewerClasses.includes('ring-ph'));
+  assert.ok(!otherClasses.includes('ring-2'));
+  assert.ok(!otherClasses.includes('ring-ph'));
+});
+
+test('avatars are ringed in the row persona colour', () => {
+  const classes = toClasses(getAvatarRingClass());
+  assert.ok(classes.includes('ring-2'));
+  assert.ok(classes.includes('ring-persona'));
+});
+
+test('the viewer pill reads You and sits on the fixed brand orange', () => {
+  assert.equal(VIEWER_LABEL, 'You');
+  const classes = toClasses(VIEWER_PILL_CLASS);
+  assert.ok(classes.includes('bg-ph'));
+  assert.ok(classes.includes('text-ph-ink'));
+});
+
+test('long maker names truncate instead of pushing the row wider', () => {
+  const classes = toClasses(LEADERBOARD_NAME_CLASS);
+  assert.ok(classes.includes('truncate'));
+  assert.ok(classes.includes('min-w-0'));
 });
