@@ -43,3 +43,6 @@ next-env.d.ts
 
 # next dev --experimental-https
 certificates
+
+# planning notes
+features.md
