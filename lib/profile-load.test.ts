@@ -41,6 +41,7 @@ const account: WrapAccount = {
   launchGoals: {},
   thumbnails: {},
   leaderboardPositions: {},
+  personaRarity: {},
 };
 
 test('getStoryIntroDelayMs returns the full minimum at the start', () => {

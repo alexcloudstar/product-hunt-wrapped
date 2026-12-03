@@ -153,3 +153,39 @@ test('buildSlides leaves out the goal recap without a goal', () => {
   assert.ok(!slides.includes(SLIDE.goalRecap));
   assert.equal(slides[0], SLIDE.summary);
 });
+
+const launchInWeek = (index: number, featuredAt: string, topicNames: string[] = []): Launch => ({
+  ...makeLaunch(index),
+  featuredAt,
+  topics: { nodes: topicNames.map((name) => ({ name })) },
+});
+
+test('buildSlides adds the niche and rhythm slides after the hunter slide', () => {
+  const launches = [
+    launchInWeek(0, '2025-03-04T16:00:00Z', ['Productivity']),
+    launchInWeek(1, '2025-03-11T16:00:00Z', ['Productivity']),
+  ];
+  const slides = buildSlides({
+    stats: getYearStats(launches, STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 1,
+    hasComparison: false,
+  });
+  const hunterIndex = slides.indexOf(SLIDE.hunter);
+  assert.deepEqual(slides.slice(hunterIndex, hunterIndex + 3), [
+    SLIDE.hunter,
+    SLIDE.niche,
+    SLIDE.rhythm,
+  ]);
+});
+
+test('buildSlides skips the rhythm slide for a single launch and the niche slide without topics', () => {
+  const slides = buildSlides({
+    stats: getYearStats([makeLaunch(0)], STORY_YEAR),
+    votedCount: 0,
+    huntedCount: 0,
+    hasComparison: false,
+  });
+  assert.ok(!slides.includes(SLIDE.rhythm));
+  assert.ok(!slides.includes(SLIDE.niche));
+});

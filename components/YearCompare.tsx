@@ -65,6 +65,18 @@ const YearCompare = ({ year, comparison }: TYearCompareProps) => (
         );
       })}
     </ul>
+
+    {comparison.personaShift && (
+      <p
+        className={cn(
+          'mt-[clamp(1rem,4dvh,2rem)] font-black uppercase text-sm tracking-widest',
+          COMPARE_MUTED_TEXT_CLASS
+        )}
+      >
+        {comparison.personaShift.lead}{' '}
+        <span className='text-ph'>{comparison.personaShift.name}</span>
+      </p>
+    )}
   </div>
 );
 

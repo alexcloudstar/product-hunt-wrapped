@@ -1,4 +1,5 @@
 import { formatCount } from './format-count';
+import { getPersonaShift, type PersonaShift } from './persona-shift';
 import { getYearStats, type Launch, type YearStats } from './year-stats';
 
 export type Trend = 'up' | 'down' | 'flat';
@@ -24,6 +25,7 @@ export type YearComparison = {
   upvotes: MetricComparison;
   numberOnes: MetricComparison;
   bestRank: MetricComparison;
+  personaShift: PersonaShift | null;
 };
 
 export const MULTIPLIER_MIN_RATIO = 2;
@@ -173,6 +175,7 @@ export function compareYears(
       value: formatRankValue(current.bestDailyRank),
       ...rankChange,
     },
+    personaShift: getPersonaShift(previous, current),
   };
 }
 

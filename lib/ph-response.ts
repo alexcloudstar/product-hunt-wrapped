@@ -1,5 +1,6 @@
 import type { LaunchGoals } from './launch-goal';
 import type { LeaderboardPosition } from './leaderboard-position';
+import type { PersonaRarity } from './persona-rarity';
 import type { Launch } from './year-stats';
 
 export type GetUserDataError = 'unauthenticated' | 'rate_limited' | 'ph_error';
@@ -48,6 +49,7 @@ export type WrapAccount = {
   launchGoals: LaunchGoals;
   thumbnails: Record<string, string | null>;
   leaderboardPositions: Record<number, LeaderboardPosition>;
+  personaRarity: PersonaRarity;
 };
 
 export type CollectWrapResult =
