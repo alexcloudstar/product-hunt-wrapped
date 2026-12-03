@@ -63,7 +63,8 @@ test('button variants differ only by colour', () => {
 });
 
 test('every shared control shows a visible focus ring', () => {
-  assert.ok(toClasses(FOCUS_RING_CLASS).includes('focus-visible:outline-persona'));
+  assert.ok(toClasses(FOCUS_RING_CLASS).includes('focus-visible:outline-persona-ink'));
+  assert.ok(!toClasses(FOCUS_RING_CLASS).includes('focus-visible:outline-persona'));
   const focusClasses = toClasses(FOCUS_RING_CLASS);
   assert.ok(focusClasses.length > 0);
   const controls = [
@@ -112,4 +113,16 @@ test('chips are 32px and show the selected state', () => {
   assert.ok(idle.includes('bg-white'));
   assert.ok(idle.includes('text-persona-ink/70'));
   assert.ok(!idle.includes('bg-persona'));
+});
+
+test('filled buttons darken on hover and keep the fill opaque', () => {
+  for (const variant of ['primary', 'accent'] as const) {
+    const classes = toClasses(getButtonClass(variant));
+    assert.ok(classes.includes('hover:brightness-95'), variant);
+    assert.deepEqual(
+      classes.filter((className) => /^hover:bg-(persona|ph)\//.test(className)),
+      [],
+      variant
+    );
+  }
 });

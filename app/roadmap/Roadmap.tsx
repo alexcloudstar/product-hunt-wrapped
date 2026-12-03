@@ -38,7 +38,7 @@ const VOTE_BUTTON_CLASS = cn(
 );
 const SUBMIT_ICON_SIZE = 16;
 const SUGGESTION_INPUT_CLASS =
-  'w-full min-w-0 rounded-xl border border-persona-ink/15 bg-white p-4 text-base font-semibold text-persona-ink transition-all placeholder:text-persona-ink/50 disabled:opacity-50 sm:pr-36 sm:text-lg';
+  'w-full min-w-0 rounded-xl border border-persona-ink/15 bg-white p-4 text-base font-semibold text-persona-ink transition-all placeholder:text-persona-ink/70 disabled:opacity-50 sm:pr-36 sm:text-lg';
 const IDEA_INDEX_CLASS = cn('w-7 shrink-0 text-sm font-extrabold tabular-nums', SECONDARY_TEXT_CLASS);
 const IDEA_TITLE_CLASS = 'text-sm font-bold leading-snug text-persona-ink wrap-anywhere sm:text-base';
 const IDEA_META_CLASS = 'mt-1.5 flex flex-wrap items-center gap-2';

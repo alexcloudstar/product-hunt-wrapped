@@ -4,6 +4,7 @@ import {
   STAT_LABEL_CLASS,
   STAT_VALUE_CLASS,
 } from '@/lib/ui-block-styles';
+import { cn } from '@/lib/utils';
 
 type TStat = {
   label: string;
@@ -15,14 +16,14 @@ type TStatGridProps = {
 };
 
 const StatGrid = ({ stats }: TStatGridProps) => (
-  <div className={STAT_GRID_CLASS}>
+  <dl className={STAT_GRID_CLASS}>
     {stats.map((stat) => (
-      <div key={stat.label} className={STAT_BOX_CLASS}>
-        <span className={STAT_VALUE_CLASS}>{stat.value}</span>
-        <span className={STAT_LABEL_CLASS}>{stat.label}</span>
+      <div key={stat.label} className={cn(STAT_BOX_CLASS, 'flex flex-col-reverse')}>
+        <dt className={STAT_LABEL_CLASS}>{stat.label}</dt>
+        <dd className={STAT_VALUE_CLASS}>{stat.value}</dd>
       </div>
     ))}
-  </div>
+  </dl>
 );
 
 export default StatGrid;

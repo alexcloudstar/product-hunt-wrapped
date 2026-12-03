@@ -12,14 +12,16 @@ export const STAT_VALUE_CLASS = 'block truncate text-xl font-extrabold tabular-n
 export const STAT_LABEL_CLASS = 'block truncate text-[11px] font-semibold text-persona-ink/70';
 
 const UPVOTE_BOX_BASE_CLASS =
-  'flex w-11 shrink-0 flex-col items-center gap-1 rounded-[10px] border bg-white py-1.5 text-xs font-bold tabular-nums';
+  'flex w-11 shrink-0 flex-col items-center gap-1 rounded-[10px] border py-1.5 text-xs font-bold tabular-nums';
 
 export const UPVOTE_TRIANGLE_CLASS = 'h-2 w-3 fill-current';
 
 export const getUpvoteBoxClass = (isActive: boolean): string =>
   cn(
     UPVOTE_BOX_BASE_CLASS,
-    isActive ? 'border-persona text-persona' : 'border-persona-ink/15 text-persona-ink',
+    isActive
+      ? 'border-persona bg-persona text-persona-on'
+      : 'border-persona-ink/15 bg-white text-persona-ink',
   );
 
 const RANK_ROW_BASE_CLASS = 'flex items-center gap-3 rounded-2xl p-3';

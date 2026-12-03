@@ -8,6 +8,7 @@ import * as profileStyles from './profile-styles';
 import {
   AVATAR_PLACEHOLDER_CLASS,
   ERROR_TEXT_CLASS,
+  PERSONA_RING_CLASS,
   PROFILE_PAGE_CLASS,
   SECONDARY_TEXT_CLASS,
 } from './profile-styles';
@@ -81,4 +82,11 @@ test('error text uses a red dark enough to read on a light page', () => {
   const classes = toClasses(ERROR_TEXT_CLASS);
   assert.ok(classes.includes('text-red-700'));
   assert.ok(!classes.includes('text-red-500'));
+});
+
+test('the winner and current-year ring uses the persona ink so it reads at 3:1', () => {
+  const classes = toClasses(PERSONA_RING_CLASS);
+  assert.ok(classes.includes('ring-2'));
+  assert.ok(classes.includes('ring-persona-ink'));
+  assert.ok(!classes.includes('ring-persona'));
 });

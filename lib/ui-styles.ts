@@ -3,7 +3,7 @@ import { cn } from './utils';
 export type ButtonVariant = 'primary' | 'accent' | 'secondary';
 
 export const FOCUS_RING_CLASS =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persona';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persona-ink';
 
 const BUTTON_BASE_CLASS = cn(
   'h-10 lg:h-9 inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-[13px] font-black leading-none transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-60',
@@ -11,8 +11,8 @@ const BUTTON_BASE_CLASS = cn(
 );
 
 const BUTTON_VARIANT_CLASS: Record<ButtonVariant, string> = {
-  primary: 'bg-persona text-persona-on hover:bg-persona/90',
-  accent: 'bg-ph text-ph-ink hover:bg-ph/90',
+  primary: 'bg-persona text-persona-on hover:brightness-95',
+  accent: 'bg-ph text-ph-ink hover:brightness-95',
   secondary:
     'bg-white text-persona-ink ring-1 ring-persona-ink/10 hover:bg-persona-tint',
 };

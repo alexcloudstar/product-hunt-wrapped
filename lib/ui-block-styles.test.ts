@@ -77,7 +77,7 @@ test('the large persona icon tile is tilted', () => {
 test('an active upvote box uses the persona colour', () => {
   const active = toClasses(getUpvoteBoxClass(true));
   assert.ok(active.includes('border-persona'));
-  assert.ok(active.includes('text-persona'));
+  assert.ok(active.includes('bg-persona'));
   assert.ok(!toClasses(getUpvoteBoxClass(false)).includes('border-persona'));
 });
 
@@ -85,4 +85,13 @@ test('the persona chip is a persona fill with readable text', () => {
   const classes = toClasses(PERSONA_CHIP_CLASS);
   assert.ok(classes.includes('bg-persona'));
   assert.ok(classes.includes('text-persona-on'));
+});
+
+test('an active upvote box is a filled persona box with no bare persona text', () => {
+  const active = toClasses(getUpvoteBoxClass(true));
+  assert.ok(active.includes('bg-persona'));
+  assert.ok(active.includes('text-persona-on'));
+  assert.ok(!active.includes('text-persona'));
+  assert.ok(!active.includes('bg-white'));
+  assert.ok(toClasses(getUpvoteBoxClass(false)).includes('bg-white'));
 });

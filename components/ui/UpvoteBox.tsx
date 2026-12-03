@@ -6,12 +6,12 @@ type TUpvoteBoxProps = {
 };
 
 const UpvoteBox = ({ count, isActive = false }: TUpvoteBoxProps) => (
-  <div className={getUpvoteBoxClass(isActive)}>
+  <span className={getUpvoteBoxClass(isActive)}>
     <svg aria-hidden='true' viewBox='0 0 12 8' className={UPVOTE_TRIANGLE_CLASS}>
       <polygon points='6,0 12,8 0,8' />
     </svg>
     <span>{count}</span>
-  </div>
+  </span>
 );
 
 export default UpvoteBox;

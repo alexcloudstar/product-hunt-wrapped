@@ -8,6 +8,6 @@ export const AVATAR_PLACEHOLDER_CLASS = 'shrink-0 rounded-full bg-persona/20';
 export const STAT_CAPTION_CLASS =
   'text-[8px] font-extrabold uppercase tracking-[0.15em] text-persona-ink/70';
 
-export const PERSONA_RING_CLASS = 'ring-2 ring-persona';
+export const PERSONA_RING_CLASS = 'ring-2 ring-persona-ink';
 
 export const ERROR_TEXT_CLASS = 'text-xs font-bold text-red-700';
