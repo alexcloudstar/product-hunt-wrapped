@@ -39,6 +39,7 @@ const account: WrapAccount = {
   hasPublicPage: false,
   revealedYears: [],
   thumbnails: {},
+  leaderboardPositions: {},
 };
 
 test('getStoryIntroDelayMs returns the full minimum at the start', () => {

@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildPublicProfile,
+  isPublicSnapshotVisible,
   normalizeUsername,
+  toYearSummary,
   type PublicSnapshotRow,
 } from './public-profile';
 
@@ -216,4 +218,65 @@ test('normalizeUsername rejects malformed percent encoding', () => {
 test('normalizeUsername rejects names over 255 characters', () => {
   assert.equal(normalizeUsername('a'.repeat(255)), 'a'.repeat(255));
   assert.equal(normalizeUsername('a'.repeat(256)), null);
+});
+
+const visibleSnapshot = {
+  year: 2025,
+  isRevealed: false,
+  isMakerOptedOut: false,
+  hasPublicConsent: true,
+};
+
+test('isPublicSnapshotVisible shows a consented past year without a reveal', () => {
+  assert.equal(isPublicSnapshotVisible(visibleSnapshot, CURRENT_YEAR), true);
+});
+
+test('isPublicSnapshotVisible hides an opted-out maker', () => {
+  assert.equal(
+    isPublicSnapshotVisible({ ...visibleSnapshot, isMakerOptedOut: true }, CURRENT_YEAR),
+    false
+  );
+});
+
+test('isPublicSnapshotVisible hides a maker without consent', () => {
+  assert.equal(
+    isPublicSnapshotVisible({ ...visibleSnapshot, hasPublicConsent: false }, CURRENT_YEAR),
+    false
+  );
+});
+
+test('isPublicSnapshotVisible needs a reveal for the current year', () => {
+  const currentYearSnapshot = { ...visibleSnapshot, year: CURRENT_YEAR };
+  assert.equal(isPublicSnapshotVisible(currentYearSnapshot, CURRENT_YEAR), false);
+  assert.equal(
+    isPublicSnapshotVisible({ ...currentYearSnapshot, isRevealed: true }, CURRENT_YEAR),
+    true
+  );
+});
+
+test('toYearSummary maps snapshot stats and the given thumbnail', () => {
+  assert.deepEqual(
+    toYearSummary(
+      {
+        year: 2024,
+        launches: 2,
+        votesReceived: 90,
+        comments: 4,
+        numberOneCount: 0,
+        bestDailyRank: null,
+        bestYearlyRank: 700,
+      },
+      null
+    ),
+    {
+      year: 2024,
+      launches: 2,
+      upvotes: 90,
+      comments: 4,
+      numberOneCount: 0,
+      bestDailyRank: null,
+      bestYearlyRank: 700,
+      bestLaunchThumbnailUrl: null,
+    }
+  );
 });

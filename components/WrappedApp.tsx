@@ -3,9 +3,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
-import { getMakers } from '@/app/actions/getMakers';
 import LoadingScreen from '@/components/LoadingScreen';
 import ProfileScreen from '@/components/ProfileScreen';
 import ProfileStatusRegion from '@/components/ProfileStatusRegion';
@@ -14,6 +13,7 @@ import SignIn from '@/components/SignIn';
 import StoryIntro from '@/components/StoryIntro';
 import WrapSlides from '@/components/WrapSlides';
 import { useWrapStory } from '@/components/useWrapStory';
+import type { MarqueeMakers } from '@/lib/marquee';
 import type { AuthErrorCode } from '@/lib/oauth';
 import { HOME_PATH } from '@/lib/profile-ui';
 import { getProfileLoadError } from '@/lib/profile-load';
@@ -23,11 +23,16 @@ type TWrappedAppProps = {
   hasSession: boolean;
   authError: AuthErrorCode | null;
   loginPath: string;
+  topMakers: MarqueeMakers | null;
 };
 
-const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
+const WrappedApp = ({
+  hasSession,
+  authError,
+  loginPath,
+  topMakers,
+}: TWrappedAppProps) => {
   const router = useRouter();
-  const [recentMakers, setRecentMakers] = useState<string[]>([]);
   const {
     step,
     wrapData,
@@ -61,23 +66,13 @@ const WrappedApp = ({ hasSession, authError, loginPath }: TWrappedAppProps) => {
     if (authError) router.replace(HOME_PATH);
   }, [authError, router]);
 
-  useEffect(() => {
-    const fetchMakers = async () => {
-      const makers = await getMakers();
-      setRecentMakers(
-        makers.map((maker: { username: string }) => maker.username)
-      );
-    };
-    fetchMakers();
-  }, []);
-
   return (
     <main className='relative min-h-dvh bg-black text-white font-sans overflow-hidden select-none'>
       {hasSession && <ProfileStatusRegion load={profileLoad} />}
       <AnimatePresence mode='wait'>
         {step === SIGN_IN_STEP ? (
           <div key='input-container' className='relative w-full h-full'>
-            <SignIn recentMakers={recentMakers} loginPath={loginPath} />
+            <SignIn topMakers={topMakers} loginPath={loginPath} />
 
             <AnimatePresence>
               {submitError && (

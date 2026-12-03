@@ -1,7 +1,16 @@
-export const MARQUEE_MAKER_LIMIT = 50;
+export const MARQUEE_MAKER_LIMIT = 20;
+export const MIN_MARQUEE_MAKERS = 10;
+export const PREVIOUS_YEAR_OFFSET = 1;
 export const MIN_MARQUEE_DURATION_SECONDS = 20;
 export const NAME_MARQUEE_SECONDS_PER_ITEM = 5;
 export const RECAP_MARQUEE_SECONDS_PER_ITEM = 8;
+
+const EMPTY_YEAR_COUNT = 0;
+
+export type MarqueeMakers = {
+  year: number;
+  usernames: string[];
+};
 
 export function getMarqueeDurationSeconds(
   itemCount: number,
@@ -9,3 +18,17 @@ export function getMarqueeDurationSeconds(
 ): number {
   return Math.max(MIN_MARQUEE_DURATION_SECONDS, itemCount * secondsPerItem);
 }
+
+export function pickMarqueeYear(
+  currentYear: number,
+  currentYearCount: number,
+  previousYearCount: number
+): number | null {
+  if (currentYearCount >= MIN_MARQUEE_MAKERS) return currentYear;
+  if (previousYearCount > EMPTY_YEAR_COUNT) return currentYear - PREVIOUS_YEAR_OFFSET;
+  if (currentYearCount > EMPTY_YEAR_COUNT) return currentYear;
+  return null;
+}
+
+export const isMarqueeCopy = (index: number, itemCount: number): boolean =>
+  index >= itemCount;

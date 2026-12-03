@@ -1,8 +1,10 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
+import { updateTag } from 'next/cache';
 
 import { db, makers_table, wrap_snapshots } from '@/db';
+import { LEADERBOARD_TAG } from '@/lib/leaderboard';
 import type { GetUserDataError } from '@/lib/ph-response';
 import { deleteSession, getSessionToken } from '@/lib/session';
 import { fetchViewerUsername } from '@/lib/viewer-username';
@@ -12,15 +14,16 @@ export type RemoveMyStatsResult =
   | { ok: false; error: GetUserDataError | 'db_error' };
 
 const optOutAndDeleteSnapshots = async (username: string): Promise<void> => {
-  await db
-    .insert(makers_table)
-    .values({ username, leaderboard_opt_out: true })
-    .onConflictDoUpdate({
-      target: makers_table.username,
-      set: { leaderboard_opt_out: true },
-    });
-
-  await db.delete(wrap_snapshots).where(eq(wrap_snapshots.username, username));
+  await db.batch([
+    db
+      .insert(makers_table)
+      .values({ username, leaderboard_opt_out: true })
+      .onConflictDoUpdate({
+        target: makers_table.username,
+        set: { leaderboard_opt_out: true },
+      }),
+    db.delete(wrap_snapshots).where(eq(wrap_snapshots.username, username)),
+  ]);
 };
 
 export const removeMyStats = async (): Promise<RemoveMyStatsResult> => {
@@ -44,6 +47,8 @@ export const removeMyStats = async (): Promise<RemoveMyStatsResult> => {
   } catch (error) {
     console.error('Failed to remove maker stats', error);
     return { ok: false, error: 'db_error' };
+  } finally {
+    updateTag(LEADERBOARD_TAG);
   }
 
   return { ok: true };
