@@ -1,0 +1,90 @@
+:root {
+  --persona: #FF6154;
+  --persona-ink: #2A1210;
+  --persona-tint: #FFF3F0;
+  --persona-on: #2A1210;
+}
+
+[data-persona='LEGEND'] {
+  --persona: #F2B705;
+  --persona-ink: #2B1D00;
+  --persona-tint: #FFF6D6;
+  --persona-on: #2B1D00;
+}
+
+[data-persona='GLOBAL'] {
+  --persona: #1D4ED8;
+  --persona-ink: #0B1E5B;
+  --persona-tint: #E6EDFF;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='CHAMPION'] {
+  --persona: #E11D48;
+  --persona-ink: #5C0A1E;
+  --persona-tint: #FFE6EC;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='PODIUM'] {
+  --persona: #C2560C;
+  --persona-ink: #4A1F03;
+  --persona-tint: #FFEEDC;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='SHARPSHOOTER'] {
+  --persona: #0F766E;
+  --persona-ink: #042F2C;
+  --persona-tint: #DDF5F1;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='TOP_TEN'] {
+  --persona: #DB2777;
+  --persona-ink: #5A0C2F;
+  --persona-tint: #FFE4F1;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='BLITZSCALER'] {
+  --persona: #5B47F5;
+  --persona-ink: #1B1840;
+  --persona-tint: #EEEBFF;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='SERIAL'] {
+  --persona: #15803D;
+  --persona-ink: #063A1A;
+  --persona-tint: #E1F7E8;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='CONVERSATION'] {
+  --persona: #0EA5E9;
+  --persona-ink: #03263A;
+  --persona-tint: #E0F4FD;
+  --persona-on: #03263A;
+}
+
+[data-persona='STEADY'] {
+  --persona: #4D7C0F;
+  --persona-ink: #1F3305;
+  --persona-tint: #EEF7DD;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='ARCHITECT'] {
+  --persona: #334155;
+  --persona-ink: #0F172A;
+  --persona-tint: #E8ECF2;
+  --persona-on: #FFFFFF;
+}
+
+[data-persona='RISING'] {
+  --persona: #FF6154;
+  --persona-ink: #4A120C;
+  --persona-tint: #FFEDEA;
+  --persona-on: #4A120C;
+}
