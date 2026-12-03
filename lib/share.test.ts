@@ -69,6 +69,7 @@ const buildAccount = (overrides: Partial<WrapAccount>): WrapAccount => ({
   revealedYears: [],
   thumbnails: {},
   leaderboardPositions: {},
+  personaRarity: {},
   ...overrides,
 });
 

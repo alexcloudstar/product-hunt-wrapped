@@ -1,4 +1,4 @@
-import { Fingerprint, Globe, Rocket, Search, Zap } from 'lucide-react';
+import { CalendarDays, Fingerprint, Globe, Rocket, Search, Zap } from 'lucide-react';
 
 import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
 import AccountAge from '@/components/AccountAge';
@@ -8,7 +8,11 @@ import PersonaReveal from '@/components/PersonaReveal';
 import ProductDetail from '@/components/ProductDetail';
 import SupportedProducts from '@/components/SupportedProducts';
 import YearCompare from '@/components/YearCompare';
+import YourNiche from '@/components/YourNiche';
 import type { RevealFailure } from '@/lib/feedback-messages';
+import { getLaunchRhythm, getLaunchRhythmCopy } from '@/lib/launch-rhythm';
+import { getNicheCopy, getTopTopic } from '@/lib/launch-topics';
+import { getPersonaRarityLine } from '@/lib/persona-rarity';
 import { getNarrative, type Persona } from '@/lib/personas';
 import { getGlobalRank, getShareLinkPath } from '@/lib/share';
 import { SLIDE } from '@/lib/story-state';
@@ -91,6 +95,25 @@ const WrapSlides = ({
     );
   }
 
+  if (slideType === SLIDE.niche) {
+    const topic = getTopTopic(stats.launches);
+    return topic ? <YourNiche copy={getNicheCopy(topic, year)} /> : null;
+  }
+
+  if (slideType === SLIDE.rhythm) {
+    const rhythm = getLaunchRhythm(stats.launches);
+    if (!rhythm) return null;
+    const copy = getLaunchRhythmCopy(rhythm);
+    return (
+      <BigStat
+        label={copy.label}
+        val={copy.value}
+        sub={copy.sub}
+        icon={<CalendarDays className='text-ph' />}
+      />
+    );
+  }
+
   if (slideType === SLIDE.rank) {
     const { bestLaunch } = stats;
     const yearlyRank = bestLaunch?.yearlyRank ?? null;
@@ -141,7 +164,7 @@ const WrapSlides = ({
     return (
       <div className='text-center'>
         <div className='text-white/50 mb-12 text-sm font-medium uppercase tracking-widest leading-relaxed px-4'>
-          &quot;{getNarrative(profile.username, stats.year)}&quot;
+          &quot;{getNarrative(persona.key, profile.username, stats.year)}&quot;
         </div>
         <div className='w-24 h-24 bg-white/5 border border-white/10 rounded-full flex items-center justify-center mx-auto mb-8'>
           <Fingerprint size={40} className='text-ph' />
@@ -155,7 +178,12 @@ const WrapSlides = ({
   }
 
   if (slideType === SLIDE.personaReveal) {
-    return <PersonaReveal persona={persona} />;
+    return (
+      <PersonaReveal
+        persona={persona}
+        rarityLine={getPersonaRarityLine(persona, account?.personaRarity[year])}
+      />
+    );
   }
 
   if (slideType === SLIDE.final) {

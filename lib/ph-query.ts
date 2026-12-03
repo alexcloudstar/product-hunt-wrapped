@@ -1,3 +1,5 @@
+import { LAUNCH_TOPIC_LIMIT } from './launch-topics';
+
 export const LAUNCH_PAGE_SIZE = 20;
 export const MAX_LAUNCH_PAGES = 25;
 
@@ -36,6 +38,11 @@ export const WRAP_QUERY = `query Wrap($first: Int!, $after: String) {
           weeklyRank
           monthlyRank
           yearlyRank
+          topics(first: ${LAUNCH_TOPIC_LIMIT}) {
+            nodes {
+              name
+            }
+          }
         }
       }
     }

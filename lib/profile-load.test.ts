@@ -40,6 +40,7 @@ const account: WrapAccount = {
   revealedYears: [],
   thumbnails: {},
   leaderboardPositions: {},
+  personaRarity: {},
 };
 
 test('getStoryIntroDelayMs returns the full minimum at the start', () => {

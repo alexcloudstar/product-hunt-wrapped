@@ -31,7 +31,7 @@ const CONVERSATION_MIN_COMMENTS = 100;
 const STEADY_LAUNCHES = 2;
 const ARCHITECT_MIN_LAUNCHES = 1;
 
-const NARRATIVE_COUNT = 8;
+const PERSONA_ARTICLE = 'The ';
 
 const isRankBetween = (rank: number | null, min: number, max: number): boolean =>
   rank !== null && rank >= min && rank <= max;
@@ -108,16 +108,63 @@ const matchPersonaKey = (summary: YearSummary): PersonaKey => {
 export const selectPersona = (summary: YearSummary): Persona =>
   buildPersona(matchPersonaKey(summary), summary.year);
 
-const buildNarratives = (year: number): string[] => [
-  "You didn't just build, you dominated.",
-  `${year}: The year your roadmap met reality.`,
-  'The leaderboard is starting to recognize your name.',
-  'A year of grit, shipping, and 5-star reviews.',
-  "You turned 'Hello World' into a movement this year.",
-  `Your ${year} stats are looking like a hockey stick growth curve.`,
-  "The ecosystem is louder because you're in it.",
-  'Calculated moves. Relentless shipping.',
-];
+const buildNarratives = (year: number): Record<PersonaKey, string[]> => ({
+  LEGEND: [
+    "You didn't just build, you dominated.",
+    'Some makers chase the leaderboard. You set it.',
+  ],
+  GLOBAL: [
+    `You went up against all of ${year}. And held your own.`,
+    'The whole year is your scoreboard now.',
+  ],
+  CHAMPION: [
+    'One day this year, nobody launched better.',
+    'You know exactly what the top spot feels like.',
+  ],
+  PODIUM: [
+    'The leaderboard is starting to recognize your name.',
+    'You saw the top from very, very close.',
+  ],
+  SHARPSHOOTER: [
+    'Calculated moves. One clean shot.',
+    "You didn't need a second try.",
+  ],
+  TOP_TEN: [
+    'Front page, again and again.',
+    'The top of the day keeps finding you.',
+  ],
+  BLITZSCALER: [
+    `Your ${year} stats are looking like a hockey stick growth curve.`,
+    "You didn't ask for attention. You took it.",
+  ],
+  SERIAL: [
+    'Calculated moves. Relentless shipping.',
+    "You turned 'Hello World' into a habit this year.",
+  ],
+  CONVERSATION: [
+    "The ecosystem is louder because you're in it.",
+    'Your comment section never slept.',
+  ],
+  STEADY: [
+    'A year of grit, shipping, and 5-star reviews.',
+    'Ship, learn, ship again.',
+  ],
+  ARCHITECT: [
+    `${year}: The year your roadmap met reality.`,
+    "You turned 'Hello World' into a launch this year.",
+  ],
+  RISING: [
+    'Every maker on the leaderboard started right here.',
+    `${year} was for watching. Next year is for shipping.`,
+  ],
+});
 
-export const getNarrative = (username: string, year: number): string =>
-  buildNarratives(year)[username.length % NARRATIVE_COUNT];
+export const getNarrative = (key: PersonaKey, username: string, year: number): string => {
+  const lines = buildNarratives(year)[key];
+  return lines[username.length % lines.length];
+};
+
+export const getPersonaLabel = (persona: Pick<Persona, 'name'>): string =>
+  persona.name.startsWith(PERSONA_ARTICLE)
+    ? persona.name.slice(PERSONA_ARTICLE.length)
+    : persona.name;

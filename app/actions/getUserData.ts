@@ -3,9 +3,10 @@
 import { and, eq, exists, notInArray, sql } from 'drizzle-orm';
 import { revalidateTag } from 'next/cache';
 
-import { getLeaderboardPositions } from '@/app/actions/leaderboard-data';
+import { getLeaderboardPositions, getPersonaRarity } from '@/app/actions/leaderboard-data';
 import { db, makers_table, wrap_snapshots } from '@/db';
 import { LEADERBOARD_REVALIDATE_PROFILE, LEADERBOARD_TAG } from '@/lib/leaderboard';
+import { getRarityYears } from '@/lib/persona-rarity';
 import { postPhGraphql } from '@/lib/ph-client';
 import { collectWrapData } from '@/lib/ph-pager';
 import { LAUNCH_PAGE_SIZE, MAX_LAUNCH_PAGES, WRAP_QUERY } from '@/lib/ph-query';
@@ -313,6 +314,7 @@ export const getUserData = async (): Promise<GetUserDataResult> => {
       ? UNSAVED_WRAP
       : await saveWrap(result.data, thumbnailFetch, hasOptedOut);
   const leaderboardPositions = await getLeaderboardPositions(rankedRows);
+  const personaRarity = await getPersonaRarity(getRarityYears(launches, WRAP_YEAR));
 
   if (isTruncated) {
     console.error('Wrap launches truncated at page cap', profile.username, MAX_LAUNCH_PAGES);
@@ -321,6 +323,11 @@ export const getUserData = async (): Promise<GetUserDataResult> => {
   return {
     ok: true,
     data: result.data,
-    account: { ...account, thumbnails: thumbnailFetch.thumbnails, leaderboardPositions },
+    account: {
+      ...account,
+      thumbnails: thumbnailFetch.thumbnails,
+      leaderboardPositions,
+      personaRarity,
+    },
   };
 };

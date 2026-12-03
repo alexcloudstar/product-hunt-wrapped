@@ -1,3 +1,5 @@
+import { getLaunchRhythm } from './launch-rhythm';
+import { getTopTopic } from './launch-topics';
 import type { YearStats } from './year-stats';
 
 export const SLIDE = {
@@ -6,6 +8,8 @@ export const SLIDE = {
   support: 'support',
   productPrefix: 'product-',
   hunter: 'hunter',
+  niche: 'niche',
+  rhythm: 'rhythm',
   rank: 'rank',
   votes: 'votes',
   compare: 'compare',
@@ -45,6 +49,10 @@ export function buildSlides({
     .slice(0, MAX_PRODUCT_SLIDES)
     .forEach((_, i) => activeSlides.push(`${SLIDE.productPrefix}${i}`));
   if (huntedCount > 0) activeSlides.push(SLIDE.hunter);
+
+  if (getTopTopic(stats.launches) !== null) activeSlides.push(SLIDE.niche);
+  if (getLaunchRhythm(stats.launches) !== null) activeSlides.push(SLIDE.rhythm);
+
   const hasRank =
     stats.bestLaunch !== null &&
     (stats.bestLaunch.dailyRank !== null ||

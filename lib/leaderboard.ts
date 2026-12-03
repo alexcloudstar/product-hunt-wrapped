@@ -1,7 +1,7 @@
 import { formatCount } from './format-count';
 import { DEFAULT_LEADERBOARD_SORT, type LeaderboardSort } from './leaderboard-links';
 import type { LeaderboardPosition } from './leaderboard-position';
-import { selectPersona, type Persona, type PersonaKey } from './personas';
+import { getPersonaLabel, selectPersona, type Persona, type PersonaKey } from './personas';
 import { isPublicSnapshotVisible, toYearSummary, type SnapshotStats } from './public-profile';
 import { isRevealableYear } from './reveal';
 
@@ -35,7 +35,8 @@ export const LEADERBOARD_TAG = 'leaderboard';
 export const LEADERBOARD_CACHE_SECONDS = 60;
 export const LEADERBOARD_REVALIDATE_PROFILE = 'max';
 export const LEADERBOARD_VIEW_LIMIT = 100;
-export const MIN_RARITY_SAMPLE = 100;
+export const MIN_RARITY_SAMPLE = 50;
+export const MIN_SHOWN_PERCENT = 1;
 export const LEADERBOARD_SORTS: LeaderboardSort[] = ['votes', 'rank', 'launches'];
 export const LISTED_PERSONAS: PersonaKey[] = [
   'LEGEND',
@@ -52,9 +53,7 @@ export const LISTED_PERSONAS: PersonaKey[] = [
 ];
 
 const YEAR_PARAM_PATTERN = /^\d{4}$/;
-const PERSONA_ARTICLE = 'The ';
 const PERCENT_SCALE = 100;
-const MIN_SHOWN_PERCENT = 1;
 const BELOW_MIN_PERCENT_LABEL = '<1%';
 const EQUAL = 0;
 const FIRST_RANK = 1;
@@ -140,17 +139,19 @@ export function countPersonas(entries: LeaderboardEntry[]): PersonaCount[] {
   });
 }
 
+export const isRaritySample = (total: number): boolean => total >= MIN_RARITY_SAMPLE;
+
+export const getSharePercent = (count: number, total: number): number =>
+  Math.round((count / total) * PERCENT_SCALE);
+
 export function formatPersonaShare(count: number, total: number): string {
-  if (total < MIN_RARITY_SAMPLE) return formatCount(count);
-  const percent = Math.round((count / total) * PERCENT_SCALE);
+  if (!isRaritySample(total)) return formatCount(count);
+  const percent = getSharePercent(count, total);
   if (count > 0 && percent < MIN_SHOWN_PERCENT) return BELOW_MIN_PERCENT_LABEL;
   return `${percent}%`;
 }
 
-export const getPersonaLabel = (persona: Pick<Persona, 'name'>): string =>
-  persona.name.startsWith(PERSONA_ARTICLE)
-    ? persona.name.slice(PERSONA_ARTICLE.length)
-    : persona.name;
+export { getPersonaLabel };
 
 export function getLeaderboardPosition(
   pool: VoteStanding[],

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getNarrative, selectPersona, type PersonaKey } from './personas';
+import { getNarrative, getPersonaLabel, selectPersona, type PersonaKey } from './personas';
 import type { YearSummary } from './year-summary';
 
 const EM_DASH = String.fromCharCode(0x2014);
@@ -198,17 +198,50 @@ test('every persona name and card line matches the spec table', () => {
   }
 });
 
-test('getNarrative takes the year and never mentions another one', () => {
-  for (const username of ['a', 'ab', 'abc', 'abcd', 'abcde', 'abcdef', 'abcdefg', 'abcdefgh']) {
-    const line = getNarrative(username, 2025);
-    assert.ok(!line.includes('2026'));
-    assert.ok(!line.includes(EM_DASH));
+const ALL_PERSONA_KEYS = EXPECTED_COPY.map(({ key }) => key);
+const USERNAMES = ['a', 'ab', 'abc', 'abcd', 'abcde', 'abcdef', 'abcdefg', 'abcdefgh'];
+
+const narrativesFor = (key: PersonaKey): Set<string> =>
+  new Set(USERNAMES.map((username) => getNarrative(key, username, 2025)));
+
+test('getNarrative never mentions another year and has no em dash', () => {
+  for (const key of ALL_PERSONA_KEYS) {
+    for (const username of USERNAMES) {
+      const line = getNarrative(key, username, 2025);
+      assert.ok(!line.includes('2026'));
+      assert.ok(!line.includes(EM_DASH));
+      assert.ok(line.length > 0);
+    }
   }
-  assert.ok(getNarrative('a', 2025).includes('2025'));
-  assert.ok(getNarrative('abcde', 2025).includes('2025'));
 });
 
-test('getNarrative picks by username length', () => {
-  assert.equal(getNarrative('abc', 2025), getNarrative('xyz', 2025));
-  assert.equal(getNarrative('abc', 2025), getNarrative('abcdefghijk', 2025));
+test('getNarrative gives every persona its own lines', () => {
+  const lineOwners = new Map<string, PersonaKey>();
+  for (const key of ALL_PERSONA_KEYS) {
+    for (const line of narrativesFor(key)) {
+      assert.equal(lineOwners.get(line) ?? key, key, `"${line}" is shared`);
+      lineOwners.set(line, key);
+    }
+  }
+});
+
+test('getNarrative varies within a persona by username', () => {
+  for (const key of ALL_PERSONA_KEYS) {
+    assert.ok(narrativesFor(key).size > 1, `${key} has a single line`);
+  }
+});
+
+test('getNarrative is deterministic for the same persona and username length', () => {
+  assert.equal(getNarrative('LEGEND', 'abc', 2025), getNarrative('LEGEND', 'xyz', 2025));
+  assert.equal(getNarrative('SERIAL', 'abc', 2025), getNarrative('SERIAL', 'abc', 2025));
+});
+
+test('getNarrative fills in the story year where a line uses it', () => {
+  const lines = ALL_PERSONA_KEYS.flatMap((key) => [...narrativesFor(key)]);
+  assert.ok(lines.some((line) => line.includes('2025')));
+});
+
+test('getPersonaLabel drops the leading article', () => {
+  assert.equal(getPersonaLabel({ name: 'The Industry Legend' }), 'Industry Legend');
+  assert.equal(getPersonaLabel({ name: 'Steady' }), 'Steady');
 });
