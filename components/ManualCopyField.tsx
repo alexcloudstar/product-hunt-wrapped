@@ -15,7 +15,7 @@ const selectAll = (event: FocusEvent<HTMLTextAreaElement>) => event.currentTarge
 const keepTapInField = (event: SyntheticEvent) => event.stopPropagation();
 
 const ManualCopyField = ({ label, text, className }: TManualCopyFieldProps) => (
-  <label className={cn('flex w-full flex-col gap-1 text-[11px] font-bold text-white/60', className)}>
+  <label className={cn('flex w-full flex-col gap-1 text-[11px] font-bold text-persona-ink/70', className)}>
     {label}
     <textarea
       readOnly
@@ -24,7 +24,7 @@ const ManualCopyField = ({ label, text, className }: TManualCopyFieldProps) => (
       onFocus={selectAll}
       onClick={keepTapInField}
       onPointerUp={keepTapInField}
-      className='w-full resize-none select-text rounded-xl bg-white/10 p-3 text-xs font-bold text-white'
+      className='w-full resize-none select-text rounded-xl bg-white p-3 text-xs font-bold text-persona-ink ring-1 ring-persona-ink/10'
     />
   </label>
 );

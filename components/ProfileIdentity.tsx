@@ -5,6 +5,7 @@ import type { WrapProfile } from '@/app/actions/getUserData';
 import AccountActions from '@/components/AccountActions';
 import CompareWithFriend from '@/components/CompareWithFriend';
 import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
+import { AVATAR_PLACEHOLDER_CLASS, SECONDARY_TEXT_CLASS } from '@/lib/profile-styles';
 import {
   AVATAR_SIZE,
   PROFILE_LINKS_CLASS,
@@ -48,17 +49,17 @@ const ProfileIdentity = ({
             className='size-12 shrink-0 rounded-full lg:size-16'
           />
         ) : (
-          <div className='size-12 shrink-0 rounded-full bg-white/10 lg:size-16' />
+          <div className={cn(AVATAR_PLACEHOLDER_CLASS, 'size-12 lg:size-16')} />
         )}
         <div className='min-w-0'>
           <h1 className='truncate text-base font-black lg:text-[22px]'>
             {name}
           </h1>
-          <p className='mt-0.5 text-[11px] font-bold text-white/50 lg:text-xs'>
+          <p className={cn('mt-0.5 text-[11px] font-bold lg:text-xs', SECONDARY_TEXT_CLASS)}>
             @{username}
           </p>
           {headline && (
-            <p className='mt-1.5 text-xs text-white/50 lg:mt-5'>{headline}</p>
+            <p className={cn('mt-1.5 text-xs lg:mt-5', SECONDARY_TEXT_CLASS)}>{headline}</p>
           )}
         </div>
       </header>
@@ -71,7 +72,7 @@ const ProfileIdentity = ({
         {publicPath && (
           <a href={publicPath} className={cn(TEXT_LINK_CLASS, 'flex-wrap')}>
             {PUBLIC_PAGE_LABEL}:&nbsp;
-            <span className='break-all text-ph'>{publicPath}</span>
+            <span className='break-all text-persona-ink'>{publicPath}</span>
           </a>
         )}
         <Link href={LEADERBOARD_PATH} className={TEXT_LINK_CLASS}>

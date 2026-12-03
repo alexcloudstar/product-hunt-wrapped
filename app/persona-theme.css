@@ -5,6 +5,13 @@
   --persona-on: #2A1210;
 }
 
+[data-persona='BRAND'] {
+  --persona: #FF6154;
+  --persona-ink: #2A1210;
+  --persona-tint: #FFF3F0;
+  --persona-on: #2A1210;
+}
+
 [data-persona='LEGEND'] {
   --persona: #F2B705;
   --persona-ink: #2B1D00;

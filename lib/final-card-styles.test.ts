@@ -1,17 +1,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import * as finalCardStyles from './final-card-styles';
 import {
   FINAL_CARD_ACTIONS_CLASS,
   FINAL_CARD_FOOTER_GAP_CLASS,
+  FINAL_CARD_LEAD_VARIANT,
   FINAL_CARD_NAV_CLASS,
   FINAL_CARD_SECTION_GAP_CLASS,
+  FINAL_CARD_SUPPORT_VARIANT,
   FINAL_CARD_WIDTH_CLASS,
   PERSONA_TITLE_CLASS,
+  SHARE_CARD_BODY_CLASS,
+  SHARE_CARD_FRAME_CLASS,
+  SHARE_CARD_MUTED_CLASS,
   SHARE_CHIP_CLASS,
   SHARE_CHIP_ROW_CLASS,
   getFinalCardButtonClass,
 } from './final-card-styles';
+import { findLegacyClasses } from './legacy-classes';
+import type { ButtonVariant } from './ui-styles';
 
 const MAX_CARD_WIDTH_PX = 320;
 const CAPPED_WIDTH_PATTERN = /^w-\[min\((\d+)px,100%\)\]$/;
@@ -47,9 +55,51 @@ test('the two main actions share the row at the shared 40px and 36px button size
   }
 });
 
-test('share image is the accent colour and save is the primary colour', () => {
-  assert.ok(toClasses(getFinalCardButtonClass('accent')).includes('bg-ph'));
-  assert.ok(toClasses(getFinalCardButtonClass('primary')).includes('bg-persona'));
+test('the lead share action fills with the persona colour and the other one stays white', () => {
+  const leadClasses = toClasses(getFinalCardButtonClass(FINAL_CARD_LEAD_VARIANT));
+  assert.ok(leadClasses.includes('bg-persona'));
+  assert.ok(leadClasses.includes('text-persona-on'));
+  assert.ok(toClasses(getFinalCardButtonClass(FINAL_CARD_SUPPORT_VARIANT)).includes('bg-white'));
+});
+
+test('no final card action uses the fixed brand orange after the reveal', () => {
+  for (const variant of [FINAL_CARD_LEAD_VARIANT, FINAL_CARD_SUPPORT_VARIANT]) {
+    assert.ok(!toClasses(getFinalCardButtonClass(variant)).includes('bg-ph'), variant);
+  }
+});
+
+test('the share card frame paints a solid persona tint so the exported image is never transparent', () => {
+  const classes = toClasses(SHARE_CARD_FRAME_CLASS);
+  assert.ok(classes.includes('bg-persona-tint'));
+  assert.ok(classes.includes(FINAL_CARD_WIDTH_CLASS));
+  assert.ok(!classes.some((value) => value.startsWith('rounded')));
+});
+
+test('the share card inner card is padded and its secondary text uses the persona ink', () => {
+  assert.ok(toClasses(SHARE_CARD_BODY_CLASS).some((value) => value.startsWith('p-')));
+  assert.ok(toClasses(SHARE_CARD_MUTED_CLASS).includes('text-persona-ink/70'));
+});
+
+test('the persona title is set in the persona ink', () => {
+  assert.ok(toClasses(PERSONA_TITLE_CLASS).includes('text-persona-ink'));
+});
+
+const STYLE_FUNCTION_VARIANTS: ButtonVariant[] = ['primary', 'accent', 'secondary'];
+
+const flattenStyles = (exported: unknown): string[] => {
+  if (typeof exported === 'string') return [exported];
+  if (typeof exported === 'function') {
+    return STYLE_FUNCTION_VARIANTS.map((variant) => getFinalCardButtonClass(variant));
+  }
+  return [];
+};
+
+test('no final card style carries a legacy dark-theme class', () => {
+  const styles = Object.values(finalCardStyles).flatMap(flattenStyles);
+  assert.ok(styles.length >= Object.keys(finalCardStyles).length);
+  for (const style of styles) {
+    assert.deepEqual(findLegacyClasses(style), [], style);
+  }
 });
 
 test('the action row can wrap instead of overflowing on the narrowest phones', () => {

@@ -20,6 +20,7 @@ import {
 } from '@/lib/final-card-styles';
 import { getLaunchGoalYear } from '@/lib/launch-goal';
 import type { LeaderboardPosition } from '@/lib/leaderboard-position';
+import { getPersonaDataProps } from '@/lib/persona-theme';
 import type { Persona } from '@/lib/personas';
 import { getShareCardModel, getShareImageFileName } from '@/lib/share';
 import { SITE_ROOT_PATH, toAbsoluteUrl } from '@/lib/site-url';
@@ -64,7 +65,7 @@ const FinalCard = ({
   onLaunchGoalSaved,
 }: TFinalCardProps) => {
   const cardRef = useRef<HTMLElement>(null);
-  const { username, profileImage } = profile;
+  const { username, name, profileImage } = profile;
   const avatarUrl = profileImage || null;
   const model = getShareCardModel({
     username,
@@ -75,15 +76,21 @@ const FinalCard = ({
     linkUrl: toAbsoluteUrl(publicLinkPath ?? SITE_ROOT_PATH),
   });
   const nav = getFinalCardNav(year);
-  const image = useShareImage(cardRef, JSON.stringify({ model, avatarUrl }));
+  const image = useShareImage(cardRef, JSON.stringify({ model, name, avatarUrl }));
 
   useEffect(() => {
     confetti(CONFETTI_OPTIONS);
   }, []);
 
   return (
-    <div className='flex flex-col items-center'>
-      <ShareCard ref={cardRef} model={model} avatarUrl={avatarUrl} />
+    <div className='flex flex-col items-center' {...getPersonaDataProps(persona.key)}>
+      <ShareCard
+        ref={cardRef}
+        model={model}
+        name={name}
+        persona={persona.key}
+        avatarUrl={avatarUrl}
+      />
       <ShareActions
         model={model}
         image={image}

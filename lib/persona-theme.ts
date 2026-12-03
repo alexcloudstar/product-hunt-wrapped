@@ -49,6 +49,8 @@ export const BRAND_THEME: ThemeColors = {
 export const getThemeColors = (key: PersonaKey | null): ThemeColors =>
   key === null ? BRAND_THEME : PERSONA_THEMES[key];
 
+export const BRAND_SCOPE_PROPS = { 'data-persona': 'BRAND' } as const;
+
 export const getPersonaDataProps = (
   key: PersonaKey | null,
 ): { 'data-persona'?: PersonaKey } => (key === null ? {} : { 'data-persona': key });

@@ -1,10 +1,19 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import PersonaChip from '@/components/ui/PersonaChip';
 import { toHandle, type CompareSide, type CompareStatRow } from '@/lib/compare';
+import { getPersonaDataProps } from '@/lib/persona-theme';
 import type { Persona } from '@/lib/personas';
+import {
+  AVATAR_PLACEHOLDER_CLASS,
+  PERSONA_RING_CLASS,
+  SECONDARY_TEXT_CLASS,
+  STAT_CAPTION_CLASS,
+} from '@/lib/profile-styles';
 import { AVATAR_SIZE } from '@/lib/profile-ui';
 import { getPublicProfilePath } from '@/lib/profile-view';
+import { CARD_CLASS, STAT_BOX_CLASS } from '@/lib/ui-block-styles';
 import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
@@ -18,8 +27,6 @@ type TCompareMakerCardProps = {
 
 const AHEAD_LABEL = ' (ahead)';
 const getPageLinkLabel = (handle: string): string => `See ${handle}'s page`;
-const STAT_LABEL_CLASS =
-  'text-[8px] font-extrabold uppercase tracking-[0.15em] text-white/50';
 
 const CompareMakerCard = ({
   side,
@@ -31,7 +38,10 @@ const CompareMakerCard = ({
   const handle = toHandle(username);
 
   return (
-    <article className='flex flex-col rounded-[22px] border border-white/8 bg-white/4 p-6'>
+    <article
+      className={cn(CARD_CLASS, 'flex flex-col p-6')}
+      {...getPersonaDataProps(persona.key)}
+    >
       <div className='flex items-center gap-4'>
         {avatarUrl ? (
           <Image
@@ -43,28 +53,30 @@ const CompareMakerCard = ({
             className='size-12 shrink-0 rounded-full lg:size-14'
           />
         ) : (
-          <div className='size-12 shrink-0 rounded-full bg-white/10 lg:size-14' />
+          <div className={cn(AVATAR_PLACEHOLDER_CLASS, 'size-12 lg:size-14')} />
         )}
         <h2 className='min-w-0 truncate text-lg font-black lg:text-[22px]'>{handle}</h2>
       </div>
 
       <div className='mt-5'>
-        <p className='text-xs font-extrabold italic text-ph'>{persona.name}</p>
-        <p className='mt-1.5 text-xs text-white/50'>{persona.desc}</p>
+        <PersonaChip persona={persona.key} label={persona.name} />
+        <p className={cn('mt-2 text-xs', SECONDARY_TEXT_CLASS)}>{persona.desc}</p>
       </div>
 
-      <dl className='my-6 grid grid-cols-2 gap-x-3 gap-y-5'>
+      <dl className='my-6 grid grid-cols-2 gap-2'>
         {rows.map(row => {
           const isWinner = row.winner === side;
           return (
-            <div key={row.label} className='flex min-w-0 flex-col-reverse'>
-              <dt className={STAT_LABEL_CLASS}>{row.label}</dt>
-              <dd
-                className={cn(
-                  'break-words text-2xl font-black tracking-tight',
-                  isWinner && 'text-ph'
-                )}
-              >
+            <div
+              key={row.label}
+              className={cn(
+                STAT_BOX_CLASS,
+                'flex flex-col-reverse',
+                isWinner && PERSONA_RING_CLASS
+              )}
+            >
+              <dt className={STAT_CAPTION_CLASS}>{row.label}</dt>
+              <dd className='break-words text-2xl font-black tracking-tight'>
                 {row.values[side]}
                 {isWinner && <span className='sr-only'>{AHEAD_LABEL}</span>}
               </dd>

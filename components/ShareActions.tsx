@@ -10,7 +10,9 @@ import { useShareMessage } from '@/components/useShareMessage';
 import { SHARE_MESSAGES } from '@/lib/feedback-messages';
 import {
   FINAL_CARD_ACTIONS_CLASS,
+  FINAL_CARD_LEAD_VARIANT,
   FINAL_CARD_SECTION_GAP_CLASS,
+  FINAL_CARD_SUPPORT_VARIANT,
   FINAL_CARD_WIDTH_CLASS,
   SHARE_CHIP_CLASS,
   getFinalCardButtonClass,
@@ -124,7 +126,9 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
       type='button'
       onClick={handleSave}
       disabled={isPreparing || isSaving}
-      className={getFinalCardButtonClass('primary')}
+      className={getFinalCardButtonClass(
+        canShareFiles ? FINAL_CARD_SUPPORT_VARIANT : FINAL_CARD_LEAD_VARIANT
+      )}
     >
       <Download size={ICON_SIZE} aria-hidden='true' />
       {getSaveLabel(isPreparing, isSaving)}
@@ -140,7 +144,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
               type='button'
               onClick={handleShareImage}
               disabled={isPreparing}
-              className={getFinalCardButtonClass('accent')}
+              className={getFinalCardButtonClass(FINAL_CARD_LEAD_VARIANT)}
             >
               <Share2 size={ICON_SIZE} aria-hidden='true' />
               {isPreparing ? LABELS.preparing : LABELS.shareImage}
@@ -153,7 +157,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
             <button
               type='button'
               onClick={handleCopy}
-              className={getFinalCardButtonClass('secondary')}
+              className={getFinalCardButtonClass(FINAL_CARD_SUPPORT_VARIANT)}
             >
               <Copy size={ICON_SIZE} aria-hidden='true' />
               {LABELS.copyResult}

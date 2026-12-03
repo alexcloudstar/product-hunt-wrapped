@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 
 import AccountActions from '@/components/AccountActions';
+import { ERROR_TEXT_CLASS, PERSONA_RING_CLASS } from '@/lib/profile-styles';
 import {
   PROFILE_LINKS_CLASS,
   PROFILE_SIDEBAR_CLASS,
   STAT_GRID_CLASS,
 } from '@/lib/profile-ui';
+import { CARD_CLASS } from '@/lib/ui-block-styles';
 import { getButtonClass } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
@@ -19,7 +21,7 @@ type TProfileSkeletonProps = {
 
 const TRY_AGAIN_LABEL = 'Try again';
 const STAT_PLACEHOLDER_COUNT = 3;
-const PULSE_CLASS = 'animate-pulse rounded-md bg-white/10';
+const PULSE_CLASS = 'animate-pulse rounded-md bg-persona-ink/10';
 
 const ProfileSkeleton = ({
   year,
@@ -54,7 +56,7 @@ const ProfileSkeleton = ({
     </div>
 
     <section className='order-2 lg:order-none' aria-busy={loadError === null}>
-      <article className='@container rounded-[22px] border border-ph/40 bg-gradient-to-br from-ph/25 to-ph/5 p-6'>
+      <article className={cn(CARD_CLASS, PERSONA_RING_CLASS, '@container p-6')}>
         <h2 className='text-4xl font-black italic tracking-tighter leading-none @xl:text-5xl'>
           {year}
         </h2>
@@ -75,7 +77,7 @@ const ProfileSkeleton = ({
           role='alert'
           className='mt-5 flex flex-col items-center gap-3 lg:items-start'
         >
-          <p className='text-xs font-bold text-red-500'>{loadError}</p>
+          <p className={ERROR_TEXT_CLASS}>{loadError}</p>
           <button
             type='button'
             onClick={onRetry}

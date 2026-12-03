@@ -6,6 +6,7 @@ import {
   getRemoveStatsErrorMessage,
   type RemoveStatsError,
 } from '@/lib/auth-messages';
+import { ERROR_TEXT_CLASS } from '@/lib/profile-styles';
 import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
 import { cn } from '@/lib/utils';
 
@@ -93,7 +94,8 @@ const AccountActions = ({
       <div
         role='status'
         className={cn(
-          'mt-3 text-xs font-bold text-red-500',
+          'mt-3',
+          ERROR_TEXT_CLASS,
           removeFailure === null && 'sr-only'
         )}
       >
