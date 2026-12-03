@@ -49,7 +49,7 @@ test('the two main actions share the row at the shared 40px and 36px button size
 
 test('share image is the accent colour and save is the primary colour', () => {
   assert.ok(toClasses(getFinalCardButtonClass('accent')).includes('bg-ph'));
-  assert.ok(toClasses(getFinalCardButtonClass('primary')).includes('bg-white'));
+  assert.ok(toClasses(getFinalCardButtonClass('primary')).includes('bg-persona'));
 });
 
 test('the action row can wrap instead of overflowing on the narrowest phones', () => {
@@ -81,7 +81,7 @@ test('the secondary nav buttons match the control heights of the share row', () 
   const classes = toClasses(getFinalCardButtonClass('secondary'));
   assert.ok(classes.includes('h-10'));
   assert.ok(classes.includes('lg:h-9'));
-  assert.ok(classes.includes('bg-white/8'));
+  assert.ok(classes.includes('bg-white'));
   assert.ok(classes.includes('flex-1'));
 });
 

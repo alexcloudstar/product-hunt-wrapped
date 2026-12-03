@@ -1,0 +1,65 @@
+import { cn } from './utils';
+
+export type PersonaIconSize = 'sm' | 'lg';
+
+const SOFT_SHADOW_CLASS = 'shadow-[0_1px_0_rgba(33,41,60,0.06),0_10px_22px_-8px_rgba(33,41,60,0.18)]';
+
+export const CARD_CLASS = cn('rounded-[18px] bg-white text-persona-ink', SOFT_SHADOW_CLASS);
+
+export const STAT_GRID_CLASS = 'grid grid-cols-2 gap-2';
+export const STAT_BOX_CLASS = 'min-w-0 rounded-xl bg-persona-tint px-3 py-2.5';
+export const STAT_VALUE_CLASS = 'block truncate text-xl font-extrabold tabular-nums text-persona-ink';
+export const STAT_LABEL_CLASS = 'block truncate text-[11px] font-semibold text-persona-ink/70';
+
+const UPVOTE_BOX_BASE_CLASS =
+  'flex w-11 shrink-0 flex-col items-center gap-1 rounded-[10px] border bg-white py-1.5 text-xs font-bold tabular-nums';
+
+export const UPVOTE_TRIANGLE_CLASS = 'h-2 w-3 fill-current';
+
+export const getUpvoteBoxClass = (isActive: boolean): string =>
+  cn(
+    UPVOTE_BOX_BASE_CLASS,
+    isActive ? 'border-persona text-persona' : 'border-persona-ink/15 text-persona-ink',
+  );
+
+const RANK_ROW_BASE_CLASS = 'flex items-center gap-3 rounded-2xl p-3';
+
+export const getRankRowClass = (isHighlighted: boolean): string =>
+  cn(RANK_ROW_BASE_CLASS, isHighlighted ? 'bg-persona-tint ring-2 ring-persona' : 'bg-white');
+
+export const RANK_ROW_BODY_CLASS = 'min-w-0 flex-1';
+export const RANK_ROW_TITLE_CLASS = 'block truncate text-sm font-bold text-persona-ink';
+export const RANK_ROW_SUBTITLE_CLASS = 'block truncate text-xs text-persona-ink/70';
+
+export const PERSONA_CHIP_CLASS =
+  'inline-flex items-center gap-1.5 rounded-full bg-persona px-3 py-1 text-xs font-bold text-persona-on';
+export const PERSONA_CHIP_ICON_CLASS = 'size-3.5';
+
+const PERSONA_ICON_TILE_BASE_CLASS = cn(
+  'inline-flex shrink-0 items-center justify-center bg-white text-persona',
+  SOFT_SHADOW_CLASS,
+);
+
+const PERSONA_ICON_TILE_SIZE_CLASS: Record<PersonaIconSize, string> = {
+  sm: 'size-10 rounded-xl -rotate-6',
+  lg: 'size-28 rounded-[28px] -rotate-6',
+};
+
+export const PERSONA_ICON_SIZE_CLASS: Record<PersonaIconSize, string> = {
+  sm: 'size-5',
+  lg: 'size-14',
+};
+
+export const getPersonaIconTileClass = (size: PersonaIconSize): string =>
+  cn(PERSONA_ICON_TILE_BASE_CLASS, PERSONA_ICON_TILE_SIZE_CLASS[size]);
+
+export const BADGE_CLASS = cn(
+  'inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-xs font-bold text-persona-ink',
+  SOFT_SHADOW_CLASS,
+);
+export const BADGE_RANK_CLASS =
+  'inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-persona px-1.5 text-[11px] font-extrabold text-persona-on';
+
+export const WRAPPED_MARK_CLASS = 'inline-flex items-center gap-1.5 text-xs font-extrabold text-persona-ink';
+export const WRAPPED_MARK_SQUARE_CLASS =
+  'inline-flex size-5 items-center justify-center rounded-md bg-ph text-[11px] font-black leading-none text-ph-ink';

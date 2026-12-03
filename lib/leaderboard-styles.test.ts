@@ -64,8 +64,8 @@ test('persona items are 32px chips that become full-width rows from lg', () => {
     assert.ok(classes.includes('lg:justify-between'));
     assert.ok(!classes.includes('min-h-11'));
   }
-  assert.ok(toClasses(getPersonaItemClass(true)).includes('bg-white'));
-  assert.ok(!toClasses(getPersonaItemClass(false)).includes('bg-white'));
+  assert.ok(toClasses(getPersonaItemClass(true)).includes('bg-persona'));
+  assert.ok(!toClasses(getPersonaItemClass(false)).includes('bg-persona'));
 });
 
 test('title shrinks so it fits phones and the lg sidebar', () => {
