@@ -10,8 +10,6 @@ export type LaunchRow = {
   bestDayLabel: string | null;
 };
 
-export const LAUNCH_LIST_MUTED_CLASS = 'text-white/50';
-
 const SINGLE_COUNT = 1;
 const SEE_VERB = 'See';
 const HIDE_VERB = 'Hide';

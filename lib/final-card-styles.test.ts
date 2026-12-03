@@ -10,7 +10,6 @@ import {
   FINAL_CARD_SECTION_GAP_CLASS,
   FINAL_CARD_SUPPORT_VARIANT,
   FINAL_CARD_WIDTH_CLASS,
-  PERSONA_TITLE_CLASS,
   SHARE_CARD_BODY_CLASS,
   SHARE_CARD_FRAME_CLASS,
   SHARE_CARD_MUTED_CLASS,
@@ -80,10 +79,6 @@ test('the share card inner card is padded and its secondary text uses the person
   assert.ok(toClasses(SHARE_CARD_MUTED_CLASS).includes('text-persona-ink/70'));
 });
 
-test('the persona title is set in the persona ink', () => {
-  assert.ok(toClasses(PERSONA_TITLE_CLASS).includes('text-persona-ink'));
-});
-
 const STYLE_FUNCTION_VARIANTS: ButtonVariant[] = ['primary', 'accent', 'secondary'];
 
 const flattenStyles = (exported: unknown): string[] => {
@@ -143,27 +138,4 @@ test('the share card, button rows, chips and footer links have room to breathe',
   assert.equal(FINAL_CARD_SECTION_GAP_CLASS, 'mt-3');
   assert.equal(FINAL_CARD_FOOTER_GAP_CLASS, 'mt-2');
   assert.ok(toClasses(SHARE_CHIP_ROW_CLASS).includes('gap-3'));
-});
-
-const PERSONA_TITLE_MIN_REM_PATTERN = /^text-\[clamp\(([\d.]+)rem,/;
-const LONGEST_FIRST_LINE_EM = 9.2;
-const NARROWEST_VIEWPORT_PX = 320;
-const SLIDE_SIDE_PADDING_PX = 48;
-const ROOT_FONT_SIZE_PX = 16;
-const VIEWPORT_WIDTH_PERCENT = 100;
-const PERSONA_TITLE_VW_PATTERN = /,([\d.]+)vw,/;
-
-test('the persona title keeps "The Conversation" on one line at 320px wide', () => {
-  const titleClass = toClasses(PERSONA_TITLE_CLASS).find((value) =>
-    PERSONA_TITLE_MIN_REM_PATTERN.test(value)
-  );
-  assert.ok(titleClass, PERSONA_TITLE_CLASS);
-  const minRem = Number(PERSONA_TITLE_MIN_REM_PATTERN.exec(titleClass)?.[1]);
-  const fluidVw = Number(PERSONA_TITLE_VW_PATTERN.exec(titleClass)?.[1]);
-  const fontSizePx = Math.max(
-    minRem * ROOT_FONT_SIZE_PX,
-    (fluidVw * NARROWEST_VIEWPORT_PX) / VIEWPORT_WIDTH_PERCENT
-  );
-  const availableWidthPx = NARROWEST_VIEWPORT_PX - SLIDE_SIDE_PADDING_PX;
-  assert.ok(fontSizePx * LONGEST_FIRST_LINE_EM <= availableWidthPx, String(fontSizePx));
 });

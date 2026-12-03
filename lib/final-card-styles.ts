@@ -22,9 +22,6 @@ export const SHARE_CHIP_ROW_CLASS = 'flex w-full flex-wrap justify-center gap-3'
 
 export const SHARE_CHIP_CLASS = cn(getChipClass(false), 'whitespace-nowrap');
 
-export const PERSONA_TITLE_CLASS =
-  'text-[clamp(1.75rem,9vw,3rem)] font-black leading-tight tracking-tight text-balance text-persona-ink';
-
 export const FINAL_CARD_LEAD_VARIANT: ButtonVariant = 'primary';
 
 export const FINAL_CARD_SUPPORT_VARIANT: ButtonVariant = 'secondary';
