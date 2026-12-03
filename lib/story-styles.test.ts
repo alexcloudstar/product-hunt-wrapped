@@ -7,6 +7,8 @@ import { findLegacyClasses } from './legacy-classes';
 import { SLIDE } from './story-state';
 import * as storyStyles from './story-styles';
 import {
+  REVEAL_FLOOD_CIRCLE_CLASS,
+  REVEAL_FLOOD_LAYER_CLASS,
   getLaunchInitial,
   getSlideSurface,
   getSlideSurfaceClass,
@@ -78,8 +80,16 @@ test('page slides sit on the persona tint', () => {
   assert.ok(toClasses(getSlideSurfaceClass('page')).includes('bg-persona-tint'));
 });
 
-test('persona reveal text sits on the persona fill', () => {
-  assert.ok(toClasses(getSlideSurfaceClass('persona')).includes('text-persona-on'));
+test('persona reveal text sits on its own persona fill, never on brand orange', () => {
+  const classes = toClasses(getSlideSurfaceClass('persona'));
+  assert.ok(classes.includes('bg-persona'));
+  assert.ok(classes.includes('text-persona-on'));
+  assert.ok(!classes.includes('bg-ph'));
+});
+
+test('the flood starts from brand orange and fills with the persona colour', () => {
+  assert.ok(toClasses(REVEAL_FLOOD_LAYER_CLASS).includes('bg-ph'));
+  assert.ok(toClasses(REVEAL_FLOOD_CIRCLE_CLASS).includes('bg-persona'));
 });
 
 test('the reveal slide gets the persona surface', () => {
@@ -99,9 +109,12 @@ test('stat slides alternate headline and page surfaces', () => {
   assert.equal(getSlideSurface(SLIDE.compare), 'page');
 });
 
-test('goal recap, trigger and final slides are light pages', () => {
+test('the reveal trigger is a brand orange headline slide', () => {
+  assert.equal(getSlideSurface(SLIDE.personaTrigger), 'headline');
+});
+
+test('goal recap and final slides are light pages', () => {
   assert.equal(getSlideSurface(SLIDE.goalRecap), 'page');
-  assert.equal(getSlideSurface(SLIDE.personaTrigger), 'page');
   assert.equal(getSlideSurface(SLIDE.final), 'page');
 });
 

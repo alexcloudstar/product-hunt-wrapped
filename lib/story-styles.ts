@@ -13,7 +13,7 @@ type StoryPersonaInput = {
 const SLIDE_SURFACE_CLASS: Record<SlideSurface, string> = {
   headline: 'bg-persona text-persona-on',
   page: 'bg-persona-tint text-persona-ink',
-  persona: 'bg-ph text-persona-on',
+  persona: 'isolate bg-persona text-persona-on',
 };
 
 const HEADLINE_SLIDES: ReadonlySet<string> = new Set([
@@ -22,6 +22,7 @@ const HEADLINE_SLIDES: ReadonlySet<string> = new Set([
   SLIDE.hunter,
   SLIDE.rhythm,
   SLIDE.votes,
+  SLIDE.personaTrigger,
 ]);
 
 const NOT_FOUND_INDEX = -1;
@@ -68,9 +69,6 @@ export const SOLID_PILL_CLASS =
 export const OUTLINE_PILL_CLASS =
   'inline-flex items-center gap-2 rounded-full px-4 py-2 ring-1 ring-current';
 
-export const TRIGGER_TILE_CLASS =
-  'inline-flex size-28 -rotate-6 items-center justify-center rounded-[28px] bg-persona text-persona-on shadow-[0_18px_36px_-12px_rgba(33,41,60,0.35)]';
-
 export const PERSONA_NAME_CLASS =
   'text-[clamp(2.25rem,11vw,3.5rem)] font-extrabold leading-none tracking-tighter text-balance';
 
@@ -78,7 +76,7 @@ export const RARITY_CHIP_CLASS =
   'inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-bold text-persona-ink';
 
 export const REVEAL_FLOOD_LAYER_CLASS =
-  'pointer-events-none absolute inset-0 -z-10 overflow-hidden';
+  'pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-ph';
 
 export const REVEAL_FLOOD_CIRCLE_CLASS =
   'absolute left-1/2 top-[calc(50%-6rem)] size-[300vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-persona';

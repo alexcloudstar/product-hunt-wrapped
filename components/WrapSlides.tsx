@@ -29,7 +29,6 @@ import {
   SLIDE_KICKER_CLASS,
   SLIDE_SPACER_CLASS,
   SLIDE_TITLE_CLASS,
-  TRIGGER_TILE_CLASS,
   getLaunchInitial,
 } from '@/lib/story-styles';
 import { CARD_CLASS, PERSONA_ICON_SIZE_CLASS, getPersonaIconTileClass } from '@/lib/ui-block-styles';
@@ -232,24 +231,17 @@ const WrapSlides = ({
   if (slideType === SLIDE.personaTrigger) {
     return (
       <div className='text-center'>
-        <div className={cn(SLIDE_KICKER_CLASS, PAGE_MUTED_TEXT_CLASS, 'mb-4')}>
-          {TRIGGER_KICKER_LABEL}
-        </div>
-        <div className={cn('mb-12 px-4 text-sm font-medium leading-relaxed', PAGE_MUTED_TEXT_CLASS)}>
+        <div className={cn(SLIDE_KICKER_CLASS, 'mb-4')}>{TRIGGER_KICKER_LABEL}</div>
+        <div className='mb-12 px-4 text-sm font-medium leading-relaxed'>
           &quot;{getNarrative(persona.key, profile.username, stats.year)}&quot;
         </div>
         <div className='mb-8 flex justify-center'>
-          <span className={TRIGGER_TILE_CLASS}>
+          <span className={getPersonaIconTileClass('lg')}>
             <Fingerprint size={TRIGGER_ICON_SIZE} aria-hidden='true' />
           </span>
         </div>
         <h2 className={cn(SLIDE_TITLE_CLASS, 'text-3xl')}>REVEAL MY PERSONA</h2>
-        <p
-          className={cn(
-            'mt-5 text-[11px] font-bold uppercase tracking-[0.2em] motion-safe:animate-bounce',
-            PAGE_MUTED_TEXT_CLASS
-          )}
-        >
+        <p className='mt-5 text-[11px] font-bold uppercase tracking-[0.2em] motion-safe:animate-bounce'>
           Tap to analyze
         </p>
       </div>
