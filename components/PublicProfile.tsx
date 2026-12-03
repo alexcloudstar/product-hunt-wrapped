@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import CompareWithFriend from '@/components/CompareWithFriend';
 import PublicShareActions from '@/components/PublicShareActions';
 import YearsPanel from '@/components/YearsPanel';
 import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
@@ -111,6 +112,7 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
               {WRAP_YOUR_OWN_LABEL}
             </Link>
             <PublicShareActions text={shareText} url={shareUrl} />
+            <CompareWithFriend username={username} />
             <div className={PROFILE_LINKS_CLASS}>
               <Link href={LEADERBOARD_PATH} className={TEXT_LINK_CLASS}>
                 {LEADERBOARD_LABEL}
