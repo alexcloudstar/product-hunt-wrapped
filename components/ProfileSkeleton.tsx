@@ -54,7 +54,7 @@ const ProfileSkeleton = ({
     </div>
 
     <section className='order-2 lg:order-none' aria-busy={loadError === null}>
-      <article className='@container rounded-[22px] border border-[#FF6154]/40 bg-gradient-to-br from-[#FF6154]/25 to-[#FF6154]/5 p-6'>
+      <article className='@container rounded-[22px] border border-ph/40 bg-gradient-to-br from-ph/25 to-ph/5 p-6'>
         <h2 className='text-4xl font-black italic tracking-tighter leading-none @xl:text-5xl'>
           {year}
         </h2>

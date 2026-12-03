@@ -32,9 +32,8 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
         <div className='absolute inset-0 bg-red-500/20 blur-3xl rounded-full' />
         <div className='relative w-24 h-24 bg-white/5 border border-white/10 rounded-full flex items-center justify-center'>
           <Heart
-            className='text-[#FF6154]'
+            className='text-ph fill-ph'
             size={48}
-            fill='#FF6154'
             strokeWidth={0}
           />
           <Zap
@@ -46,7 +45,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
       </motion.div>
 
       <div className='space-y-3'>
-        <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px]'>
+        <div className='text-ph font-black uppercase tracking-[0.4em] text-[10px]'>
           Community Karma
         </div>
         <h2 className='text-display font-black italic uppercase leading-none tracking-tighter'>

@@ -11,12 +11,15 @@ import ProfileStatusRegion from '@/components/ProfileStatusRegion';
 import ProgressBar from '@/components/ProgressBar';
 import SignIn from '@/components/SignIn';
 import StoryIntro from '@/components/StoryIntro';
+import StoryNavButtons from '@/components/StoryNavButtons';
 import WrapSlides from '@/components/WrapSlides';
+import { useStoryFocus } from '@/components/useStoryFocus';
 import { useWrapStory } from '@/components/useWrapStory';
 import type { MarqueeMakers } from '@/lib/marquee';
 import type { AuthErrorCode } from '@/lib/oauth';
 import { HOME_PATH } from '@/lib/profile-ui';
 import { getProfileLoadError } from '@/lib/profile-load';
+import { getSlidePositionLabel, getStoryLabel } from '@/lib/story-a11y';
 import { PROFILE_STEP, SIGN_IN_STEP } from '@/lib/story-state';
 
 type TWrappedAppProps = {
@@ -46,13 +49,17 @@ const WrappedApp = ({
     profileLoad,
     isStoryIntroVisible,
     submitError,
+    revealFailure,
     analyzing,
     analysisText,
     totalSteps,
     currentSlideType,
+    goNext,
+    prev,
     startYear,
     returnToProfile,
     retryLoad,
+    retryReveal,
     markStatsRemoved,
     storyAreaRef,
     resetStoryScroll,
@@ -61,6 +68,7 @@ const WrappedApp = ({
     handleStoryClick,
     clearPointerStart,
   } = useWrapStory({ hasSession, authError });
+  const { setRegion, handleFocus, handleBlur } = useStoryFocus(step);
   const isStatsRemoved = account?.hasOptedOut ?? false;
 
   useEffect(() => {
@@ -68,7 +76,7 @@ const WrappedApp = ({
   }, [authError, router]);
 
   return (
-    <main className='relative min-h-dvh bg-black text-white font-sans overflow-hidden select-none'>
+    <main className='relative min-h-dvh bg-black text-white font-sans overflow-hidden'>
       {hasSession && <ProfileStatusRegion load={profileLoad} />}
       <AnimatePresence mode='wait'>
         {step === SIGN_IN_STEP ? (
@@ -109,15 +117,28 @@ const WrappedApp = ({
         ) : analyzing ? (
           <LoadingScreen text={analysisText} />
         ) : (
-          <motion.div
+          <motion.section
             key='story'
-            className='relative z-10 h-dvh flex flex-col'
+            ref={setRegion}
+            tabIndex={-1}
+            aria-roledescription='carousel'
+            aria-label={getStoryLabel(selectedYear)}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            className='relative z-10 h-dvh flex flex-col outline-none'
           >
             <ProgressBar current={step} total={totalSteps} />
+            <StoryNavButtons
+              step={step}
+              lastStep={totalSteps}
+              onPrev={prev}
+              onNext={goNext}
+            />
 
             <div
               ref={storyAreaRef}
-              className='flex-1 flex justify-center px-6 pt-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto touch-pan-y touch-pinch-zoom'
+              aria-live='polite'
+              className='flex-1 flex justify-center px-6 pt-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto touch-pan-y touch-pinch-zoom select-none'
               onPointerDownCapture={handlePointerDown}
               onPointerUp={handlePointerUp}
               onPointerCancel={clearPointerStart}
@@ -126,6 +147,9 @@ const WrappedApp = ({
               <AnimatePresence mode='wait' onExitComplete={resetStoryScroll}>
                 <motion.div
                   key={currentSlideType}
+                  role='group'
+                  aria-roledescription='slide'
+                  aria-label={getSlidePositionLabel(step, totalSteps)}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 1.1 }}
@@ -145,12 +169,14 @@ const WrappedApp = ({
                       isStatsRemoved={isStatsRemoved}
                       onStatsRemoved={markStatsRemoved}
                       onReset={returnToProfile}
+                      revealFailure={revealFailure}
+                      onRetryReveal={retryReveal}
                     />
                   )}
                 </motion.div>
               </AnimatePresence>
             </div>
-          </motion.div>
+          </motion.section>
         )}
       </AnimatePresence>
     </main>

@@ -48,7 +48,7 @@ test('the two main actions share the row at the shared 40px and 36px button size
 });
 
 test('share image is the accent colour and save is the primary colour', () => {
-  assert.ok(toClasses(getFinalCardButtonClass('accent')).includes('bg-[#FF6154]'));
+  assert.ok(toClasses(getFinalCardButtonClass('accent')).includes('bg-ph'));
   assert.ok(toClasses(getFinalCardButtonClass('primary')).includes('bg-white'));
 });
 

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { Ref } from 'react';
 
 import { FINAL_CARD_WIDTH_CLASS } from '@/lib/final-card-styles';
-import type { ShareCardModel } from '@/lib/share';
+import { getAvatarAlt, type ShareCardModel } from '@/lib/share';
 import { cn } from '@/lib/utils';
 
 type TShareCardProps = {
@@ -38,7 +38,7 @@ const ShareCard = ({ model, avatarUrl, ref }: TShareCardProps) => {
           {avatarUrl && (
             <Image
               src={avatarUrl}
-              alt=''
+              alt={getAvatarAlt(handle)}
               width={AVATAR_SIZE}
               height={AVATAR_SIZE}
               unoptimized
@@ -53,7 +53,7 @@ const ShareCard = ({ model, avatarUrl, ref }: TShareCardProps) => {
       </header>
 
       <div className={SECTION_GAP_CLASS}>
-        <h2 className='text-2xl font-black italic leading-none tracking-tight text-balance text-[#FF6154]'>
+        <h2 className='text-2xl font-black italic leading-none tracking-tight text-balance text-ph'>
           {personaName}
         </h2>
         <p className='mt-2 text-xs font-bold opacity-50'>{personaDesc}</p>
@@ -77,7 +77,7 @@ const ShareCard = ({ model, avatarUrl, ref }: TShareCardProps) => {
           </p>
           <div
             aria-hidden='true'
-            className='size-10 bg-[#FF6154] rounded-xl flex items-center justify-center text-white font-black shadow-lg'
+            className='size-10 bg-ph rounded-xl flex items-center justify-center text-white font-black shadow-lg'
           >
             {BRAND_MARK}
           </div>

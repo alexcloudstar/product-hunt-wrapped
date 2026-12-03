@@ -7,6 +7,7 @@ import ShareStatus from '@/components/ShareStatus';
 import { useCopyText } from '@/components/useCopyText';
 import { PNG_MIME_TYPE, type ShareImage } from '@/components/useShareImage';
 import { useShareMessage } from '@/components/useShareMessage';
+import { SHARE_MESSAGES } from '@/lib/feedback-messages';
 import {
   FINAL_CARD_ACTIONS_CLASS,
   FINAL_CARD_SECTION_GAP_CLASS,
@@ -40,12 +41,6 @@ const LABELS = {
   copyResult: 'Copy my result',
   copy: 'Copy',
   manualCopy: 'Copy this text',
-};
-const MESSAGES = {
-  saveFailed: "Couldn't save the image. Take a screenshot instead.",
-  shareFailed: "Couldn't share the image. Take a screenshot instead.",
-  copied: 'Copied',
-  copyFailed: "Couldn't copy. Select the text below instead.",
 };
 const LOG_MESSAGES = {
   shareFailed: 'Failed to share the wrap image',
@@ -96,22 +91,24 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
     });
 
   const handleShareImage = async () => {
+    showMessage(null);
     try {
       await (image.blob ? shareFile(image.blob) : image.renderImage().then(shareFile));
     } catch (error) {
       if (isShareCancelled(error)) return;
       console.error(LOG_MESSAGES.shareFailed, error);
-      showMessage(MESSAGES.shareFailed);
+      showMessage(SHARE_MESSAGES.shareFailed);
     }
   };
 
   const handleSave = async () => {
+    showMessage(null);
     setIsSaving(true);
     try {
       downloadBlob(image.blob ?? (await image.renderImage()), imageFileName);
     } catch (error) {
       console.error(LOG_MESSAGES.saveFailed, error);
-      showMessage(MESSAGES.saveFailed);
+      showMessage(SHARE_MESSAGES.saveFailed);
     } finally {
       setIsSaving(false);
     }
@@ -119,7 +116,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
 
   const handleCopy = async () => {
     const isCopied = await copyText(resultText);
-    showMessage(isCopied ? MESSAGES.copied : MESSAGES.copyFailed);
+    showMessage(isCopied ? SHARE_MESSAGES.copied : SHARE_MESSAGES.copyFailed);
   };
 
   const saveButton = (

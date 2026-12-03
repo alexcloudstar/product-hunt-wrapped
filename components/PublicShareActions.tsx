@@ -5,6 +5,7 @@ import ShareIntentLinks, { SHARE_CHIP_CLASS } from '@/components/ShareIntentLink
 import ShareStatus from '@/components/ShareStatus';
 import { useCopyText } from '@/components/useCopyText';
 import { useShareMessage } from '@/components/useShareMessage';
+import { PUBLIC_SHARE_MESSAGES } from '@/lib/feedback-messages';
 
 type TPublicShareActionsProps = {
   text: string;
@@ -13,8 +14,6 @@ type TPublicShareActionsProps = {
 
 const COPY_LINK_LABEL = 'Copy link';
 const MANUAL_COPY_LABEL = 'Copy this link';
-const LINK_COPIED_MESSAGE = 'Link copied';
-const COPY_FAILED_MESSAGE = "Couldn't copy. Select the link below instead.";
 
 const PublicShareActions = ({ text, url }: TPublicShareActionsProps) => {
   const { shareMessage, showMessage } = useShareMessage();
@@ -22,7 +21,7 @@ const PublicShareActions = ({ text, url }: TPublicShareActionsProps) => {
 
   const handleCopyLink = async () => {
     const isCopied = await copyText(url);
-    showMessage(isCopied ? LINK_COPIED_MESSAGE : COPY_FAILED_MESSAGE);
+    showMessage(isCopied ? PUBLIC_SHARE_MESSAGES.copied : PUBLIC_SHARE_MESSAGES.copyFailed);
   };
 
   return (

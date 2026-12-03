@@ -48,7 +48,7 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
           CELL_VERTICAL_CLASS,
           LEADERBOARD_RANK_CELL_CLASS,
           'text-sm font-black italic tabular-nums',
-          isPodium ? 'text-[#FF6154]' : 'text-white/50'
+          isPodium ? 'text-ph' : 'text-white/50'
         )}
       >
         {rank}
@@ -71,7 +71,7 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
             <span className='size-8 shrink-0 rounded-full bg-white/10' />
           )}
           <span className='min-w-0'>
-            <span className='block truncate text-sm font-black group-hover:text-[#FF6154] transition-colors'>
+            <span className='block truncate text-sm font-black group-hover:text-ph transition-colors'>
               {name ?? `${USERNAME_PREFIX}${username}`}
             </span>
             <span className='block truncate text-[11px] font-bold text-white/50'>
@@ -79,7 +79,7 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
               {username}
               <span className='lg:hidden'>
                 {' · '}
-                <span className='italic text-[#FF6154]'>{personaLabel}</span>
+                <span className='italic text-ph'>{personaLabel}</span>
               </span>
             </span>
           </span>
@@ -88,7 +88,7 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
       <td
         className={cn(
           CELL_CLASS,
-          'hidden whitespace-nowrap text-xs font-extrabold italic text-[#FF6154] lg:table-cell'
+          'hidden whitespace-nowrap text-xs font-extrabold italic text-ph lg:table-cell'
         )}
       >
         {personaLabel}

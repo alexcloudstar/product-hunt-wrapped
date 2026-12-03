@@ -16,7 +16,7 @@ const PersonaReveal = ({ persona }: TPersonaRevealProps) => (
     <motion.div
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
-      className='w-24 h-24 bg-gradient-to-br from-[#FF6154] to-orange-400 rounded-3xl mx-auto mb-12 rotate-12 flex items-center justify-center shadow-[0_20px_50px_rgba(255,97,84,0.3)]'
+      className='w-24 h-24 bg-gradient-to-br from-ph to-orange-400 rounded-3xl mx-auto mb-12 rotate-12 flex items-center justify-center shadow-[0_20px_50px_rgba(255,97,84,0.3)]'
     >
       <Trophy className='text-white' size={40} />
     </motion.div>

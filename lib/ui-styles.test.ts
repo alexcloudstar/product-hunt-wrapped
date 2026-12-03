@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   FOCUS_RING_CLASS,
+  SHOW_ON_FOCUS_CLASS,
   TEXT_LINK_CLASS,
   getButtonClass,
   getChipClass,
@@ -45,7 +46,7 @@ test('button variants differ only by colour', () => {
   assert.notEqual(primary, accent);
   assert.notEqual(primary, secondary);
   assert.ok(toClasses(primary).includes('bg-white'));
-  assert.ok(toClasses(accent).includes('bg-[#FF6154]'));
+  assert.ok(toClasses(accent).includes('bg-ph'));
 });
 
 test('every shared control shows a visible focus ring', () => {
@@ -70,6 +71,12 @@ test('text links keep enough contrast on black', () => {
   for (const lowContrast of LOW_CONTRAST_TEXT_CLASSES) {
     assert.ok(!classes.includes(lowContrast), lowContrast);
   }
+});
+
+test('show-on-focus controls stay hidden until a keyboard user reaches them', () => {
+  const classes = toClasses(SHOW_ON_FOCUS_CLASS);
+  assert.ok(classes.includes('sr-only'));
+  assert.ok(classes.includes('focus-within:not-sr-only'));
 });
 
 test('chips are 32px and show the selected state', () => {

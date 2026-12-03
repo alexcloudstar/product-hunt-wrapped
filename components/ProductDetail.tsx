@@ -21,14 +21,14 @@ const ProductDetail = ({ product }: TProductDetailProps) => (
           {getLaunchYear(product)} Launch
         </span>
       </div>
-      <div className='shrink-0 bg-[#FF6154] text-white px-4 py-1 rounded-full text-[10px] font-black uppercase'>
+      <div className='shrink-0 bg-ph text-white px-4 py-1 rounded-full text-[10px] font-black uppercase'>
         Launch
       </div>
     </div>
     <div className='grid grid-cols-2 gap-5'>
       {product.dailyRank !== null && (
         <div className={TILE_CLASS}>
-          <div className={cn(LARGE_TILE_NUMBER_CLASS, 'text-[#FF6154]')}>
+          <div className={cn(LARGE_TILE_NUMBER_CLASS, 'text-ph')}>
             #{product.dailyRank}
           </div>
           <div className={TILE_LABEL_CLASS}>

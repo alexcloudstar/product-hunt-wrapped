@@ -121,6 +121,10 @@ export function getShareSheetText(model: ShareCardModel): string {
   return `${getIntentText(model)} ${model.linkUrl}`;
 }
 
+export function getAvatarAlt(handle: string): string {
+  return `Avatar of ${handle}`;
+}
+
 export function getShareImageFileName(username: string, year: number): string {
   return `${username}-wrapped-${year}.${SHARE_IMAGE_EXTENSION}`;
 }

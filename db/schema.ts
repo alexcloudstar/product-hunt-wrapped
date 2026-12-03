@@ -1,6 +1,7 @@
 import { relations } from 'drizzle-orm';
 import {
   boolean,
+  index,
   integer,
   pgTable,
   text,
@@ -41,21 +42,36 @@ export const wrap_snapshots = pgTable(
   (table) => [uniqueIndex('wrap_snapshots_username_year_idx').on(table.username, table.year)],
 );
 
-export const suggestions = pgTable('suggestions', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  title: varchar('title', { length: 255 }).notNull(),
-  code: varchar('code', { length: 50 }).notNull().unique(),
-  status: varchar('status', { length: 50 }).default('RESEARCH').notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const suggestions = pgTable(
+  'suggestions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    title: varchar('title', { length: 255 }).notNull(),
+    code: varchar('code', { length: 50 }).notNull().unique(),
+    status: varchar('status', { length: 50 }).default('RESEARCH').notNull(),
+    authorHash: varchar('author_hash', { length: 64 }),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('suggestions_author_hash_created_at_idx').on(table.authorHash, table.createdAt),
+  ],
+);
 
-export const upvotes = pgTable('upvotes', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  suggestionId: uuid('suggestion_id')
-    .references(() => suggestions.id, { onDelete: 'cascade' })
-    .notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+export const upvotes = pgTable(
+  'upvotes',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    suggestionId: uuid('suggestion_id')
+      .references(() => suggestions.id, { onDelete: 'cascade' })
+      .notNull(),
+    voterHash: varchar('voter_hash', { length: 64 }),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex('upvotes_suggestion_id_voter_hash_idx').on(table.suggestionId, table.voterHash),
+    index('upvotes_voter_hash_created_at_idx').on(table.voterHash, table.createdAt),
+  ],
+);
 
 export const suggestionsRelations = relations(suggestions, ({ many }) => ({
   upvotes: many(upvotes),

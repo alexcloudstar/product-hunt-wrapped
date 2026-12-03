@@ -50,7 +50,7 @@ const UserMarquee = ({ items, reverse = false }: TUserMarqueeProps) => {
                   href={getPublicProfilePath(item)}
                   tabIndex={isCopy ? HIDDEN_TAB_INDEX : undefined}
                 >
-                  <span className='text-[#FF6154]'>@</span>
+                  <span className='text-ph'>@</span>
                   {item}
                 </Link>
               )}

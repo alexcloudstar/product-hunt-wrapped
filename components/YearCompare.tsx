@@ -26,11 +26,11 @@ const TREND_ICON: Record<Trend, LucideIcon> = {
 
 const YearCompare = ({ year, comparison }: TYearCompareProps) => (
   <div className='text-center'>
-    <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px] mb-[clamp(0.75rem,3dvh,1.25rem)]'>
+    <div className='text-ph font-black uppercase tracking-[0.4em] text-[10px] mb-[clamp(0.75rem,3dvh,1.25rem)]'>
       {KICKER_LABEL}
     </div>
     <h2 className='text-3xl font-black italic uppercase leading-none tracking-tighter'>
-      {TITLE_LABEL} <span className='text-[#FF6154]'>{comparison.previousYear}</span>
+      {TITLE_LABEL} <span className='text-ph'>{comparison.previousYear}</span>
     </h2>
     <p className={cn('mt-3 font-bold uppercase text-xs tracking-widest', COMPARE_MUTED_TEXT_CLASS)}>
       {year} vs {comparison.previousYear}

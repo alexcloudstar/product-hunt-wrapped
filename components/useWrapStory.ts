@@ -8,7 +8,17 @@ import type {
 } from '@/app/actions/getUserData';
 import { revealYear } from '@/app/actions/revealYear';
 import { useStoryNavigation } from '@/components/useStoryNavigation';
+import {
+  INITIAL_ANALYSIS_TEXT,
+  canGoBack,
+  getAnalysisSchedule,
+  getForwardAction,
+} from '@/lib/analysis-sequence';
 import { getAuthErrorMessage } from '@/lib/auth-messages';
+import {
+  getRevealFailure,
+  type RevealFailure,
+} from '@/lib/feedback-messages';
 import type { AuthErrorCode } from '@/lib/oauth';
 import { selectPersona } from '@/lib/personas';
 import {
@@ -38,17 +48,8 @@ type WrapStoryInput = {
 
 type Timer = ReturnType<typeof setTimeout>;
 
-const INITIAL_ANALYSIS_TEXT = 'Scanning API...';
-const ANALYSIS_SEQUENCE = [
-  'Analyzing Vote Velocity...',
-  'Cross-referencing Yearly Ranks...',
-  'Synthesizing Community Impact...',
-  'Identity Confirmed.',
-];
-const ANALYSIS_STEP_MS = 1200;
-const ANALYSIS_REVEAL_DELAY_MS = 1000;
-const ANALYSIS_REVEAL_AT_MS =
-  (ANALYSIS_SEQUENCE.length - 1) * ANALYSIS_STEP_MS + ANALYSIS_REVEAL_DELAY_MS;
+const REVEAL_LOG_MESSAGE = 'Reveal year failed';
+const LOAD_LOG_MESSAGE = 'Failed to load user data';
 
 const LOADING: ProfileLoad = { status: 'loading' };
 const READY: ProfileLoad = { status: 'ready' };
@@ -68,6 +69,9 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
   const [analysisText, setAnalysisText] = useState(INITIAL_ANALYSIS_TEXT);
   const [profileLoad, setProfileLoad] = useState<ProfileLoad>(LOADING);
   const [isIntroElapsed, setIsIntroElapsed] = useState(false);
+  const [revealFailure, setRevealFailure] = useState<RevealFailure | null>(
+    null
+  );
   const [submitError, setSubmitError] = useState<string | null>(
     authError ? getAuthErrorMessage(authError) : null
   );
@@ -136,15 +140,18 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     }
 
     revealRequestsRef.current.add(year);
+    setRevealFailure(null);
     try {
       const result = await revealYear(year);
       if (!result.ok) {
-        console.error('Reveal year failed', year, result.error);
+        console.error(REVEAL_LOG_MESSAGE, year, result.error);
+        setRevealFailure(getRevealFailure(result.error));
         return;
       }
       setRevealedYears(years => addRevealedYear(years, year));
     } catch (err) {
-      console.error('Reveal year failed', year, err);
+      console.error(REVEAL_LOG_MESSAGE, year, err);
+      setRevealFailure(getRevealFailure('thrown'));
     } finally {
       revealRequestsRef.current.delete(year);
     }
@@ -159,27 +166,38 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     }
     setStep(nextStep);
   };
-  const prev = () => step > 0 && setStep(s => s - 1);
+
+  const prev = () => {
+    if (canGoBack({ step, isAnalyzing: analyzing })) setStep(s => s - 1);
+  };
 
   const scheduleAnalysis = (callback: () => void, delayMs: number) => {
     analysisTimersRef.current.push(setTimeout(callback, delayMs));
   };
 
   const startAnalysis = () => {
+    clearTimers(analysisTimersRef.current);
     setAnalyzing(true);
-    ANALYSIS_SEQUENCE.forEach((text, i) => {
-      scheduleAnalysis(() => setAnalysisText(text), i * ANALYSIS_STEP_MS);
+    const { lines, revealAtMs } = getAnalysisSchedule();
+    lines.forEach(({ atMs, text }) => {
+      scheduleAnalysis(() => setAnalysisText(text), atMs);
     });
     scheduleAnalysis(() => {
       setAnalyzing(false);
       setStep(slides.indexOf(SLIDE.personaReveal));
-    }, ANALYSIS_REVEAL_AT_MS);
+    }, revealAtMs);
   };
 
   const goNext = () => {
-    if (currentSlideType === SLIDE.personaTrigger) startAnalysis();
-    else next();
+    const action = getForwardAction({
+      slideType: currentSlideType,
+      isAnalyzing: analyzing,
+    });
+    if (action === 'analyze') startAnalysis();
+    else if (action === 'next') next();
   };
+
+  const retryReveal = () => requestReveal(selectedYear);
 
   const navigation = useStoryNavigation({ goNext, prev });
 
@@ -187,6 +205,7 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     clearTimers(analysisTimersRef.current);
     setAnalyzing(false);
     setAnalysisText(INITIAL_ANALYSIS_TEXT);
+    setRevealFailure(null);
   };
 
   const startYear = (year: number) => {
@@ -228,7 +247,7 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     try {
       result = await getUserData();
     } catch (err) {
-      console.error('Failed to load user data', err);
+      console.error(LOAD_LOG_MESSAGE, err);
     }
 
     const plan = planLoadResult(result);
@@ -279,6 +298,7 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     profileLoad,
     isStoryIntroVisible,
     submitError,
+    revealFailure,
     stats,
     comparison,
     persona,
@@ -290,6 +310,7 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     startYear,
     returnToProfile,
     retryLoad,
+    retryReveal,
     markStatsRemoved,
     ...navigation,
   };

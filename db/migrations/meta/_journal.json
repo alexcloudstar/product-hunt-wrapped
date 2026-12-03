@@ -43,6 +43,13 @@
       "when": 1796286309292,
       "tag": "0005_profile_public_page",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796315043564,
+      "tag": "0006_roadmap_guard",
+      "breakpoints": true
     }
   ]
 }
