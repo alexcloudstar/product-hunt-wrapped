@@ -39,7 +39,7 @@ const BADGE_URL =
   'https://www.producthunt.com/products/product-hunt-wrapped-2025?embed=true&utm_source=badge-top-post-badge&utm_medium=badge&utm_campaign=badge-product-hunt-wrapped-2025';
 const BADGE_IMAGE_URL =
   'https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1054380&theme=light&period=daily&t=1766921891183';
-const BADGE_ALT = 'Product Hunt Wrapped 2025 - Your 2025 maker journey, visualized. | Product Hunt';
+const BADGE_ALT = 'Product Hunt Wrapped 2025 launch badge | Product Hunt';
 const BADGE_WIDTH_PX = 250;
 const BADGE_HEIGHT_PX = 54;
 

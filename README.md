@@ -1,11 +1,13 @@
 <a href="https://www.producthunt.com/products/product-hunt-wrapped-2025?embed=true&amp;utm_source=badge-top-post-badge&amp;utm_medium=badge&amp;utm_campaign=badge-product-hunt-wrapped-2025" target="_blank" rel="noopener noreferrer"><img alt="Product Hunt Wrapped 2025 - Your 2025 maker journey, visualized. | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1054380&amp;theme=light&amp;period=daily&amp;t=1766921678422"></a>
 
-# 🚀 Product Hunt Wrapped 2025
+# 🚀 Product Hunt Wrapped 2026
 
-![Product Hunt Wrapped](https://img.shields.io/badge/Product%20Hunt-Wrapped%202025-orange?style=for-the-badge&logo=producthunt)
+![Product Hunt Wrapped](https://img.shields.io/badge/Product%20Hunt-Wrapped%202026-orange?style=for-the-badge&logo=producthunt)
 ![Privacy](https://img.shields.io/badge/Privacy-Safe-blue?style=for-the-badge)
 
 **Product Hunt Wrapped** is a high-fidelity _Year in Review_ for makers. Visualize your launch velocity, vote counts, and global rankings in a beautiful, shareable **Story** format.
+
+**Wrapped is yearly.** Wrap your 2026, replay 2025 and earlier years, and see where you rank on the 2026 leaderboard. The badge above is from the 2025 launch.
 
 ---
 
