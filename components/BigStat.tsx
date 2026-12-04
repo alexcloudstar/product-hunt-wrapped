@@ -1,20 +1,33 @@
+import type { ReactNode } from 'react';
+
+import { SLIDE_GAP_CLASS, SLIDE_KICKER_CLASS, SLIDE_SPACER_CLASS } from '@/lib/styles/story-styles';
+import { getPersonaIconTileClass } from '@/lib/styles/ui-block-styles';
+import { cn } from '@/lib/utils';
+
 type TBigStatProps = {
   label: string;
   val: number | string;
   sub: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
+  children?: ReactNode;
 };
 
-const BigStat = ({ label, val, sub, icon }: TBigStatProps) => (
+const BigStat = ({ label, val, sub, icon, children }: TBigStatProps) => (
   <div className='text-center'>
-    <div className='mb-8 opacity-20 flex justify-center'>{icon}</div>
-    <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px] mb-4'>
-      {label}
+    <div className={cn(SLIDE_SPACER_CLASS, 'flex justify-center')}>
+      <span className={getPersonaIconTileClass('sm')}>{icon}</span>
     </div>
-    <div className='text-9xl font-black leading-none mb-4'>{val}</div>
-    <div className='text-white/30 font-bold uppercase text-xs tracking-widest'>
-      {sub}
+    <div className={cn(SLIDE_KICKER_CLASS, SLIDE_GAP_CLASS)}>{label}</div>
+    <div
+      className={cn(
+        'text-stat font-extrabold leading-none tracking-tighter tabular-nums',
+        SLIDE_GAP_CLASS,
+      )}
+    >
+      {val}
     </div>
+    <div className='text-sm font-bold'>{sub}</div>
+    {children}
   </div>
 );
 

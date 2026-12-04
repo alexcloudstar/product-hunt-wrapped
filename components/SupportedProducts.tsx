@@ -1,77 +1,47 @@
-import React from 'react';
-import { Heart, Zap, ShieldCheck } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Heart, ShieldCheck } from 'lucide-react';
 
-type SupportedProductsProps = {
+import BigStat from '@/components/BigStat';
+import { formatCount } from '@/lib/format-count';
+import {
+  OUTLINE_PILL_CLASS,
+  RARITY_CHIP_CLASS,
+  SLIDE_KICKER_CLASS,
+} from '@/lib/styles/story-styles';
+import { getSupportTierLabel } from '@/lib/support-tier';
+import { PERSONA_ICON_SIZE_CLASS } from '@/lib/styles/ui-block-styles';
+import { ICON_SIZE_PX } from '@/lib/styles/ui-styles';
+import { cn } from '@/lib/utils';
+
+type TSupportedProductsProps = {
   count: number;
 };
 
-const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => {
-  const getTier = (c: number) => {
-    if (c > 1000)
-      return { label: 'Legendary Hunter', color: 'text-purple-400' };
-    if (c > 500) return { label: 'Elite Supporter', color: 'text-blue-400' };
-    if (c > 100) return { label: 'Active Citizen', color: 'text-green-400' };
-    return { label: 'Growing Peer', color: 'text-white/40' };
-  };
+const KICKER_LABEL = 'Community Karma';
+const SUPPORTED_LABEL = 'Products supported (all time)';
+const IDENTITY_LABEL = 'Your Maker Identity';
+const VERIFIED_LABEL = 'Verified all-time activity';
 
-  const tier = getTier(count);
+const HEART_ICON_CLASS = cn(PERSONA_ICON_SIZE_CLASS.sm, 'fill-current');
+const IDENTITY_CLASS = 'mt-slide-section flex flex-col items-center gap-3';
+const TIER_CLASS = cn(RARITY_CHIP_CLASS, 'text-base font-extrabold');
+const VERIFIED_CLASS = cn(OUTLINE_PILL_CLASS, 'text-label font-bold');
 
-  return (
-    <div className='text-center flex flex-col items-center justify-center space-y-8'>
-      <motion.div
-        animate={{ scale: [1, 1.1, 1] }}
-        transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
-        className='relative'
-      >
-        <div className='absolute inset-0 bg-red-500/20 blur-3xl rounded-full' />
-        <div className='relative w-24 h-24 bg-white/5 border border-white/10 rounded-full flex items-center justify-center'>
-          <Heart
-            className='text-[#FF6154]'
-            size={48}
-            fill='#FF6154'
-            strokeWidth={0}
-          />
-          <Zap
-            className='absolute -top-1 -right-1 text-yellow-400'
-            size={24}
-            fill='currentColor'
-          />
-        </div>
-      </motion.div>
-
-      <div className='space-y-2'>
-        <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px]'>
-          Community Karma
-        </div>
-        <h2 className='text-7xl font-black italic uppercase leading-none tracking-tighter'>
-          {count.toLocaleString()}
-        </h2>
-        <div className='text-white/30 font-bold uppercase text-xs tracking-widest'>
-          Products Supported
-        </div>
-      </div>
-
-      <div className='flex flex-col items-center gap-4'>
-        <div className='h-[1px] w-12 bg-white/20' />
-        <div className='space-y-1'>
-          <p className='text-[10px] font-black uppercase text-white/20 tracking-widest'>
-            Your Maker Identity
-          </p>
-          <p className={`text-xl font-black italic uppercase ${tier.color}`}>
-            {tier.label}
-          </p>
-        </div>
-
-        <div className='bg-white/[0.03] border border-white/5 px-4 py-2 rounded-full flex items-center gap-2'>
-          <ShieldCheck size={14} className='text-white/20' />
-          <span className='text-[9px] font-bold text-white/40 uppercase tracking-tight'>
-            Verified 2025 Activity
-          </span>
-        </div>
-      </div>
+const SupportedProducts = ({ count }: TSupportedProductsProps) => (
+  <BigStat
+    label={KICKER_LABEL}
+    val={formatCount(count)}
+    sub={SUPPORTED_LABEL}
+    icon={<Heart className={HEART_ICON_CLASS} aria-hidden='true' />}
+  >
+    <div className={IDENTITY_CLASS}>
+      <p className={SLIDE_KICKER_CLASS}>{IDENTITY_LABEL}</p>
+      <p className={TIER_CLASS}>{getSupportTierLabel(count)}</p>
+      <p className={VERIFIED_CLASS}>
+        <ShieldCheck size={ICON_SIZE_PX.sm} aria-hidden='true' />
+        {VERIFIED_LABEL}
+      </p>
     </div>
-  );
-};
+  </BigStat>
+);
 
 export default SupportedProducts;

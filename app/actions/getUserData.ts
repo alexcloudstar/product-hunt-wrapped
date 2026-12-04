@@ -1,218 +1,67 @@
 'use server';
 
-import { db, makers_table } from '@/db';
-import { revalidatePath } from 'next/cache';
-import { getMakerByUsername } from './getMakers';
+import { getRarityYears } from '@/lib/persona-rarity';
+import { MAX_LAUNCH_PAGES } from '@/lib/ph-query';
+import type { TGetUserDataResult } from '@/lib/ph-response';
+import type { TThumbnailFetch } from '@/lib/ph-thumbnails';
+import { getLeaderboardPositions, getPersonaRarity } from '@/lib/server/leaderboard-data';
+import { endSessionIfUnauthenticated } from '@/lib/server/viewer';
+import { collectReportedWrapData, fetchThumbnails } from '@/lib/server/wrap-fetch';
+import { readLeaderboardOptOut, saveWrap, UNSAVED_WRAP } from '@/lib/server/wrap-snapshot-store';
+import { getSessionToken } from '@/lib/session';
+import { WRAP_YEAR } from '@/lib/year';
 
-export type TUserData = {
-  data: {
-    viewer: {
-      user: {
-        name: string;
-        profileImage: string;
-        twitterUsername: string;
-        url: string;
-        username: string;
-        websiteUrl: string;
-        madePosts: {
-          totalCount: number;
-          nodes: Array<{
-            commentsCount: number;
-            createdAt: string;
-            dailyRank: number | null;
-            description: string;
-            featuredAt: string | null;
-            id: string;
-            isCollected: boolean;
-            isVoted: boolean;
-            monthlyRank: number | null;
-            name: string;
-            reviewsCount: number;
-            reviewsRating: number;
-            scheduledAt: string;
-            slug: string;
-            tagline: string;
-            url: string;
-            userId: string;
-            votesCount: number;
-            website: string;
-            weeklyRank: number | null;
-            yearlyRank: number | null;
-            makers: Array<{
-              coverImage: string;
-              createdAt: string;
-              headline: string;
-              id: string;
-              isFollowing: boolean;
-              isMaker: boolean;
-              isViewer: boolean;
-              name: string;
-              profileImage: string;
-              twitterUsername: string;
-              url: string;
-              username: string;
-              websiteUrl: string;
-              madePosts: {
-                totalCount: number;
-                nodes: Array<{
-                  commentsCount: number;
-                  createdAt: string;
-                  dailyRank: number | null;
-                  description: string;
-                  featuredAt: string | null;
-                  id: string;
-                  isCollected: boolean;
-                  isVoted: boolean;
-                  monthlyRank: number | null;
-                  name: string;
-                  reviewsCount: number;
-                  reviewsRating: number;
-                  scheduledAt: string;
-                  slug: string;
-                  tagline: string;
-                  url: string;
-                  userId: string;
-                  votesCount: number;
-                  website: string;
-                  weeklyRank: number | null;
-                  yearlyRank: number | null;
-                }>;
-              };
-            }>;
-          }>;
-        };
-        submittedPosts: {
-          totalCount: number;
-        };
-        isMaker: boolean;
-        createdAt: string;
-        votedPosts: {
-          totalCount: number;
-        };
-      };
-    };
-    topics: {
-      totalCount: number;
-    };
-  };
-};
+export type {
+  TGetUserDataResult,
+  TGetUserDataError,
+  TWrapAccount,
+  TWrapData,
+  TWrapProfile,
+} from '@/lib/ph-response';
+export type { TLaunch } from '@/lib/year-stats';
 
-export const getUserData = async (token: string) => {
-  const baseUrl = 'https://api.producthunt.com/v2/api/graphql';
+const SKIPPED_THUMBNAIL_FETCH: TThumbnailFetch = { thumbnails: {}, isFetchOk: false };
 
-  const query = `query User {
-    viewer {
-        user {
-            name
-            profileImage
-            twitterUsername
-            url
-            username
-            websiteUrl
-            madePosts {
-                totalCount
-                nodes {
-                    commentsCount
-                    createdAt
-                    dailyRank
-                    description
-                    featuredAt
-                    id
-                    isCollected
-                    isVoted
-                    monthlyRank
-                    name
-                    reviewsCount
-                    reviewsRating
-                    scheduledAt
-                    slug
-                    tagline
-                    url
-                    userId
-                    votesCount
-                    website
-                    weeklyRank
-                    yearlyRank
-                    makers {
-                        coverImage
-                        createdAt
-                        headline
-                        id
-                        isFollowing
-                        isMaker
-                        isViewer
-                        name
-                        profileImage
-                        twitterUsername
-                        url
-                        username
-                        websiteUrl
-                        madePosts {
-                            totalCount
-                            nodes {
-                                commentsCount
-                                createdAt
-                                dailyRank
-                                description
-                                featuredAt
-                                id
-                                isCollected
-                                isVoted
-                                monthlyRank
-                                name
-                                reviewsCount
-                                reviewsRating
-                                scheduledAt
-                                slug
-                                tagline
-                                url
-                                userId
-                                votesCount
-                                website
-                                weeklyRank
-                                yearlyRank
-                            }
-                        }
-                    }
-                }
-            }
-            submittedPosts {
-                totalCount
-            }
-            isMaker
-            createdAt
-            votedPosts {
-                totalCount
-            }
-        }
-    }
-}
-`;
+export const getUserData = async (): Promise<TGetUserDataResult> => {
+  const token = await getSessionToken();
 
-  const response = await fetch(baseUrl, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
+  if (token === null) {
+    return { ok: false, error: 'unauthenticated' };
+  }
+
+  const { result, reportedLaunchCount } = await collectReportedWrapData(token);
+
+  if (!result.ok) {
+    await endSessionIfUnauthenticated(result.error);
+    return result;
+  }
+
+  const { profile, launches, isTruncated } = result.data;
+
+  const hasOptedOut = await readLeaderboardOptOut(profile.username);
+  const thumbnailFetch =
+    hasOptedOut === true ? SKIPPED_THUMBNAIL_FETCH : await fetchThumbnails(token, launches);
+  const { account, rankedRows } =
+    hasOptedOut === null
+      ? UNSAVED_WRAP
+      : await saveWrap(result.data, thumbnailFetch, hasOptedOut, reportedLaunchCount);
+  const [leaderboardPositions, personaRarity] = await Promise.all([
+    getLeaderboardPositions(rankedRows),
+    getPersonaRarity(getRarityYears(launches, WRAP_YEAR)),
+  ]);
+
+  if (isTruncated) {
+    console.error('Wrap launches truncated at page cap', profile.username, MAX_LAUNCH_PAGES);
+  }
+
+  return {
+    ok: true,
+    data: result.data,
+    account: {
+      ...account,
+      thumbnails: thumbnailFetch.thumbnails,
+      leaderboardPositions,
+      personaRarity,
     },
-    body: JSON.stringify({ query }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Error fetching data: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-
-  const exists = await getMakerByUsername(data.data.viewer.user.username);
-
-  if (!exists.length) {
-    await db.insert(makers_table).values({
-      username: data.data.viewer.user.username,
-    });
-
-    revalidatePath('/');
-  }
-
-  return data;
+  };
 };

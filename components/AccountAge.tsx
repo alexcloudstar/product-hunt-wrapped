@@ -1,75 +1,62 @@
-import React from 'react';
-import { Calendar, Award } from 'lucide-react';
+import { Award, Calendar } from 'lucide-react';
 
-type AccountAgeProps = {
+import Card from '@/components/ui/Card';
+import StatGrid from '@/components/ui/StatGrid';
+import { getAccountAge, getAccountAgeHighlight } from '@/lib/account-age';
+import {
+  HIGHLIGHT_CLASS,
+  PAGE_KICKER_CLASS,
+  SLIDE_GAP_CLASS,
+  SLIDE_SPACER_CLASS,
+  SLIDE_TITLE_CLASS,
+  SOLID_PILL_CLASS,
+} from '@/lib/styles/story-styles';
+import { PERSONA_ICON_SIZE_CLASS, getPersonaIconTileClass } from '@/lib/styles/ui-block-styles';
+import { ICON_SIZE_PX } from '@/lib/styles/ui-styles';
+import { cn } from '@/lib/utils';
+
+type TAccountAgeProps = {
   createdAt: string;
 };
 
-function getAccountAgeStats(createdAt: string) {
-  const created = new Date(createdAt);
-  const now = new Date();
-  const diff = now.getTime() - created.getTime();
+const KICKER_LABEL = 'The Beginning';
+const MEMBER_SINCE_LABEL = 'Member Since';
+const VETERAN_LABEL = 'Community Veteran';
 
-  const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+const ICON_ROW_CLASS = cn(SLIDE_SPACER_CLASS, 'flex justify-center');
+const KICKER_CLASS = cn(PAGE_KICKER_CLASS, SLIDE_GAP_CLASS);
+const TITLE_CLASS = cn(SLIDE_TITLE_CLASS, 'text-4xl leading-tight');
+const MEMBER_CARD_CLASS = 'mt-slide-section p-card-pad text-left';
+const VETERAN_ROW_CLASS = 'mt-slide-gap flex justify-center';
 
-  const formatter = new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    year: 'numeric',
-    day: 'numeric',
-  });
-
-  return {
-    years,
-    totalDays: days,
-    joinedDate: formatter.format(created),
-    isVeteran: years >= 3,
-  };
-}
-
-const AccountAge: React.FC<AccountAgeProps> = ({ createdAt }) => {
-  const { years, totalDays, joinedDate, isVeteran } =
-    getAccountAgeStats(createdAt);
+const AccountAge = ({ createdAt }: TAccountAgeProps) => {
+  const age = getAccountAge(createdAt);
+  const { lead, highlight, rest } = getAccountAgeHighlight(age);
 
   return (
-    <div className='text-center flex flex-col items-center justify-center space-y-6'>
-      <div className='relative'>
-        <div className='absolute inset-0 bg-[#FF6154]/20 blur-2xl rounded-full' />
-        <div className='relative w-20 h-20 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-center rotate-3'>
-          <Calendar className='text-[#FF6154]' size={40} strokeWidth={2.5} />
-        </div>
+    <div className='text-center'>
+      <div className={ICON_ROW_CLASS}>
+        <span className={getPersonaIconTileClass('sm')}>
+          <Calendar className={PERSONA_ICON_SIZE_CLASS.sm} aria-hidden='true' />
+        </span>
       </div>
+      <div className={KICKER_CLASS}>{KICKER_LABEL}</div>
+      <h2 className={TITLE_CLASS}>
+        {lead && `${lead} `}
+        <span className={HIGHLIGHT_CLASS}>{highlight}</span> <br />
+        {rest}
+      </h2>
 
-      <div className='space-y-2'>
-        <div className='text-[#FF6154] font-black uppercase tracking-[0.4em] text-[10px] opacity-80'>
-          The Beginning
-        </div>
+      <Card className={MEMBER_CARD_CLASS}>
+        <StatGrid stats={[{ label: MEMBER_SINCE_LABEL, value: age.joinedDate }]} />
+      </Card>
 
-        <h2 className='text-4xl font-black italic uppercase leading-none tracking-tighter'>
-          {years > 0 ? (
-            <>
-              A <span className='text-[#FF6154]'>{years} Year</span> <br />
-              Journey
-            </>
-          ) : (
-            <>
-              <span className='text-[#FF6154]'>{totalDays} Days</span> <br />
-              of Shipping
-            </>
-          )}
-        </h2>
-      </div>
-
-      <div className='bg-white/5 border border-white/10 px-6 py-4 rounded-2xl backdrop-blur-md'>
-        <p className='text-white/40 text-[10px] font-bold uppercase tracking-widest mb-1'>
-          Member Since
-        </p>
-        <p className='text-lg font-black italic uppercase'>{joinedDate}</p>
-      </div>
-
-      {isVeteran && (
-        <div className='flex items-center gap-2 text-yellow-500 font-black uppercase text-[9px] tracking-[0.2em] animate-pulse'>
-          <Award size={14} /> Community Veteran
+      {age.isVeteran && (
+        <div className={VETERAN_ROW_CLASS}>
+          <span className={SOLID_PILL_CLASS}>
+            <Award size={ICON_SIZE_PX.sm} aria-hidden='true' />
+            {VETERAN_LABEL}
+          </span>
         </div>
       )}
     </div>

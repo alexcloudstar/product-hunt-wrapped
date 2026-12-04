@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { buildLaunch } from '@/test-support/test-fixtures';
+
+import { getProfileView, hasVisiblePublicYear, shouldShowYearTabs } from './profile-view';
+
+const CURRENT_YEAR = 2026;
+const PAST_YEAR = 2025;
+const THUMBNAIL_URL = 'https://example.com/logo.png';
+
+const twoYearLaunches = [
+  buildLaunch({ id: 'now', featuredAt: '2026-04-10T12:00:00Z', votesCount: 50 }),
+  buildLaunch({
+    id: 'past',
+    featuredAt: '2025-06-15T12:00:00Z',
+    votesCount: 900,
+    commentsCount: 40,
+    dailyRank: 1,
+    yearlyRank: 1500,
+  }),
+];
+
+describe('getProfileView', () => {
+  it('gives one teased current-year card with no persona when there are no launches', () => {
+    const view = getProfileView({
+      launches: [],
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [],
+    });
+
+    assert.equal(view.length, 1);
+    assert.equal(view[0].summary.year, CURRENT_YEAR);
+    assert.equal(view[0].summary.launches, 0);
+    assert.equal(view[0].isCurrentYear, true);
+    assert.equal(view[0].isTeased, true);
+    assert.equal(view[0].persona, null);
+  });
+
+  it('lists the teased current year first, then past years with their persona', () => {
+    const view = getProfileView({
+      launches: twoYearLaunches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: { past: THUMBNAIL_URL },
+      revealedYears: [],
+    });
+
+    assert.deepEqual(
+      view.map(model => model.summary.year),
+      [CURRENT_YEAR, PAST_YEAR],
+    );
+    assert.equal(view[0].isTeased, true);
+    assert.equal(view[0].persona, null);
+    assert.equal(view[1].isCurrentYear, false);
+    assert.equal(view[1].isTeased, false);
+    assert.equal(view[1].persona?.key, 'CHAMPION');
+    assert.equal(view[1].summary.upvotes, 900);
+    assert.equal(view[1].summary.bestLaunchThumbnailUrl, THUMBNAIL_URL);
+  });
+
+  it('reveals the current year once it is in revealedYears', () => {
+    const view = getProfileView({
+      launches: twoYearLaunches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [CURRENT_YEAR],
+    });
+
+    assert.equal(view[0].isCurrentYear, true);
+    assert.equal(view[0].isTeased, false);
+    assert.notEqual(view[0].persona, null);
+  });
+
+  it('compares a year to the year before it when that year had launches', () => {
+    const view = getProfileView({
+      launches: twoYearLaunches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [CURRENT_YEAR],
+    });
+
+    assert.equal(view[0].comparison?.previousYear, PAST_YEAR);
+    assert.equal(view[0].comparison?.upvotes.trend, 'down');
+    assert.equal(view[1].comparison, null);
+  });
+
+  it('has no comparison on a teased current year', () => {
+    const view = getProfileView({
+      launches: twoYearLaunches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [],
+    });
+
+    assert.equal(view[0].isTeased, true);
+    assert.equal(view[0].comparison, null);
+  });
+
+  it('has no comparison when the year before had no launches', () => {
+    const view = getProfileView({
+      launches: [
+        buildLaunch({ id: 'old', featuredAt: '2023-06-15T12:00:00Z' }),
+        ...twoYearLaunches,
+      ],
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [CURRENT_YEAR],
+    });
+
+    assert.equal(view[1].summary.year, PAST_YEAR);
+    assert.equal(view[1].comparison, null);
+    assert.equal(view[2].comparison, null);
+  });
+
+  it('uses a null thumbnail when the best launch has none', () => {
+    const view = getProfileView({
+      launches: twoYearLaunches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: { past: null },
+      revealedYears: [],
+    });
+
+    assert.equal(view[0].summary.bestLaunchThumbnailUrl, null);
+    assert.equal(view[1].summary.bestLaunchThumbnailUrl, null);
+  });
+});
+
+describe('getProfileView launch rows', () => {
+  const launches = [
+    buildLaunch({ id: 'low', featuredAt: '2025-03-01T12:00:00Z', votesCount: 10, dailyRank: 5 }),
+    buildLaunch({ id: 'top', featuredAt: '2025-06-15T12:00:00Z', votesCount: 900, dailyRank: 1 }),
+    buildLaunch({ id: 'now', featuredAt: '2026-04-10T12:00:00Z', votesCount: 50 }),
+  ];
+
+  it('gives each past year its launches in card order', () => {
+    const view = getProfileView({
+      launches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [],
+    });
+    const pastModel = view[1];
+
+    assert.deepEqual(
+      pastModel.launchRows?.map(row => row.id),
+      ['top', 'low'],
+    );
+    assert.equal(
+      pastModel.launchRows?.reduce((total, row) => total + row.upvotes, 0),
+      pastModel.summary.upvotes,
+    );
+  });
+
+  it('gives no rows to a teased current year', () => {
+    const view = getProfileView({
+      launches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [],
+    });
+
+    assert.deepEqual(view[0].launchRows, []);
+  });
+
+  it('gives rows to the current year once it is revealed', () => {
+    const view = getProfileView({
+      launches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [CURRENT_YEAR],
+    });
+
+    assert.deepEqual(
+      view[0].launchRows?.map(row => row.id),
+      ['now'],
+    );
+  });
+
+  it('gives no rows to a year with no launches', () => {
+    const view = getProfileView({
+      launches: [],
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [CURRENT_YEAR],
+    });
+
+    assert.deepEqual(view[0].launchRows, []);
+  });
+});
+
+describe('hasVisiblePublicYear', () => {
+  const teasedOnly = getProfileView({
+    launches: [],
+    currentYear: CURRENT_YEAR,
+    thumbnails: {},
+    revealedYears: [],
+  });
+
+  it('is false when the only card is a teased current year', () => {
+    assert.equal(hasVisiblePublicYear(teasedOnly, []), false);
+  });
+
+  it('is true once the current year is revealed', () => {
+    assert.equal(hasVisiblePublicYear(teasedOnly, [CURRENT_YEAR]), true);
+  });
+
+  it('is true when any past year card exists', () => {
+    const view = getProfileView({
+      launches: twoYearLaunches,
+      currentYear: CURRENT_YEAR,
+      thumbnails: {},
+      revealedYears: [],
+    });
+    assert.equal(hasVisiblePublicYear(view, []), true);
+  });
+});
+
+describe('shouldShowYearTabs', () => {
+  it('hides the tab row when there is nothing to switch between', () => {
+    assert.equal(shouldShowYearTabs(0), false);
+    assert.equal(shouldShowYearTabs(1), false);
+  });
+
+  it('shows the tab row once there are two or more years', () => {
+    assert.equal(shouldShowYearTabs(2), true);
+    assert.equal(shouldShowYearTabs(5), true);
+  });
+});
