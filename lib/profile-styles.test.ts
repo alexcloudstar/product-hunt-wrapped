@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { findLegacyClasses } from './legacy-classes';
 import * as profileStyles from './profile-styles';
 import {
+  AVATAR_IMAGE_CLASS,
   AVATAR_PLACEHOLDER_CLASS,
   ERROR_TEXT_CLASS,
   PERSONA_RING_CLASS,
@@ -89,4 +90,10 @@ test('the winner and current-year ring uses the persona ink so it reads at 3:1',
   assert.ok(classes.includes('ring-2'));
   assert.ok(classes.includes('ring-persona-ink'));
   assert.ok(!classes.includes('ring-persona'));
+});
+
+test('an avatar photo is cropped to fill its circle instead of stretched', () => {
+  const classes = toClasses(AVATAR_IMAGE_CLASS);
+  assert.ok(classes.includes('rounded-full'));
+  assert.ok(classes.includes('object-cover'));
 });

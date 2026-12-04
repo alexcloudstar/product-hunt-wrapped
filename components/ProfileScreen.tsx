@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
 import ProfileIdentity from '@/components/ProfileIdentity';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
+import LabelWithArrow from '@/components/ui/LabelWithArrow';
 import YearsPanel from '@/components/YearsPanel';
 import { getPersonaDataProps } from '@/lib/persona-theme';
 import { PROFILE_PAGE_CLASS } from '@/lib/profile-styles';
@@ -12,6 +13,7 @@ import {
   getProfileView,
   getPublicLinkPath,
   getReplayYearLabel,
+  getUnlockedYears,
   getWrapYearLabel,
   type YearCardModel,
 } from '@/lib/profile-view';
@@ -48,6 +50,7 @@ const ProfileScreen = ({
   const [selectedYear, setSelectedYear] = useState(initialYear);
   const launches = wrapData?.launches;
   const thumbnails = account?.thumbnails;
+  const savedRevealedYears = account?.revealedYears;
   const models = useMemo(
     () =>
       launches && thumbnails
@@ -55,10 +58,10 @@ const ProfileScreen = ({
             launches,
             currentYear: WRAP_YEAR,
             thumbnails,
-            revealedYears: finishedYears,
+            revealedYears: getUnlockedYears(finishedYears, savedRevealedYears ?? []),
           })
         : [],
-    [launches, thumbnails, finishedYears]
+    [launches, thumbnails, finishedYears, savedRevealedYears]
   );
 
   const renderYearButton = (
@@ -75,7 +78,11 @@ const ProfileScreen = ({
         MAIN_ACTION_WIDTH_CLASS
       )}
     >
-      {isTeased ? getWrapYearLabel(year) : getReplayYearLabel(year)}
+      {isTeased ? (
+        <LabelWithArrow label={getWrapYearLabel(year)} />
+      ) : (
+        getReplayYearLabel(year)
+      )}
     </button>
   );
 

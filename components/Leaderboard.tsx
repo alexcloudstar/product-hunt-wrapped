@@ -3,6 +3,7 @@ import Link from 'next/link';
 import LeaderboardFilters from '@/components/LeaderboardFilters';
 import LeaderboardRow from '@/components/LeaderboardRow';
 import Card from '@/components/ui/Card';
+import LabelWithArrow from '@/components/ui/LabelWithArrow';
 import WrappedMark from '@/components/ui/WrappedMark';
 import { formatCount } from '@/lib/format-count';
 import {
@@ -71,7 +72,7 @@ const Leaderboard = ({
       </p>
       {isYearEmpty ? (
         <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'w-full sm:w-auto')}>
-          {WRAP_YOUR_OWN_LABEL}
+          <LabelWithArrow label={WRAP_YOUR_OWN_LABEL} />
         </Link>
       ) : (
         <Link
@@ -96,10 +97,10 @@ const Leaderboard = ({
     <main
       className={cn(
         PUBLIC_SCREEN_CLASS,
-        'select-text px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] lg:px-10 lg:py-9'
+        'select-text px-5 pt-6 pb-safe-bottom-loose lg:px-10 lg:py-9'
       )}
     >
-      <div className='mx-auto flex w-full max-w-md flex-col gap-6 lg:grid lg:max-w-5xl lg:grid-cols-[240px_1fr] lg:items-start lg:gap-11'>
+      <div className='mx-auto flex w-full max-w-md flex-col gap-6 lg:grid lg:max-w-5xl lg:grid-cols-sidebar lg:items-start lg:gap-11'>
         <aside className='flex min-w-0 flex-col gap-6 lg:sticky lg:top-9'>
           <header className='flex flex-col gap-4'>
             <Link href={HOME_PATH} className={HOME_LINK_CLASS}>
@@ -120,7 +121,7 @@ const Leaderboard = ({
           />
 
           <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'hidden self-start lg:inline-flex')}>
-            {WRAP_YOUR_OWN_LABEL}
+            <LabelWithArrow label={WRAP_YOUR_OWN_LABEL} />
           </Link>
         </aside>
 
@@ -131,7 +132,7 @@ const Leaderboard = ({
           )}
           {!isYearEmpty && (
             <Link href={HOME_PATH} className={cn(PRIMARY_BUTTON_CLASS, 'w-full sm:w-auto sm:self-start lg:hidden')}>
-              {WRAP_YOUR_OWN_LABEL}
+              <LabelWithArrow label={WRAP_YOUR_OWN_LABEL} />
             </Link>
           )}
         </section>

@@ -6,12 +6,14 @@ import { useState } from 'react';
 
 import CompareWithFriend from '@/components/CompareWithFriend';
 import PublicShareActions from '@/components/PublicShareActions';
+import LabelWithArrow from '@/components/ui/LabelWithArrow';
 import WrappedMark from '@/components/ui/WrappedMark';
 import YearsPanel from '@/components/YearsPanel';
 import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
 import { getPersonaDataProps } from '@/lib/persona-theme';
 import { selectPersona } from '@/lib/personas';
 import {
+  AVATAR_IMAGE_CLASS,
   AVATAR_PLACEHOLDER_CLASS,
   PROFILE_PAGE_CLASS,
   SECONDARY_TEXT_CLASS,
@@ -45,7 +47,7 @@ type TPublicProfileProps = {
 };
 
 const LEADERBOARD_LABEL = 'Leaderboard';
-const IDENTITY_LINE_CLASS = cn('mt-0.5 text-[11px] font-bold lg:text-xs', SECONDARY_TEXT_CLASS);
+const IDENTITY_LINE_CLASS = cn('mt-0.5 text-label font-bold lg:text-xs', SECONDARY_TEXT_CLASS);
 
 const toYearCardModel = (summary: YearSummary): YearCardModel => ({
   summary,
@@ -85,13 +87,13 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
                   width={AVATAR_SIZE}
                   height={AVATAR_SIZE}
                   unoptimized
-                  className='size-12 shrink-0 rounded-full lg:size-16'
+                  className={cn(AVATAR_IMAGE_CLASS, 'size-12 lg:size-16')}
                 />
               ) : (
                 <div className={cn(AVATAR_PLACEHOLDER_CLASS, 'size-12 lg:size-16')} />
               )}
               <div className='min-w-0'>
-                <h1 className='truncate text-base font-black lg:text-[22px]'>
+                <h1 className='truncate text-base font-black lg:text-heading'>
                   {displayName}
                 </h1>
                 {name && <p className={IDENTITY_LINE_CLASS}>@{username}</p>}
@@ -116,7 +118,7 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
                 'lg:self-start'
               )}
             >
-              {WRAP_YOUR_OWN_LABEL}
+              <LabelWithArrow label={WRAP_YOUR_OWN_LABEL} />
             </Link>
             <PublicShareActions text={shareText} url={shareUrl} />
             <CompareWithFriend username={username} />

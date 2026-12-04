@@ -19,7 +19,7 @@ const RevealStatus = ({
   <div
     role='status'
     className={cn(
-      'text-center text-[11px] font-bold',
+      'text-center text-label font-bold',
       PAGE_MUTED_TEXT_CLASS,
       failure === null && 'sr-only',
       className

@@ -6,7 +6,10 @@ import {
   PROFILE_LAYOUT_CLASS,
   PROFILE_LINKS_CLASS,
   PROFILE_SIDEBAR_CLASS,
+  PUBLIC_SHARE_ROW_CLASS,
+  PUBLIC_SHARE_STATUS_CLASS,
   STAT_GRID_CLASS,
+  WRAP_YOUR_OWN_LABEL,
 } from './profile-ui';
 
 const toClasses = (value: string): string[] => value.split(' ');
@@ -66,5 +69,18 @@ describe('profile layout classes', () => {
       MAIN_ACTION_WIDTH_CLASS,
     ].flatMap(toClasses);
     assert.ok(!all.includes('min-h-11'));
+  });
+});
+
+describe('public share actions alignment', () => {
+  it('aligns the chip row and its status line with the other actions', () => {
+    assert.ok(toClasses(PUBLIC_SHARE_ROW_CLASS).includes('lg:justify-start'));
+    assert.ok(toClasses(PUBLIC_SHARE_STATUS_CLASS).includes('lg:text-left'));
+  });
+});
+
+describe('wrap your own label', () => {
+  it('carries the text only, the arrow is an icon', () => {
+    assert.equal(WRAP_YOUR_OWN_LABEL, 'Wrap your own year');
   });
 });

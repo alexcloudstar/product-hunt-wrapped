@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 
 import {
   FOCUS_RING_CLASS,
-  NUMBER_INPUT_CLASS,
   SHOW_ON_FOCUS_CLASS,
   TEXT_LINK_CLASS,
   getButtonClass,
@@ -18,7 +17,6 @@ const toClasses = (value: string): string[] => value.split(' ');
 
 const ALL_STYLE_STRINGS = [
   FOCUS_RING_CLASS,
-  NUMBER_INPUT_CLASS,
   SHOW_ON_FOCUS_CLASS,
   TEXT_LINK_CLASS,
   ...BUTTON_VARIANTS.map((variant) => getButtonClass(variant)),
@@ -85,17 +83,6 @@ test('text links use the persona ink at readable strength', () => {
   const classes = toClasses(TEXT_LINK_CLASS);
   assert.ok(classes.includes('text-persona-ink/70'));
   assert.ok(classes.includes('hover:text-persona-ink'));
-});
-
-test('number inputs match the button height, show a focus ring and use persona ink', () => {
-  const classes = toClasses(NUMBER_INPUT_CLASS);
-  assert.ok(classes.includes('h-10'));
-  assert.ok(classes.includes('lg:h-9'));
-  for (const focusClass of toClasses(FOCUS_RING_CLASS)) {
-    assert.ok(classes.includes(focusClass), focusClass);
-  }
-  assert.ok(classes.includes('text-persona-ink'));
-  assert.ok(classes.includes('placeholder:text-persona-ink/50'));
 });
 
 test('show-on-focus controls stay hidden until a keyboard user reaches them', () => {

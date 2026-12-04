@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import LabelWithArrow from '@/components/ui/LabelWithArrow';
 import WrappedMark from '@/components/ui/WrappedMark';
 import { PROFILE_PAGE_CLASS } from '@/lib/profile-styles';
 import { HOME_PATH, MAIN_ACTION_WIDTH_CLASS, WRAP_YOUR_OWN_LABEL } from '@/lib/profile-ui';
@@ -29,7 +30,7 @@ const CompareShell = ({ heading, children }: TCompareShellProps) => (
         href={HOME_PATH}
         className={cn(getButtonClass('primary'), MAIN_ACTION_WIDTH_CLASS, 'lg:self-start')}
       >
-        {WRAP_YOUR_OWN_LABEL}
+        <LabelWithArrow label={WRAP_YOUR_OWN_LABEL} />
       </Link>
     </div>
   </main>

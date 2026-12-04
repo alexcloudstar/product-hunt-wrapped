@@ -103,7 +103,7 @@ Input is a `YearSummary`. Checked top to bottom, first match wins. Thresholds ar
 - **Identity:** PH profile photo, name, @username, headline, "View on Product Hunt" link (`https://www.producthunt.com/@username`), the public page link, Sign out, Remove my stats.
 - **Phone (below `lg`, 1024 px): year tabs, one big card** (mockup B). Pill tabs pick the year.
 - **Laptop and desktop (`lg` and up): stacked cards** (mockup A). Profile column on the left (240 px), current year as a wide card on top, past years in a 2-column grid below.
-- **Current-year card before wrapping:** shows launches so far, hides upvotes, best day and persona as "?", button "Wrap your {year} →". After the maker reaches the final card in this session, it shows full stats. Not persisted; a later visit teases again.
+- **Current-year card before wrapping:** shows launches so far, hides upvotes, best day and persona as "?", button "Wrap your {year} →". After the maker reaches the final card in this session, it shows full stats. The tease lifts for good once `revealed_at` is set for that year: later visits show full stats, the persona and "Replay {year}", matching the public page.
 - **Past-year card:** year, best launch logo, persona and its line, launches, upvotes, best day (phone tab card shows all six stats), "Replay {year}".
 - Mockups: `.superpowers/brainstorm/5061-1796282984/content/profile-layout.html` (phone) and `profile-desktop.html` (desktop).
 

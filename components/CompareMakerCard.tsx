@@ -6,6 +6,7 @@ import { toHandle, type CompareSide, type CompareStatRow } from '@/lib/compare';
 import { getPersonaDataProps } from '@/lib/persona-theme';
 import type { Persona } from '@/lib/personas';
 import {
+  AVATAR_IMAGE_CLASS,
   AVATAR_PLACEHOLDER_CLASS,
   PERSONA_RING_CLASS,
   SECONDARY_TEXT_CLASS,
@@ -50,12 +51,12 @@ const CompareMakerCard = ({
             width={AVATAR_SIZE}
             height={AVATAR_SIZE}
             unoptimized
-            className='size-12 shrink-0 rounded-full lg:size-14'
+            className={cn(AVATAR_IMAGE_CLASS, 'size-12 lg:size-14')}
           />
         ) : (
           <div className={cn(AVATAR_PLACEHOLDER_CLASS, 'size-12 lg:size-14')} />
         )}
-        <h2 className='min-w-0 truncate text-lg font-black lg:text-[22px]'>{handle}</h2>
+        <h2 className='min-w-0 truncate text-lg font-black lg:text-heading'>{handle}</h2>
       </div>
 
       <div className='mt-5'>

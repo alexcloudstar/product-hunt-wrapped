@@ -7,7 +7,9 @@ import StatGrid from '@/components/ui/StatGrid';
 import WrappedMark from '@/components/ui/WrappedMark';
 import {
   SHARE_CARD_BODY_CLASS,
+  SHARE_CARD_FOOTER_CLASS,
   SHARE_CARD_FRAME_CLASS,
+  SHARE_CARD_LINK_CLASS,
   SHARE_CARD_MUTED_CLASS,
 } from '@/lib/final-card-styles';
 import { getPersonaDataProps } from '@/lib/persona-theme';
@@ -25,7 +27,7 @@ type TShareCardProps = {
 };
 
 const AVATAR_SIZE = 44;
-const AVATAR_CLASS = 'size-11 shrink-0 rounded-full';
+const AVATAR_CLASS = 'size-11 shrink-0 rounded-full object-cover';
 const HANDLE_SEPARATOR = '·';
 const CARD_LABEL_BRAND = 'Product Hunt Wrapped';
 
@@ -76,9 +78,9 @@ const ShareCard = ({ model, name, persona, avatarUrl, ref }: TShareCardProps) =>
 
         <StatGrid stats={rows} />
 
-        <footer className='flex items-center justify-between gap-3'>
+        <footer className={SHARE_CARD_FOOTER_CLASS}>
           <WrappedMark year={year} />
-          <p className={cn(SHARE_CARD_MUTED_CLASS, 'min-w-0 truncate text-[10px]')}>{linkLabel}</p>
+          <p className={SHARE_CARD_LINK_CLASS}>{linkLabel}</p>
         </footer>
       </Card>
     </article>

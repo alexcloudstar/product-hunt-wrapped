@@ -13,7 +13,6 @@ import {
   FINAL_CARD_LEAD_VARIANT,
   FINAL_CARD_SECTION_GAP_CLASS,
   FINAL_CARD_SUPPORT_VARIANT,
-  FINAL_CARD_WIDTH_CLASS,
   SHARE_CHIP_CLASS,
   getFinalCardButtonClass,
 } from '@/lib/final-card-styles';
@@ -23,7 +22,6 @@ import {
   getShareSheetText,
   type ShareCardModel,
 } from '@/lib/share';
-import { cn } from '@/lib/utils';
 
 type TShareActionsProps = {
   model: ShareCardModel;
@@ -168,7 +166,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
       <ShareIntentLinks
         text={getIntentText(model)}
         url={model.linkUrl}
-        className={cn(FINAL_CARD_WIDTH_CLASS, FINAL_CARD_SECTION_GAP_CLASS)}
+        className={FINAL_CARD_SECTION_GAP_CLASS}
       >
         {canShareFiles && (
           <button
@@ -183,13 +181,13 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
       </ShareIntentLinks>
       <ShareStatus
         message={shareMessage}
-        className={cn(FINAL_CARD_WIDTH_CLASS, FINAL_CARD_SECTION_GAP_CLASS)}
+        className={FINAL_CARD_SECTION_GAP_CLASS}
       />
       {isManualCopyVisible && (
         <ManualCopyField
           label={LABELS.manualCopy}
           text={resultText}
-          className={cn(FINAL_CARD_WIDTH_CLASS, FINAL_CARD_SECTION_GAP_CLASS)}
+          className={FINAL_CARD_SECTION_GAP_CLASS}
         />
       )}
     </>

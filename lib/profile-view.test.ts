@@ -386,7 +386,7 @@ describe('profile links and labels', () => {
   });
 
   it('labels the wrap and replay buttons with the year', () => {
-    assert.equal(getWrapYearLabel(CURRENT_YEAR), 'Wrap your 2026 →');
+    assert.equal(getWrapYearLabel(CURRENT_YEAR), 'Wrap your 2026');
     assert.equal(getReplayYearLabel(PAST_YEAR), 'Replay 2025');
   });
 });

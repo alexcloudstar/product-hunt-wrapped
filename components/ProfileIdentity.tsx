@@ -5,7 +5,11 @@ import type { WrapProfile } from '@/app/actions/getUserData';
 import AccountActions from '@/components/AccountActions';
 import CompareWithFriend from '@/components/CompareWithFriend';
 import { LEADERBOARD_PATH } from '@/lib/leaderboard-links';
-import { AVATAR_PLACEHOLDER_CLASS, SECONDARY_TEXT_CLASS } from '@/lib/profile-styles';
+import {
+  AVATAR_IMAGE_CLASS,
+  AVATAR_PLACEHOLDER_CLASS,
+  SECONDARY_TEXT_CLASS,
+} from '@/lib/profile-styles';
 import {
   AVATAR_SIZE,
   PROFILE_LINKS_CLASS,
@@ -46,16 +50,16 @@ const ProfileIdentity = ({
             width={AVATAR_SIZE}
             height={AVATAR_SIZE}
             unoptimized
-            className='size-12 shrink-0 rounded-full lg:size-16'
+            className={cn(AVATAR_IMAGE_CLASS, 'size-12 lg:size-16')}
           />
         ) : (
           <div className={cn(AVATAR_PLACEHOLDER_CLASS, 'size-12 lg:size-16')} />
         )}
         <div className='min-w-0'>
-          <h1 className='truncate text-base font-black lg:text-[22px]'>
+          <h1 className='truncate text-base font-black lg:text-heading'>
             {name}
           </h1>
-          <p className={cn('mt-0.5 text-[11px] font-bold lg:text-xs', SECONDARY_TEXT_CLASS)}>
+          <p className={cn('mt-0.5 text-label font-bold lg:text-xs', SECONDARY_TEXT_CLASS)}>
             @{username}
           </p>
           {headline && (

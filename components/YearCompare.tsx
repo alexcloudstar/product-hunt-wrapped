@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Minus, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, Minus, type LucideIcon } from 'lucide-react';
 
 import {
   HIGHLIGHT_CLASS,
@@ -24,6 +24,8 @@ type TYearCompareProps = {
 const KICKER_LABEL = 'Year over year';
 const TITLE_LABEL = 'Compared to';
 const ARROW_SIZE = 18;
+const SHIFT_ARROW_SIZE = 14;
+const SHIFT_ARROW_CLASS = 'mr-1 inline align-text-bottom';
 
 const TREND_ICON: Record<Trend, LucideIcon> = {
   up: ArrowUp,
@@ -43,7 +45,7 @@ const YearCompare = ({ year, comparison }: TYearCompareProps) => (
       {year} vs {comparison.previousYear}
     </p>
 
-    <ul className='mt-[clamp(1.25rem,5dvh,2.5rem)] space-y-3'>
+    <ul className='mt-slide-section space-y-3'>
       {getHighlightMetrics(comparison).map(metric => {
         const TrendIcon = TREND_ICON[metric.trend];
         return (
@@ -55,7 +57,7 @@ const YearCompare = ({ year, comparison }: TYearCompareProps) => (
             )}
           >
             <div className='min-w-0'>
-              <div className={cn('font-bold uppercase text-[11px] tracking-widest', PAGE_MUTED_TEXT_CLASS)}>
+              <div className={cn('font-bold uppercase text-label tracking-widest', PAGE_MUTED_TEXT_CLASS)}>
                 {metric.label}
               </div>
               <div className='mt-1 text-3xl font-extrabold leading-none tracking-tight tabular-nums break-words'>
@@ -79,11 +81,19 @@ const YearCompare = ({ year, comparison }: TYearCompareProps) => (
     {comparison.personaShift && (
       <p
         className={cn(
-          'mt-[clamp(1rem,4dvh,2rem)] font-bold text-sm',
+          'mt-slide-note font-bold text-sm',
           PAGE_MUTED_TEXT_CLASS
         )}
       >
         {comparison.personaShift.lead}{' '}
+        {comparison.personaShift.hasChanged && (
+          <ArrowRight
+            size={SHIFT_ARROW_SIZE}
+            strokeWidth={3}
+            aria-hidden='true'
+            className={SHIFT_ARROW_CLASS}
+          />
+        )}
         <span className='font-black text-persona-ink'>{comparison.personaShift.name}</span>
       </p>
     )}

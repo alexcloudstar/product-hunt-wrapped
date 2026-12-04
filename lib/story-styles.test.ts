@@ -9,6 +9,8 @@ import * as storyStyles from './story-styles';
 import {
   REVEAL_FLOOD_CIRCLE_CLASS,
   REVEAL_FLOOD_LAYER_CLASS,
+  STORY_PROGRESS_BAND_CLASS,
+  STORY_SCROLL_AREA_CLASS,
   getLaunchInitial,
   getSlideSurface,
   getSlideSurfaceClass,
@@ -33,7 +35,6 @@ const STORY_COMPONENT_FILES = [
   'RevealStatus.tsx',
   'PersonaReveal.tsx',
   'GoalRecapSlide.tsx',
-  'LaunchGoalForm.tsx',
 ];
 
 const STORY_SLIDES = [
@@ -144,6 +145,20 @@ test('a story without a reveal slide never takes the persona', () => {
 test('launch logos show the first character of the launch name', () => {
   assert.equal(getLaunchInitial('rook'), 'r');
   assert.equal(getLaunchInitial(''), '');
+});
+
+test('the progress band sits in the flow above the scroll area, never over it', () => {
+  const band = toClasses(STORY_PROGRESS_BAND_CLASS);
+  assert.ok(band.includes('shrink-0'));
+  assert.ok(!band.includes('absolute'));
+  assert.ok(!band.some((name) => name.startsWith('bg-')));
+});
+
+test('the scroll area starts below the band with no top padding of its own', () => {
+  const area = toClasses(STORY_SCROLL_AREA_CLASS);
+  assert.ok(area.includes('overflow-y-auto'));
+  assert.ok(area.includes('flex-1'));
+  assert.ok(!area.some((name) => /^(pt|py|p)-/.test(name)));
 });
 
 test('every exported story style string is free of legacy classes', () => {

@@ -6,19 +6,19 @@ export const FILTER_LIST_CLASS = 'flex flex-wrap gap-2';
 export const PERSONA_LIST_CLASS = cn(FILTER_LIST_CLASS, 'lg:flex-col lg:flex-nowrap lg:gap-1.5');
 
 export const LEADERBOARD_TITLE_CLASS =
-  'text-[clamp(1.75rem,10vw,2.25rem)] lg:text-[1.75rem] font-extrabold tracking-tight leading-tight text-persona-ink';
+  'text-page-title lg:text-page-title-fixed font-extrabold tracking-tight leading-tight text-persona-ink';
 
 export const LEADERBOARD_LIST_CLASS = 'flex flex-col gap-2';
 
 export const LEADERBOARD_RANK_CLASS =
-  'w-6 shrink-0 text-center text-sm font-extrabold tabular-nums text-persona-ink/70 min-[400px]:w-8';
+  'w-6 shrink-0 text-center text-sm font-extrabold tabular-nums text-persona-ink/70 xs:w-8';
 
 export const LEADERBOARD_MAKER_LINK_CLASS = cn(
   'flex min-w-0 flex-1 items-center gap-3 rounded-xl',
   FOCUS_RING_CLASS,
 );
 
-export const LEADERBOARD_AVATAR_CLASS = 'size-9 shrink-0 rounded-full bg-persona-tint';
+export const LEADERBOARD_AVATAR_CLASS = 'size-9 shrink-0 rounded-full bg-persona-tint object-cover';
 
 export const LEADERBOARD_MAKER_TEXT_CLASS = 'flex min-w-0 flex-col items-start gap-0.5';
 
@@ -36,10 +36,10 @@ export const LEADERBOARD_METRIC_CLASS = 'flex w-14 flex-col items-end text-right
 export const LEADERBOARD_METRIC_VALUE_CLASS =
   'text-sm font-extrabold tabular-nums text-persona-ink';
 
-export const LEADERBOARD_METRIC_UNIT_CLASS = 'text-[10px] font-semibold text-persona-ink/70';
+export const LEADERBOARD_METRIC_UNIT_CLASS = 'text-caption font-semibold text-persona-ink/70';
 
 export const LEADERBOARD_ROW_CLASS =
-  'flex items-center gap-2 rounded-2xl bg-white p-3 min-[400px]:gap-3';
+  'flex items-center gap-2 rounded-2xl bg-white p-3 xs:gap-3';
 
 export const PERSONA_DOT_CLASS = 'size-2 shrink-0 rounded-full bg-persona';
 

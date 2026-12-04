@@ -2,19 +2,23 @@ import { cn } from './utils';
 
 export type PersonaIconSize = 'sm' | 'lg';
 
-const SOFT_SHADOW_CLASS = 'shadow-[0_1px_0_rgba(33,41,60,0.06),0_10px_22px_-8px_rgba(33,41,60,0.18)]';
+const SOFT_SHADOW_CLASS = 'shadow-card';
 
-export const CARD_CLASS = cn('rounded-[18px] bg-white text-persona-ink', SOFT_SHADOW_CLASS);
+export const CARD_CLASS = cn('rounded-card bg-white text-persona-ink', SOFT_SHADOW_CLASS);
 
 export const STAT_GRID_CLASS = 'grid grid-cols-2 gap-2';
 export const STAT_BOX_CLASS = 'min-w-0 rounded-xl bg-persona-tint px-3 py-2.5';
+export const STAT_BOX_WIDE_CLASS = 'col-span-2';
 export const STAT_VALUE_CLASS = 'block truncate text-xl font-extrabold tabular-nums text-persona-ink';
-export const STAT_LABEL_CLASS = 'block truncate text-[11px] font-semibold text-persona-ink/70';
+export const STAT_LABEL_CLASS = 'block truncate text-label font-semibold text-persona-ink/70';
 
 const UPVOTE_BOX_BASE_CLASS =
-  'flex w-11 shrink-0 flex-col items-center gap-1 rounded-[10px] border py-1.5 text-xs font-bold tabular-nums';
+  'flex w-11 shrink-0 flex-col items-center gap-1 rounded-upvote border py-1.5 text-xs font-bold tabular-nums';
 
-export const UPVOTE_TRIANGLE_CLASS = 'h-2 w-3 fill-current';
+export const UPVOTE_TRIANGLE_CLASS = 'size-3 fill-current';
+
+export const PRODUCT_HUNT_MARK_CIRCLE_CLASS = 'fill-white';
+export const PRODUCT_HUNT_MARK_LETTER_CLASS = 'fill-ph-ink';
 
 export const getUpvoteBoxClass = (isActive: boolean): string =>
   cn(
@@ -44,7 +48,7 @@ const PERSONA_ICON_TILE_BASE_CLASS = cn(
 
 const PERSONA_ICON_TILE_SIZE_CLASS: Record<PersonaIconSize, string> = {
   sm: 'size-10 rounded-xl -rotate-6',
-  lg: 'size-28 rounded-[28px] -rotate-6',
+  lg: 'size-28 rounded-tile -rotate-6',
 };
 
 export const PERSONA_ICON_SIZE_CLASS: Record<PersonaIconSize, string> = {
@@ -60,8 +64,8 @@ export const BADGE_CLASS = cn(
   SOFT_SHADOW_CLASS,
 );
 export const BADGE_RANK_CLASS =
-  'inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-persona px-1.5 text-[11px] font-extrabold text-persona-on';
+  'inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-persona px-1.5 text-label font-extrabold text-persona-on';
 
-export const WRAPPED_MARK_CLASS = 'inline-flex items-center gap-1.5 text-xs font-extrabold text-persona-ink';
+export const WRAPPED_MARK_CLASS = 'inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-extrabold text-persona-ink';
 export const WRAPPED_MARK_SQUARE_CLASS =
-  'inline-flex size-5 items-center justify-center rounded-md bg-ph text-[11px] font-black leading-none text-ph-ink';
+  'inline-flex size-5 items-center justify-center rounded-md bg-ph text-label font-black leading-none text-ph-ink';

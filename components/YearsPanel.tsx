@@ -61,7 +61,7 @@ const YearsPanel = ({
           <div>
             <h2
               className={cn(
-                'mb-3 text-[9px] font-black uppercase tracking-[0.3em]',
+                'mb-3 text-micro font-black uppercase tracking-eyebrow',
                 SECONDARY_TEXT_CLASS
               )}
             >

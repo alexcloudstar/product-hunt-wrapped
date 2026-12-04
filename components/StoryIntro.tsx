@@ -18,7 +18,7 @@ const StoryIntro = ({ year }: TStoryIntroProps) => (
   >
     <div className='flex flex-col items-center gap-5'>
       <div className='w-12 h-12 border-4 border-persona/20 border-t-persona rounded-full animate-spin' />
-      <p className={cn('text-[10px] font-black uppercase tracking-[0.3em]', PAGE_MUTED_TEXT_CLASS)}>
+      <p className={cn('text-caption font-black uppercase tracking-eyebrow', PAGE_MUTED_TEXT_CLASS)}>
         {getStoryIntroText(year)}
       </p>
     </div>

@@ -6,7 +6,7 @@ export const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-persona-ink';
 
 const BUTTON_BASE_CLASS = cn(
-  'h-10 lg:h-9 inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-[13px] font-black leading-none transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-60',
+  'h-10 lg:h-9 inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-control font-black leading-none transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-60',
   FOCUS_RING_CLASS
 );
 
@@ -31,11 +31,6 @@ export const TEXT_LINK_CLASS = cn(
 );
 
 export const SHOW_ON_FOCUS_CLASS = 'sr-only focus-within:not-sr-only';
-
-export const NUMBER_INPUT_CLASS = cn(
-  'h-10 lg:h-9 w-16 shrink-0 rounded-xl border border-persona-ink/15 bg-white px-3 text-center text-[13px] font-black text-persona-ink placeholder:text-persona-ink/50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-  FOCUS_RING_CLASS
-);
 
 export function getButtonClass(variant: ButtonVariant): string {
   return cn(BUTTON_BASE_CLASS, BUTTON_VARIANT_CLASS[variant]);
