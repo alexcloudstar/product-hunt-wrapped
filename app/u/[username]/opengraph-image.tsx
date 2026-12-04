@@ -4,6 +4,12 @@ import { connection } from 'next/server';
 import { getPublicProfile } from '@/app/actions/getPublicProfile';
 import { loadAvatarDataUrl } from '@/lib/og-avatar';
 import { getPersonaPillFontSize } from '@/lib/og-persona-pill';
+import {
+  OG_FONT_STYLE,
+  OG_LARGE_RADIUS_STYLE,
+  OG_WIDE_END_MARGIN_STYLE,
+  OG_WIDE_PADDING_STYLE,
+} from '@/lib/og-styles';
 import { getThemeColors, type ThemeColors } from '@/lib/persona-theme';
 import { selectPersona } from '@/lib/personas';
 import type { PublicMaker } from '@/lib/public-profile';
@@ -37,6 +43,8 @@ const REVALIDATE_CACHE_HEADERS = {
 };
 const IMAGE_RESPONSE_OPTIONS = { ...size, headers: REVALIDATE_CACHE_HEADERS };
 const SECONDARY_TEXT_STYLE = { opacity: SECONDARY_TEXT_OPACITY };
+const EYEBROW_STYLE = { ...OG_FONT_STYLE.eyebrow, ...SECONDARY_TEXT_STYLE };
+const STAT_LABEL_STYLE = { ...OG_FONT_STYLE.detail, ...SECONDARY_TEXT_STYLE };
 
 const countFormatter = new Intl.NumberFormat('en-US');
 
@@ -45,6 +53,11 @@ const formatRank = (rank: number | null): string =>
 
 const getPageStyle = ({ tint, ink }: ThemeColors) => ({ backgroundColor: tint, color: ink });
 
+const getMakerPageStyle = (colors: ThemeColors) => ({
+  ...getPageStyle(colors),
+  ...OG_WIDE_PADDING_STYLE,
+});
+
 const getFillStyle = ({ color, onColor }: ThemeColors) => ({
   backgroundColor: color,
   color: onColor,
@@ -52,7 +65,18 @@ const getFillStyle = ({ color, onColor }: ThemeColors) => ({
 
 const getPersonaPillStyle = (colors: ThemeColors, name: string) => ({
   ...getFillStyle(colors),
+  ...OG_LARGE_RADIUS_STYLE,
   fontSize: getPersonaPillFontSize(name, PERSONA_PILL_FONT_SIZE, PERSONA_PILL_LONG_NAME_FONT_SIZE),
+});
+
+const getSiteBrandStyle = (colors: ThemeColors) => ({
+  ...getFillStyle(colors),
+  ...OG_FONT_STYLE.brand,
+});
+
+const getBrandPillStyle = (colors: ThemeColors) => ({
+  ...getFillStyle(colors),
+  ...OG_FONT_STYLE.pill,
 });
 
 const getAvatarStyle =({ color }: ThemeColors) => ({
@@ -66,10 +90,12 @@ const renderSiteImage = () => {
       tw='flex h-full w-full flex-col items-center justify-center'
       style={getPageStyle(colors)}
     >
-      <div tw='flex rounded-full px-8 py-2 text-[40px]' style={getFillStyle(colors)}>
+      <div tw='flex rounded-full px-8 py-2' style={getSiteBrandStyle(colors)}>
         {BRAND_LABEL}
       </div>
-      <div tw='mt-6 text-[80px]'>{SITE_NAME}</div>
+      <div tw='mt-6' style={OG_FONT_STYLE.siteName}>
+        {SITE_NAME}
+      </div>
     </div>
   );
 };
@@ -86,8 +112,8 @@ const renderMakerImage = (maker: PublicMaker, avatarDataUrl: string | null) => {
 
   return (
     <div
-      tw='flex h-full w-full flex-col justify-between px-[72px] py-[64px]'
-      style={getPageStyle(colors)}
+      tw='flex h-full w-full flex-col justify-between py-16'
+      style={getMakerPageStyle(colors)}
     >
       <div tw='flex items-center justify-between'>
         <div tw='flex items-center'>
@@ -101,18 +127,18 @@ const renderMakerImage = (maker: PublicMaker, avatarDataUrl: string | null) => {
               style={getAvatarStyle(colors)}
             />
           )}
-          <div tw='text-[44px]'>{`@${maker.username}`}</div>
+          <div style={OG_FONT_STYLE.title}>{`@${maker.username}`}</div>
         </div>
-        <div tw='flex rounded-full px-6 py-2 text-[28px]' style={getFillStyle(colors)}>
+        <div tw='flex rounded-full px-6 py-2' style={getBrandPillStyle(colors)}>
           {BRAND_LABEL}
         </div>
       </div>
       <div tw='flex flex-col items-start'>
-        <div tw='text-[22px] uppercase tracking-widest' style={SECONDARY_TEXT_STYLE}>
+        <div tw='uppercase' style={EYEBROW_STYLE}>
           {`${newestYear.year} persona`}
         </div>
         <div
-          tw='mt-4 flex rounded-[32px] px-10 py-3'
+          tw='mt-4 flex px-10 py-3'
           style={getPersonaPillStyle(colors, persona.name)}
         >
           {persona.name}
@@ -120,9 +146,9 @@ const renderMakerImage = (maker: PublicMaker, avatarDataUrl: string | null) => {
       </div>
       <div tw='flex'>
         {stats.map(stat => (
-          <div key={stat.label} tw='mr-[72px] flex flex-col'>
-            <div tw='text-[60px]'>{stat.value}</div>
-            <div tw='text-[20px] uppercase tracking-wider' style={SECONDARY_TEXT_STYLE}>
+          <div key={stat.label} tw='flex flex-col' style={OG_WIDE_END_MARGIN_STYLE}>
+            <div style={OG_FONT_STYLE.stat}>{stat.value}</div>
+            <div tw='uppercase' style={STAT_LABEL_STYLE}>
               {stat.label}
             </div>
           </div>

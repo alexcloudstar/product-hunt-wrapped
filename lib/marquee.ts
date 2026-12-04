@@ -2,8 +2,8 @@ export const MARQUEE_MAKER_LIMIT = 20;
 export const MIN_MARQUEE_MAKERS = 10;
 export const PREVIOUS_YEAR_OFFSET = 1;
 export const MIN_MARQUEE_DURATION_SECONDS = 20;
-export const NAME_MARQUEE_SECONDS_PER_ITEM = 5;
-export const RECAP_MARQUEE_SECONDS_PER_ITEM = 8;
+export const NAME_MARQUEE_SECONDS_PER_ITEM = 4.25;
+export const RECAP_MARQUEE_SECONDS_PER_ITEM = 6.8;
 
 const EMPTY_YEAR_COUNT = 0;
 
@@ -32,3 +32,6 @@ export function pickMarqueeYear(
 
 export const isMarqueeCopy = (index: number, itemCount: number): boolean =>
   index >= itemCount;
+
+export const shouldAnimateMarquee = (itemCount: number): boolean =>
+  itemCount >= MIN_MARQUEE_MAKERS;

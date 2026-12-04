@@ -1,15 +1,14 @@
 import { motion } from 'framer-motion';
 
+import { STORY_PROGRESS_BAND_CLASS } from '@/lib/story-styles';
+
 type TProgressBarProps = {
   current: number;
   total: number;
 };
 
 const ProgressBar = ({ current, total }: TProgressBarProps) => (
-  <div
-    aria-hidden='true'
-    className='absolute top-6 left-6 right-6 flex gap-1.5 z-50'
-  >
+  <div aria-hidden='true' className={STORY_PROGRESS_BAND_CLASS}>
     {Array.from({ length: total + 1 }).map((_, i) => (
       <div
         key={i}

@@ -123,7 +123,7 @@ const YearCard = ({ model, variant, action, launchList }: TYearCardProps) => {
             width={LOGO_SIZE}
             height={LOGO_SIZE}
             unoptimized
-            className='size-10 shrink-0 rounded-xl'
+            className='size-10 shrink-0 rounded-xl object-cover'
           />
         )}
       </div>

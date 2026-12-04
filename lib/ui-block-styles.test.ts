@@ -6,7 +6,9 @@ import {
   CARD_CLASS,
   PERSONA_CHIP_CLASS,
   RANK_ROW_TITLE_CLASS,
+  STAT_BOX_WIDE_CLASS,
   STAT_VALUE_CLASS,
+  WRAPPED_MARK_CLASS,
   getPersonaIconTileClass,
   getRankRowClass,
   getUpvoteBoxClass,
@@ -53,10 +55,24 @@ test('no block style carries a legacy dark-theme class', () => {
   }
 });
 
+test('cards use the theme radius and shadow tokens', () => {
+  const classes = CARD_CLASS.split(' ');
+  assert.ok(classes.includes('rounded-card'));
+  assert.ok(classes.includes('shadow-card'));
+});
+
 test('stat values truncate and keep digits aligned', () => {
   const classes = toClasses(STAT_VALUE_CLASS);
   assert.ok(classes.includes('truncate'));
   assert.ok(classes.includes('tabular-nums'));
+});
+
+test('wide stats span both grid columns', () => {
+  assert.ok(toClasses(STAT_BOX_WIDE_CLASS).includes('col-span-2'));
+});
+
+test('the wrapped mark never wraps onto two lines', () => {
+  assert.ok(toClasses(WRAPPED_MARK_CLASS).includes('whitespace-nowrap'));
 });
 
 test('rank row titles truncate', () => {

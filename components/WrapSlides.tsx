@@ -16,7 +16,6 @@ import RankRow from '@/components/ui/RankRow';
 import UpvoteBox from '@/components/ui/UpvoteBox';
 import type { RevealFailure } from '@/lib/feedback-messages';
 import { formatCount } from '@/lib/format-count';
-import { canSetLaunchGoal } from '@/lib/launch-goal';
 import { getLaunchRhythm, getLaunchRhythmCopy } from '@/lib/launch-rhythm';
 import { getNicheCopy, getTopTopic } from '@/lib/launch-topics';
 import { getPersonaRarityLine } from '@/lib/persona-rarity';
@@ -42,7 +41,7 @@ const BEST_DAILY_RANK_LABEL = 'Best Daily Rank';
 const GLOBAL_YEARLY_RANK_LABEL = 'Global Yearly Rank';
 const TRIGGER_KICKER_LABEL = 'One more thing...';
 const SUMMARY_STACK_LIMIT = 3;
-const SUMMARY_STACK_TILT_CLASSES = ['-rotate-2', 'rotate-[1.5deg]', '-rotate-1'];
+const SUMMARY_STACK_TILT_CLASSES = ['-rotate-2', 'rotate-tilt', '-rotate-1'];
 const STAT_ICON_CLASS = PERSONA_ICON_SIZE_CLASS.sm;
 const TRIGGER_ICON_SIZE = 48;
 
@@ -67,7 +66,6 @@ type TWrapSlidesProps = {
   revealedYears: number[];
   revealFailure: RevealFailure | null;
   onRetryReveal: () => void;
-  onLaunchGoalSaved: (goal: number) => void;
 };
 
 const WrapSlides = ({
@@ -85,7 +83,6 @@ const WrapSlides = ({
   revealedYears,
   revealFailure,
   onRetryReveal,
-  onLaunchGoalSaved,
 }: TWrapSlidesProps) => {
   const { profile } = data;
 
@@ -108,7 +105,7 @@ const WrapSlides = ({
         icon={<Rocket className={STAT_ICON_CLASS} aria-hidden='true' />}
       >
         {stats.launches.length > 0 && (
-          <ul className='mt-[clamp(1.25rem,5dvh,2rem)] flex flex-col gap-2 text-left'>
+          <ul className='mt-slide-list flex flex-col gap-2 text-left'>
             {stats.launches.slice(0, SUMMARY_STACK_LIMIT).map((launch, index) => (
               <li
                 key={launch.id}
@@ -241,7 +238,7 @@ const WrapSlides = ({
           </span>
         </div>
         <h2 className={cn(SLIDE_TITLE_CLASS, 'text-3xl')}>REVEAL MY PERSONA</h2>
-        <p className='mt-5 text-[11px] font-bold uppercase tracking-[0.2em] motion-safe:animate-bounce'>
+        <p className='mt-5 text-label font-bold uppercase tracking-kicker motion-safe:animate-bounce'>
           Tap to analyze
         </p>
       </div>
@@ -278,14 +275,6 @@ const WrapSlides = ({
         onReset={onReset}
         revealFailure={revealFailure}
         onRetryReveal={onRetryReveal}
-        launchGoal={account?.launchGoals[WRAP_YEAR] ?? null}
-        canSetLaunchGoal={canSetLaunchGoal({
-          year,
-          currentYear: WRAP_YEAR,
-          isStatsRemoved,
-          launchCount: stats.launchCount,
-        })}
-        onLaunchGoalSaved={onLaunchGoalSaved}
       />
     );
   }

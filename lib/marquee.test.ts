@@ -9,15 +9,25 @@ import {
   NAME_MARQUEE_SECONDS_PER_ITEM,
   pickMarqueeYear,
   PREVIOUS_YEAR_OFFSET,
+  RECAP_MARQUEE_SECONDS_PER_ITEM,
+  shouldAnimateMarquee,
 } from './marquee';
 
 const CURRENT_YEAR = 2026;
 const PREVIOUS_YEAR = 2025;
 
-test('a full row of top makers takes at least 100s to loop', () => {
+test('a full row of top makers takes at least 85s to loop', () => {
   assert.ok(
-    getMarqueeDurationSeconds(MARQUEE_MAKER_LIMIT, NAME_MARQUEE_SECONDS_PER_ITEM) >= 100
+    getMarqueeDurationSeconds(MARQUEE_MAKER_LIMIT, NAME_MARQUEE_SECONDS_PER_ITEM) >= 85
   );
+});
+
+test('name marquee runs 15 percent faster than the old 5s per item', () => {
+  assert.equal(NAME_MARQUEE_SECONDS_PER_ITEM, 4.25);
+});
+
+test('recap marquee runs 15 percent faster than the old 8s per item', () => {
+  assert.equal(RECAP_MARQUEE_SECONDS_PER_ITEM, 6.8);
 });
 
 test('duration grows with item count so speed stays constant', () => {
@@ -55,4 +65,15 @@ test('isMarqueeCopy marks every item after the first loop as a copy', () => {
   assert.equal(isMarqueeCopy(2, 3), false);
   assert.equal(isMarqueeCopy(3, 3), true);
   assert.equal(isMarqueeCopy(8, 3), true);
+});
+
+test('shouldAnimateMarquee keeps a short list static so nobody appears three times', () => {
+  assert.equal(shouldAnimateMarquee(0), false);
+  assert.equal(shouldAnimateMarquee(1), false);
+  assert.equal(shouldAnimateMarquee(MIN_MARQUEE_MAKERS - 1), false);
+});
+
+test('shouldAnimateMarquee loops once the list reaches the minimum', () => {
+  assert.equal(shouldAnimateMarquee(MIN_MARQUEE_MAKERS), true);
+  assert.equal(shouldAnimateMarquee(MARQUEE_MAKER_LIMIT), true);
 });

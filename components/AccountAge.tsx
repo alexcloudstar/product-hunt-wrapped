@@ -74,7 +74,7 @@ const AccountAge: React.FC<AccountAgeProps> = ({ createdAt }) => {
       <Card className='px-7 py-5'>
         <p
           className={cn(
-            'text-[11px] font-bold uppercase tracking-widest mb-2',
+            'text-label font-bold uppercase tracking-widest mb-2',
             PAGE_MUTED_TEXT_CLASS
           )}
         >

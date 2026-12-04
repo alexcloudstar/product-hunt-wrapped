@@ -6,6 +6,7 @@ import ShareStatus from '@/components/ShareStatus';
 import { useCopyText } from '@/components/useCopyText';
 import { useShareMessage } from '@/components/useShareMessage';
 import { PUBLIC_SHARE_MESSAGES } from '@/lib/feedback-messages';
+import { PUBLIC_SHARE_ROW_CLASS, PUBLIC_SHARE_STATUS_CLASS } from '@/lib/profile-ui';
 
 type TPublicShareActionsProps = {
   text: string;
@@ -26,12 +27,12 @@ const PublicShareActions = ({ text, url }: TPublicShareActionsProps) => {
 
   return (
     <>
-      <ShareIntentLinks text={text} url={url}>
+      <ShareIntentLinks text={text} url={url} className={PUBLIC_SHARE_ROW_CLASS}>
         <button type='button' onClick={handleCopyLink} className={SHARE_CHIP_CLASS}>
           {COPY_LINK_LABEL}
         </button>
       </ShareIntentLinks>
-      <ShareStatus message={shareMessage} />
+      <ShareStatus message={shareMessage} className={PUBLIC_SHARE_STATUS_CLASS} />
       {isManualCopyVisible && <ManualCopyField label={MANUAL_COPY_LABEL} text={url} />}
     </>
   );

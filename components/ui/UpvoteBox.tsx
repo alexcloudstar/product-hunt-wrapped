@@ -1,3 +1,5 @@
+import { Triangle } from 'lucide-react';
+
 import { UPVOTE_TRIANGLE_CLASS, getUpvoteBoxClass } from '@/lib/ui-block-styles';
 
 type TUpvoteBoxProps = {
@@ -7,9 +9,7 @@ type TUpvoteBoxProps = {
 
 const UpvoteBox = ({ count, isActive = false }: TUpvoteBoxProps) => (
   <span className={getUpvoteBoxClass(isActive)}>
-    <svg aria-hidden='true' viewBox='0 0 12 8' className={UPVOTE_TRIANGLE_CLASS}>
-      <polygon points='6,0 12,8 0,8' />
-    </svg>
+    <Triangle aria-hidden='true' className={UPVOTE_TRIANGLE_CLASS} />
     <span>{count}</span>
   </span>
 );

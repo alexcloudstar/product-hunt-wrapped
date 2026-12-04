@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { MouseEvent, useEffect, useState } from 'react';
 
 import Card from '@/components/ui/Card';
+import ProductHuntMark from '@/components/ui/ProductHuntMark';
 import WrappedMark from '@/components/ui/WrappedMark';
 import { getStatsDisclosure } from '@/lib/auth-messages';
 import { getLeaderboardYearPath } from '@/lib/leaderboard-links';
@@ -40,6 +41,7 @@ const PRIMARY_MOUSE_BUTTON = 0;
 const SIGN_IN_LABEL = 'Sign in with Product Hunt';
 const REDIRECTING_LABEL = 'Opening Product Hunt...';
 const SIGN_IN_ICON_SIZE = 16;
+const PRODUCT_HUNT_MARK_SIZE = 20;
 const GITHUB_URL = 'https://github.com/alexcloudstar/product-hunt-wrapped';
 const BADGE_URL =
   'https://www.producthunt.com/products/product-hunt-wrapped-2025?embed=true&utm_source=badge-top-post-badge&utm_medium=badge&utm_campaign=badge-product-hunt-wrapped-2025';
@@ -139,7 +141,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
             />
           </a>
 
-          <h1 className='text-6xl font-extrabold leading-[1.05] tracking-tighter'>
+          <h1 className='text-6xl font-extrabold leading-title tracking-tighter'>
             Find Your <br />
             <span className={ACCENT_HIGHLIGHT_CLASS}>Rank.</span>
           </h1>
@@ -167,12 +169,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
               </>
             ) : (
               <>
-                <span
-                  aria-hidden='true'
-                  className='flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-black text-ph-ink'
-                >
-                  P
-                </span>
+                <ProductHuntMark size={PRODUCT_HUNT_MARK_SIZE} className='shrink-0' />
                 <span>{SIGN_IN_LABEL}</span>
               </>
             )}
@@ -229,7 +226,7 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => {
         </div>
       </div>
 
-      <div className='w-full space-y-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]'>
+      <div className='w-full space-y-4 pb-safe-bottom'>
         {topMakers && (
           <UserMarquee items={topMakers.usernames} reverse={true} />
         )}

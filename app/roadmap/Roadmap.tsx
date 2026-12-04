@@ -33,7 +33,7 @@ import RoadmapNotice from './RoadmapNotice';
 const SUBMIT_BUTTON_CLASS =
   'w-full sm:absolute sm:right-2 sm:top-1/2 sm:w-auto sm:-translate-y-1/2';
 const VOTE_BUTTON_CLASS = cn(
-  'shrink-0 rounded-[10px] transition-transform enabled:hover:-translate-y-0.5 active:scale-95 disabled:cursor-default',
+  'shrink-0 rounded-upvote transition-transform enabled:hover:-translate-y-0.5 active:scale-95 disabled:cursor-default',
   FOCUS_RING_CLASS
 );
 const SUBMIT_ICON_SIZE = 16;
@@ -43,8 +43,8 @@ const IDEA_INDEX_CLASS = cn('w-7 shrink-0 text-sm font-extrabold tabular-nums', 
 const IDEA_TITLE_CLASS = 'text-sm font-bold leading-snug text-persona-ink wrap-anywhere sm:text-base';
 const IDEA_META_CLASS = 'mt-1.5 flex flex-wrap items-center gap-2';
 const IDEA_STATUS_CLASS =
-  'rounded-full bg-persona-tint px-2 py-0.5 text-[10px] font-bold text-persona-ink';
-const IDEA_CODE_CLASS = cn('text-[10px] font-semibold uppercase tracking-widest', SECONDARY_TEXT_CLASS);
+  'rounded-full bg-persona-tint px-2 py-0.5 text-caption font-bold text-persona-ink';
+const IDEA_CODE_CLASS = cn('text-caption font-semibold uppercase tracking-widest', SECONDARY_TEXT_CLASS);
 const SUBMITTING_LABEL = 'Submitting';
 const UPVOTE_LABEL_PREFIX = 'Upvote';
 const VOTES_LABEL = 'Confirmed_Votes';
@@ -155,7 +155,7 @@ export default function Roadmap({
             <div className='text-xs font-extrabold leading-none mb-1 text-persona-ink'>
               ROADMAP_v2.0.26
             </div>
-            <div className={cn('text-[10px] uppercase tracking-widest', SECONDARY_TEXT_CLASS)}>
+            <div className={cn('text-caption uppercase tracking-widest', SECONDARY_TEXT_CLASS)}>
               Status: Open_Protocol
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function Roadmap({
 
         <section className='grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-16 mb-16 sm:mb-24'>
           <div>
-            <h1 className='text-hero font-extrabold leading-[0.9] tracking-tighter'>
+            <h1 className='text-hero font-extrabold leading-hero tracking-tighter'>
               Build <br /> <span className={ACCENT_HIGHLIGHT_CLASS}>Next.</span>
             </h1>
           </div>
@@ -222,7 +222,7 @@ export default function Roadmap({
                 </div>
               </div>
               <RoadmapNotice notice={suggestionNotice} className='px-1' />
-              <p className={cn('text-[10px] uppercase tracking-widest px-1', SECONDARY_TEXT_CLASS)}>
+              <p className={cn('text-caption uppercase tracking-widest px-1', SECONDARY_TEXT_CLASS)}>
                 *All submissions are peer-reviewed by the community.
               </p>
             </form>
@@ -281,7 +281,7 @@ export default function Roadmap({
 
         <footer
           className={cn(
-            'mt-24 grid grid-cols-2 md:grid-cols-4 gap-8 pt-8 text-[10px] font-extrabold uppercase',
+            'mt-24 grid grid-cols-2 md:grid-cols-4 gap-8 pt-8 text-caption font-extrabold uppercase',
             DIVIDER_CLASS,
             SECONDARY_TEXT_CLASS
           )}

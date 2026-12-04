@@ -74,6 +74,13 @@ export function mergeRevealedYears(
   return [...new Set([...sessionYears, ...savedYears])];
 }
 
+export function getUnlockedYears(
+  finishedYears: number[],
+  savedRevealedYears: number[]
+): number[] {
+  return mergeRevealedYears(finishedYears, savedRevealedYears);
+}
+
 export function addRevealedYear(revealedYears: number[], year: number): number[] {
   return revealedYears.includes(year) ? revealedYears : [...revealedYears, year];
 }
@@ -100,7 +107,7 @@ export function getProductHuntProfileUrl(username: string): string {
 }
 
 export function getWrapYearLabel(year: number): string {
-  return `Wrap your ${year} →`;
+  return `Wrap your ${year}`;
 }
 
 export function getReplayYearLabel(year: number): string {

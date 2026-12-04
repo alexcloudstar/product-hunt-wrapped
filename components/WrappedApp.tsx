@@ -32,6 +32,7 @@ import {
   REVEAL_FLOOD_CIRCLE_CLASS,
   REVEAL_FLOOD_LAYER_CLASS,
   STORY_ERROR_TEXT_CLASS,
+  STORY_SCROLL_AREA_CLASS,
   getSlideSurface,
   getSlideSurfaceClass,
   getStoryPersonaKey,
@@ -81,7 +82,6 @@ const WrappedApp = ({
     retryLoad,
     retryReveal,
     markStatsRemoved,
-    recordLaunchGoal,
     storyAreaRef,
     resetStoryScroll,
     handlePointerDown,
@@ -119,7 +119,7 @@ const WrappedApp = ({
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: 50, opacity: 0 }}
                   className={cn(
-                    'fixed bottom-32 left-1/2 -translate-x-1/2 z-[100] bg-white ring-1 ring-red-200 shadow-lg px-6 py-3 rounded-2xl flex items-center gap-3 text-sm font-bold',
+                    'fixed bottom-32 left-1/2 -translate-x-1/2 z-100 bg-white ring-1 ring-red-200 shadow-lg px-6 py-3 rounded-2xl flex items-center gap-3 text-sm font-bold',
                     STORY_ERROR_TEXT_CLASS
                   )}
                 >
@@ -193,7 +193,7 @@ const WrappedApp = ({
             <div
               ref={storyAreaRef}
               aria-live='polite'
-              className='flex-1 flex justify-center px-6 pt-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto touch-pan-y touch-pinch-zoom select-none'
+              className={STORY_SCROLL_AREA_CLASS}
               onPointerDownCapture={handlePointerDown}
               onPointerUp={handlePointerUp}
               onPointerCancel={clearPointerStart}
@@ -226,7 +226,6 @@ const WrappedApp = ({
                       onReset={returnToProfile}
                       revealFailure={revealFailure}
                       onRetryReveal={retryReveal}
-                      onLaunchGoalSaved={recordLaunchGoal}
                     />
                   )}
                 </motion.div>

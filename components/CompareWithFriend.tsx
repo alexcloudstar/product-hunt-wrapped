@@ -25,7 +25,7 @@ const ERROR_MESSAGES: Record<RejectedStatus, string> = {
   self: 'Pick someone other than yourself.',
 };
 const INPUT_CLASS = cn(
-  'h-10 min-w-0 flex-1 rounded-xl border border-persona-ink/15 bg-white px-3 text-[13px] font-bold text-persona-ink placeholder:text-persona-ink/50 lg:h-9',
+  'h-10 min-w-0 flex-1 rounded-xl border border-persona-ink/15 bg-white px-3 text-control font-bold text-persona-ink placeholder:text-persona-ink/50 lg:h-9',
   FOCUS_RING_CLASS
 );
 

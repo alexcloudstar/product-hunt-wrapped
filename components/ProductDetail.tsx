@@ -35,7 +35,7 @@ const getProductStats = (product: Launch) => [
 
 const ProductDetail = ({ product }: TProductDetailProps) => (
   <div className='flex flex-col items-center gap-4'>
-    <Card className='w-full p-[clamp(1rem,5vw,1.5rem)] text-left'>
+    <Card className='w-full p-card-pad text-left'>
       <div className='flex items-start gap-3'>
         <span aria-hidden='true' className={LAUNCH_LOGO_CLASS}>
           {getLaunchInitial(product.name)}

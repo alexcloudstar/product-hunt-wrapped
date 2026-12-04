@@ -14,6 +14,12 @@ import {
 import { loadAvatarDataUrl } from '@/lib/og-avatar';
 import { SECONDARY_TEXT_OPACITY, getOgLabelStyle } from '@/lib/og-label-style';
 import { getPersonaPillFontSize } from '@/lib/og-persona-pill';
+import {
+  type OgStyle,
+  OG_COMPARE_COLUMN_STYLE,
+  OG_COMPARE_STAT_BOX_STYLE,
+  OG_FONT_STYLE,
+} from '@/lib/og-styles';
 import { getThemeColors, type ThemeColors } from '@/lib/persona-theme';
 import { selectPersona, type Persona } from '@/lib/personas';
 
@@ -47,6 +53,10 @@ const REVALIDATE_CACHE_HEADERS = {
 const IMAGE_RESPONSE_OPTIONS = { ...size, headers: REVALIDATE_CACHE_HEADERS };
 const SECONDARY_TEXT_STYLE = { opacity: SECONDARY_TEXT_OPACITY };
 const BRAND_COLORS = getThemeColors(null);
+const YEAR_STYLE = { ...OG_FONT_STYLE.pill, ...SECONDARY_TEXT_STYLE };
+const VERSUS_STYLE = { ...OG_FONT_STYLE.brand, ...SECONDARY_TEXT_STYLE };
+const STAT_VALUE_STYLE = OG_FONT_STYLE.title;
+const HANDLE_STYLE = OG_FONT_STYLE.subtitle;
 
 const getPageStyle = ({ tint, ink }: ThemeColors) => ({ backgroundColor: tint, color: ink });
 
@@ -57,6 +67,7 @@ const getFillStyle = ({ color, onColor }: ThemeColors) => ({
 
 const getPanelStyle = (colors: ThemeColors) => ({
   ...getPageStyle(colors),
+  ...OG_COMPARE_COLUMN_STYLE,
   border: `${PANEL_BORDER_PX}px solid ${colors.color}`,
 });
 
@@ -65,18 +76,35 @@ const getPersonaPillStyle = (colors: ThemeColors, name: string) => ({
   fontSize: getPersonaPillFontSize(name, PERSONA_PILL_FONT_SIZE, PERSONA_PILL_LONG_NAME_FONT_SIZE),
 });
 
-const getStatBoxStyle =(colors: ThemeColors, isWinner: boolean) =>
-  isWinner ? getFillStyle(colors) : { backgroundColor: STAT_BOX_COLOR, color: colors.ink };
+const getStatBoxStyle = (colors: ThemeColors, isWinner: boolean) => ({
+  ...OG_COMPARE_STAT_BOX_STYLE,
+  ...(isWinner ? getFillStyle(colors) : { backgroundColor: STAT_BOX_COLOR, color: colors.ink }),
+});
+
+const getStatLabelStyle = (isWinner: boolean) => ({
+  ...OG_FONT_STYLE.caption,
+  ...getOgLabelStyle(isWinner),
+});
+
+const getBrandPillStyle = (colors: ThemeColors, fontStyle: OgStyle) => ({
+  ...getFillStyle(colors),
+  ...fontStyle,
+});
 
 const renderSiteImage = () => (
   <div
     tw='flex h-full w-full flex-col items-center justify-center'
     style={getPageStyle(BRAND_COLORS)}
   >
-    <div tw='flex rounded-full px-8 py-2 text-[40px]' style={getFillStyle(BRAND_COLORS)}>
+    <div
+      tw='flex rounded-full px-8 py-2'
+      style={getBrandPillStyle(BRAND_COLORS, OG_FONT_STYLE.brand)}
+    >
       {BRAND_LABEL}
     </div>
-    <div tw='mt-6 text-[80px]'>{SITE_NAME}</div>
+    <div tw='mt-6' style={OG_FONT_STYLE.siteName}>
+      {SITE_NAME}
+    </div>
   </div>
 );
 
@@ -85,7 +113,7 @@ const renderColumn = ({ side, handle, avatarDataUrl, persona }: OgColumn, rows: 
   return (
     <div
       key={side}
-      tw='flex w-[490px] flex-col overflow-hidden rounded-[32px] p-[24px]'
+      tw='flex flex-col overflow-hidden p-6'
       style={getPanelStyle(colors)}
     >
       <div tw='flex items-center'>
@@ -98,7 +126,7 @@ const renderColumn = ({ side, handle, avatarDataUrl, persona }: OgColumn, rows: 
             tw='mr-5 rounded-full'
           />
         )}
-        <div tw='text-[36px]'>{handle}</div>
+        <div style={HANDLE_STYLE}>{handle}</div>
       </div>
       <div tw='mt-4 flex'>
         <div tw='flex rounded-full px-6 py-1' style={getPersonaPillStyle(colors, persona.name)}>
@@ -109,11 +137,11 @@ const renderColumn = ({ side, handle, avatarDataUrl, persona }: OgColumn, rows: 
         {rows.map(row => (
           <div
             key={row.label}
-            tw='mb-3 mr-3 flex w-[200px] flex-col rounded-[20px] px-5 py-2'
+            tw='mb-3 mr-3 flex flex-col px-5 py-2'
             style={getStatBoxStyle(colors, row.winner === side)}
           >
-            <div tw='text-[44px]'>{row.values[side]}</div>
-            <div tw='text-[18px] uppercase tracking-wider' style={getOgLabelStyle(row.winner === side)}>
+            <div style={STAT_VALUE_STYLE}>{row.values[side]}</div>
+            <div tw='uppercase' style={getStatLabelStyle(row.winner === side)}>
               {row.label}
             </div>
           </div>
@@ -127,18 +155,23 @@ const renderCompareImage = (year: number, columns: OgColumn[], rows: CompareStat
   const [leftColumn, rightColumn] = columns;
   return (
     <div
-      tw='flex h-full w-full flex-col px-[64px] py-[48px]'
+      tw='flex h-full w-full flex-col px-16 py-12'
       style={getPageStyle(BRAND_COLORS)}
     >
       <div tw='flex items-center justify-between'>
-        <div tw='flex rounded-full px-6 py-2 text-[28px]' style={getFillStyle(BRAND_COLORS)}>
+        <div
+          tw='flex rounded-full px-6 py-2'
+          style={getBrandPillStyle(BRAND_COLORS, OG_FONT_STYLE.pill)}
+        >
           {BRAND_LABEL}
         </div>
-        <div tw='text-[28px]' style={SECONDARY_TEXT_STYLE}>{String(year)}</div>
+        <div style={YEAR_STYLE}>{String(year)}</div>
       </div>
       <div tw='mt-6 flex flex-1 justify-between'>
         {renderColumn(leftColumn, rows)}
-        <div tw='flex items-center text-[40px]' style={SECONDARY_TEXT_STYLE}>{VERSUS_LABEL}</div>
+        <div tw='flex items-center' style={VERSUS_STYLE}>
+          {VERSUS_LABEL}
+        </div>
         {renderColumn(rightColumn, rows)}
       </div>
     </div>

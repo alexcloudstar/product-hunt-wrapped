@@ -70,7 +70,7 @@ const SupportedProducts: React.FC<SupportedProductsProps> = ({ count }) => (
 
       <div className={OUTLINE_PILL_CLASS}>
         <ShieldCheck size={SHIELD_ICON_SIZE} aria-hidden='true' />
-        <span className='text-[11px] font-bold'>{VERIFIED_LABEL}</span>
+        <span className='text-label font-bold'>{VERIFIED_LABEL}</span>
       </div>
     </div>
   </div>

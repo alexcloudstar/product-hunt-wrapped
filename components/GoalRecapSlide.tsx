@@ -51,10 +51,10 @@ const GoalRecapSlide = ({ goals, year, launchCount }: TGoalRecapSlideProps) => {
       <div className={cn(SLIDE_KICKER_CLASS, SLIDE_GAP_CLASS, PAGE_MUTED_TEXT_CLASS)}>
         {recap.label}
       </div>
-      <h2 className={cn(SLIDE_TITLE_CLASS, 'text-[clamp(2rem,10vw,3.5rem)]')}>
+      <h2 className={cn(SLIDE_TITLE_CLASS, 'text-goal-headline')}>
         {recap.headline}
       </h2>
-      <p className={cn('font-bold text-sm mt-[clamp(0.75rem,3dvh,1.25rem)]', PAGE_MUTED_TEXT_CLASS)}>
+      <p className={cn('font-bold text-sm mt-slide-gap', PAGE_MUTED_TEXT_CLASS)}>
         {recap.message}
       </p>
     </div>

@@ -86,13 +86,13 @@ test('the rank column stays narrow on small phones so names have room', () => {
   const classes = toClasses(LEADERBOARD_RANK_CLASS);
   assert.ok(classes.includes('w-6'));
   assert.ok(classes.includes('shrink-0'));
-  assert.ok(classes.includes('min-[400px]:w-8'));
+  assert.ok(classes.includes('xs:w-8'));
 });
 
 test('title shrinks so it fits phones and the lg sidebar', () => {
   const classes = toClasses(LEADERBOARD_TITLE_CLASS);
-  assert.ok(classes.some((value) => value.startsWith('text-[clamp(')));
-  assert.ok(classes.some((value) => value.startsWith('lg:text-[')));
+  assert.ok(classes.includes('text-page-title'));
+  assert.ok(classes.includes('lg:text-page-title-fixed'));
   for (const oversized of OVERSIZED_CLASSES) {
     assert.ok(!classes.includes(oversized), oversized);
   }

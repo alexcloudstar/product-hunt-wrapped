@@ -20,7 +20,6 @@ import {
   type RevealFailure,
 } from '@/lib/feedback-messages';
 import { hasGoalRecap } from '@/lib/goal-recap';
-import { withLaunchGoal } from '@/lib/launch-goal';
 import type { AuthErrorCode } from '@/lib/oauth';
 import { selectPersona } from '@/lib/personas';
 import {
@@ -238,15 +237,6 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     );
   };
 
-  const recordLaunchGoal = (goal: number) => {
-    setAccount(current =>
-      current && {
-        ...current,
-        launchGoals: withLaunchGoal(current.launchGoals, WRAP_YEAR, goal),
-      }
-    );
-  };
-
   const returnToProfile = () => {
     resetAnalysis();
     clearTimers(introTimersRef.current);
@@ -324,7 +314,6 @@ export const useWrapStory = ({ hasSession, authError }: WrapStoryInput) => {
     retryLoad,
     retryReveal,
     markStatsRemoved,
-    recordLaunchGoal,
     ...navigation,
   };
 };
