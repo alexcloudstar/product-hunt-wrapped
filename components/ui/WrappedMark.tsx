@@ -1,4 +1,4 @@
-import { WRAPPED_MARK_CLASS, WRAPPED_MARK_SQUARE_CLASS } from '@/lib/ui-block-styles';
+import { WRAPPED_MARK_CLASS, WRAPPED_MARK_SQUARE_CLASS } from '@/lib/styles/ui-block-styles';
 
 type TWrappedMarkProps = {
   year: number;

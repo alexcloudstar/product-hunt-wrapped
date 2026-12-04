@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { getLeaderboardYears } from '@/app/actions/leaderboard-data';
+import { getLeaderboardYears } from '@/lib/server/leaderboard-data';
 import { getSitemapEntries, getSitemapYears } from '@/lib/sitemap';
 import { getSiteUrl } from '@/lib/site-url';
 

@@ -1,6 +1,6 @@
 import { Triangle } from 'lucide-react';
 
-import { UPVOTE_TRIANGLE_CLASS, getUpvoteBoxClass } from '@/lib/ui-block-styles';
+import { UPVOTE_TRIANGLE_CLASS, getUpvoteBoxClass } from '@/lib/styles/ui-block-styles';
 
 type TUpvoteBoxProps = {
   count: string;

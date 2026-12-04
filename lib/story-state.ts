@@ -1,6 +1,6 @@
 import { getLaunchRhythm } from './launch-rhythm';
 import { getTopTopic } from './launch-topics';
-import type { YearStats } from './year-stats';
+import type { TYearStats } from './year-stats';
 
 export const SLIDE = {
   goalRecap: 'goal-recap',
@@ -25,17 +25,17 @@ export const SIGN_IN_STEP = -2;
 export const PROFILE_STEP = -1;
 const FIRST_STORY_STEP = 0;
 
-export type StoryStart = { year: number; step: 0 };
+type TStoryStart = { year: number; step: 0 };
 
-export type SlideInput = {
-  stats: YearStats;
+type TSlideInput = {
+  stats: TYearStats;
   votedCount: number;
   huntedCount: number;
   hasComparison: boolean;
   hasGoalRecap?: boolean;
 };
 
-export function getStoryStartState(year: number): StoryStart {
+export function getStoryStartState(year: number): TStoryStart {
   return { year, step: FIRST_STORY_STEP };
 }
 
@@ -45,7 +45,7 @@ export function buildSlides({
   huntedCount,
   hasComparison,
   hasGoalRecap = false,
-}: SlideInput): string[] {
+}: TSlideInput): string[] {
   const activeSlides: string[] = [SLIDE.summary, SLIDE.age];
   if (hasGoalRecap) activeSlides.unshift(SLIDE.goalRecap);
   if (votedCount > 0) activeSlides.push(SLIDE.support);
@@ -59,8 +59,7 @@ export function buildSlides({
 
   const hasRank =
     stats.bestLaunch !== null &&
-    (stats.bestLaunch.dailyRank !== null ||
-      stats.bestLaunch.yearlyRank !== null);
+    (stats.bestLaunch.dailyRank !== null || stats.bestLaunch.yearlyRank !== null);
   if (hasRank) activeSlides.push(SLIDE.rank);
   if (stats.upvotesReceived > 0) activeSlides.push(SLIDE.votes);
   if (hasComparison) activeSlides.push(SLIDE.compare);

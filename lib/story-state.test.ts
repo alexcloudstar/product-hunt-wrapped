@@ -1,33 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+
+import { buildLaunch } from '@/test-support/test-fixtures';
+
 import { SLIDE, buildSlides, getStoryStartState } from './story-state';
-import { getYearStats, type Launch } from './year-stats';
+import { getYearStats, type TLaunch } from './year-stats';
 
 const STORY_YEAR = 2025;
 const LAUNCH_COUNT_ABOVE_CAP = 5;
 
-const makeLaunch = (index: number): Launch => ({
-  id: `launch-${index}`,
-  name: `Launch ${index}`,
-  tagline: 'A product',
-  slug: `launch-${index}`,
-  url: `https://example.com/launch-${index}`,
-  featuredAt: '2025-06-15T12:00:00Z',
-  scheduledAt: null,
-  createdAt: '2025-06-01T12:00:00Z',
-  votesCount: 10 + index,
-  commentsCount: 2,
-  dailyRank: null,
-  weeklyRank: null,
-  monthlyRank: null,
-  yearlyRank: null,
-});
+const makeLaunch = (index: number): TLaunch =>
+  buildLaunch({
+    id: `launch-${index}`,
+    name: `Launch ${index}`,
+    slug: `launch-${index}`,
+    featuredAt: '2025-06-15T12:00:00Z',
+    votesCount: 10 + index,
+    commentsCount: 2,
+  });
 
-const makeLaunches = (count: number): Launch[] =>
+const makeLaunches = (count: number): TLaunch[] =>
   Array.from({ length: count }, (_, index) => makeLaunch(index));
 
-const isProductSlide = (slide: string) =>
-  slide.startsWith(SLIDE.productPrefix);
+const isProductSlide = (slide: string) => slide.startsWith(SLIDE.productPrefix);
 
 test('getStoryStartState starts the given year at the first slide', () => {
   assert.deepEqual(getStoryStartState(STORY_YEAR), { year: STORY_YEAR, step: 0 });
@@ -41,11 +36,7 @@ test('buildSlides for a year with no launches has no product slides and ends wit
     hasComparison: false,
   });
   assert.equal(slides.filter(isProductSlide).length, 0);
-  assert.deepEqual(slides.slice(-3), [
-    SLIDE.personaTrigger,
-    SLIDE.personaReveal,
-    SLIDE.final,
-  ]);
+  assert.deepEqual(slides.slice(-3), [SLIDE.personaTrigger, SLIDE.personaReveal, SLIDE.final]);
   assert.deepEqual(slides, [
     SLIDE.summary,
     SLIDE.age,
@@ -81,11 +72,7 @@ test('buildSlides drops the support slide when nothing was upvoted', () => {
     hasComparison: false,
   });
   assert.ok(!slides.includes(SLIDE.support));
-  assert.deepEqual(slides.slice(0, 3), [
-    SLIDE.summary,
-    SLIDE.age,
-    `${SLIDE.productPrefix}0`,
-  ]);
+  assert.deepEqual(slides.slice(0, 3), [SLIDE.summary, SLIDE.age, `${SLIDE.productPrefix}0`]);
 });
 
 test('buildSlides adds the rank slide only when the best launch has a rank', () => {
@@ -140,7 +127,7 @@ test('buildSlides opens with the goal recap when last year had a goal', () => {
     hasGoalRecap: true,
   });
   assert.deepEqual(slides.slice(0, 2), [SLIDE.goalRecap, SLIDE.summary]);
-  assert.equal(slides.filter((slide) => slide === SLIDE.goalRecap).length, 1);
+  assert.equal(slides.filter(slide => slide === SLIDE.goalRecap).length, 1);
 });
 
 test('buildSlides leaves out the goal recap without a goal', () => {
@@ -154,10 +141,10 @@ test('buildSlides leaves out the goal recap without a goal', () => {
   assert.equal(slides[0], SLIDE.summary);
 });
 
-const launchInWeek = (index: number, featuredAt: string, topicNames: string[] = []): Launch => ({
+const launchInWeek = (index: number, featuredAt: string, topicNames: string[] = []): TLaunch => ({
   ...makeLaunch(index),
   featuredAt,
-  topics: { nodes: topicNames.map((name) => ({ name })) },
+  topics: { nodes: topicNames.map(name => ({ name })) },
 });
 
 test('buildSlides adds the niche and rhythm slides after the hunter slide', () => {

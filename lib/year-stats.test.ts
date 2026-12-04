@@ -1,24 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compareLaunches, getLaunchYear, getYearStats, type Launch } from './year-stats';
 
-const makeLaunch = (overrides: Partial<Launch> = {}): Launch => ({
-  id: 'launch-id',
-  name: 'Launch',
-  tagline: 'A tagline',
-  slug: 'launch',
-  url: 'https://www.producthunt.com/posts/launch',
-  featuredAt: '2026-06-15T07:01:00Z',
-  scheduledAt: null,
-  createdAt: '2026-06-14T12:00:00Z',
-  votesCount: 0,
-  commentsCount: 0,
-  dailyRank: null,
-  weeklyRank: null,
-  monthlyRank: null,
-  yearlyRank: null,
-  ...overrides,
-});
+import { buildLaunch } from '@/test-support/test-fixtures';
+
+import { compareLaunches, getLaunchYear, getYearStats, type TLaunch } from './year-stats';
+
+const makeLaunch = (overrides: Partial<TLaunch> = {}): TLaunch =>
+  buildLaunch({
+    featuredAt: '2026-06-15T07:01:00Z',
+    createdAt: '2026-06-14T12:00:00Z',
+    ...overrides,
+  });
 
 test('a launch featured at Dec 31 23:30 Pacific counts in 2026', () => {
   assert.equal(getLaunchYear(makeLaunch({ featuredAt: '2027-01-01T07:30:00Z' })), 2026);
@@ -31,16 +23,16 @@ test('a launch featured at Jan 1 00:30 Pacific counts in 2027', () => {
 test('year falls back to scheduledAt when featuredAt is null', () => {
   assert.equal(
     getLaunchYear(makeLaunch({ featuredAt: null, scheduledAt: '2026-05-01T07:01:00Z' })),
-    2026
+    2026,
   );
 });
 
 test('year falls back to createdAt when featuredAt and scheduledAt are null', () => {
   assert.equal(
     getLaunchYear(
-      makeLaunch({ featuredAt: null, scheduledAt: null, createdAt: '2025-03-03T12:00:00Z' })
+      makeLaunch({ featuredAt: null, scheduledAt: null, createdAt: '2025-03-03T12:00:00Z' }),
     ),
-    2025
+    2025,
   );
 });
 
@@ -135,7 +127,7 @@ test('with every rank null the most upvoted launch is the best launch', () => {
   assert.equal(stats.bestDailyRank, null);
   assert.equal(stats.bestYearlyRank, null);
   assert.deepEqual(
-    stats.launches.map((launch) => launch.id),
-    ['high', 'mid', 'low']
+    stats.launches.map(launch => launch.id),
+    ['high', 'mid', 'low'],
   );
 });

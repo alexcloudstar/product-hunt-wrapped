@@ -5,19 +5,19 @@ export const ERROR_REPORT_UNKNOWN_MESSAGE = 'Unknown error';
 const QUERY_OR_HASH_PATTERN = /[?#]/;
 const LINE_BREAK_PATTERN = /\r?\n/;
 
-export type ErrorReportRequest = {
+type TErrorReportRequest = {
   path: string;
   method: string;
 };
 
-export type ErrorReportContext = {
+type TErrorReportContext = {
   routerKind: string;
   routePath: string;
   routeType: string;
   renderSource?: string;
 };
 
-export type ErrorReport = {
+type TErrorReport = {
   event: typeof ERROR_REPORT_EVENT;
   message: string;
   digest?: string;
@@ -52,9 +52,9 @@ function stripQueryAndHash(path: string): string {
 
 export function buildErrorReport(
   error: unknown,
-  request: ErrorReportRequest,
-  context: ErrorReportContext
-): ErrorReport {
+  request: TErrorReportRequest,
+  context: TErrorReportContext,
+): TErrorReport {
   const digest = getErrorDigest(error);
 
   return {
@@ -72,8 +72,8 @@ export function buildErrorReport(
 
 export function formatErrorReport(
   error: unknown,
-  request: ErrorReportRequest,
-  context: ErrorReportContext
+  request: TErrorReportRequest,
+  context: TErrorReportContext,
 ): string {
   return JSON.stringify(buildErrorReport(error, request, context));
 }

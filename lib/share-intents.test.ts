@@ -26,7 +26,7 @@ describe('getIntentUrl', () => {
     const intent = new URL(getIntentUrl('linkedin', payload));
     assert.equal(
       intent.origin + intent.pathname,
-      'https://www.linkedin.com/sharing/share-offsite/'
+      'https://www.linkedin.com/sharing/share-offsite/',
     );
     assert.equal(intent.searchParams.get('url'), LINK);
     assert.equal(intent.searchParams.has('text'), false);
@@ -48,8 +48,8 @@ describe('getIntentUrl', () => {
 describe('SHARE_NETWORKS', () => {
   it('lists X, LinkedIn and Threads in display order', () => {
     assert.deepEqual(
-      SHARE_NETWORKS.map((network) => network.label),
-      ['X', 'LinkedIn', 'Threads']
+      SHARE_NETWORKS.map(network => network.label),
+      ['X', 'LinkedIn', 'Threads'],
     );
   });
 });

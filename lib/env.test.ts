@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { getEnv } from './env';
+import { getEnv, getRoadmapHashKey } from './env';
 
 const TEST_CLIENT_ID = 'cid';
 const TEST_CLIENT_SECRET = 'sec';
@@ -49,6 +49,52 @@ describe('getEnv', () => {
     process.env.SESSION_SECRET = randomBytes(SHORT_SESSION_KEY_BYTES).toString('base64');
     assert.throws(() => getEnv(), {
       message: 'SESSION_SECRET must decode to 32 bytes',
+    });
+  });
+});
+
+describe('getRoadmapHashKey', () => {
+  beforeEach(() => {
+    delete process.env.PH_CLIENT_ID;
+    delete process.env.PH_CLIENT_SECRET;
+    delete process.env.APP_URL;
+    delete process.env.SESSION_SECRET;
+    delete process.env.ROADMAP_HASH_SECRET;
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  it('uses ROADMAP_HASH_SECRET without needing the OAuth vars', () => {
+    const secret = randomBytes(SESSION_KEY_BYTES);
+    process.env.ROADMAP_HASH_SECRET = secret.toString('base64');
+    assert.deepEqual(getRoadmapHashKey(), new Uint8Array(secret));
+  });
+
+  it('prefers ROADMAP_HASH_SECRET over SESSION_SECRET', () => {
+    const roadmapSecret = randomBytes(SESSION_KEY_BYTES);
+    process.env.ROADMAP_HASH_SECRET = roadmapSecret.toString('base64');
+    process.env.SESSION_SECRET = randomBytes(SESSION_KEY_BYTES).toString('base64');
+    assert.deepEqual(getRoadmapHashKey(), new Uint8Array(roadmapSecret));
+  });
+
+  it('falls back to SESSION_SECRET when ROADMAP_HASH_SECRET is unset', () => {
+    const sessionSecret = randomBytes(SESSION_KEY_BYTES);
+    process.env.SESSION_SECRET = sessionSecret.toString('base64');
+    assert.deepEqual(getRoadmapHashKey(), new Uint8Array(sessionSecret));
+  });
+
+  it('throws when neither secret is set', () => {
+    assert.throws(() => getRoadmapHashKey(), {
+      message: 'Missing env var: ROADMAP_HASH_SECRET or SESSION_SECRET',
+    });
+  });
+
+  it('throws when ROADMAP_HASH_SECRET does not decode to 32 bytes', () => {
+    process.env.ROADMAP_HASH_SECRET = randomBytes(SHORT_SESSION_KEY_BYTES).toString('base64');
+    assert.throws(() => getRoadmapHashKey(), {
+      message: 'ROADMAP_HASH_SECRET must decode to 32 bytes',
     });
   });
 });

@@ -1,61 +1,37 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import type { LeaderboardMaker } from './leaderboard';
+import { buildLaunchOn, buildMaker } from '@/test-support/test-fixtures';
+
+import { summarizePersonas, type TPersonaSummary } from './leaderboard-query';
 import {
   getPersonaRarityLine,
   getRarityYears,
   loadPersonaRarity,
-  tallyPersonas,
-  type PersonaTally,
+  toPersonaTally,
+  type TPersonaTally,
 } from './persona-rarity';
-import type { Launch } from './year-stats';
 
 const CURRENT_YEAR = 2026;
 const LEGEND = { key: 'LEGEND', name: 'The Industry Legend' } as const;
 const BLITZSCALER = { key: 'BLITZSCALER', name: 'The Blitzscaler' } as const;
 const RISING = { key: 'RISING', name: 'The Rising Star' } as const;
 
-const makeMaker = (overrides: Partial<LeaderboardMaker> = {}): LeaderboardMaker => ({
-  username: 'alex',
-  name: 'Alex',
-  avatarUrl: null,
-  year: CURRENT_YEAR,
-  launches: 1,
-  votesReceived: 100,
-  comments: 10,
-  numberOneCount: 0,
-  bestDailyRank: null,
-  bestYearlyRank: null,
-  ...overrides,
+const tally = (total: number, counts: TPersonaTally['counts']): TPersonaTally => ({
+  total,
+  counts,
 });
 
-const makeLaunch = (featuredAt: string): Launch => ({
-  id: featuredAt,
-  name: 'Launch',
-  tagline: 'A product',
-  slug: 'launch',
-  url: 'https://example.com/launch',
-  featuredAt,
-  scheduledAt: null,
-  createdAt: featuredAt,
-  votesCount: 10,
-  commentsCount: 2,
-  dailyRank: null,
-  weeklyRank: null,
-  monthlyRank: null,
-  yearlyRank: null,
-});
-
-const tally = (total: number, counts: PersonaTally['counts']): PersonaTally => ({ total, counts });
-
-test('tallyPersonas counts each persona in the saved pool', () => {
+test('toPersonaTally counts each persona in the saved pool', () => {
   const pool = [
-    makeMaker({ username: 'a', numberOneCount: 2 }),
-    makeMaker({ username: 'b' }),
-    makeMaker({ username: 'c' }),
+    buildMaker({ username: 'a', numberOneCount: 2 }),
+    buildMaker({ username: 'b' }),
+    buildMaker({ username: 'c' }),
   ];
-  assert.deepEqual(tallyPersonas(pool), { total: 3, counts: { LEGEND: 1, ARCHITECT: 2 } });
+  assert.deepEqual(toPersonaTally(summarizePersonas(pool)), {
+    total: 3,
+    counts: { LEGEND: 1, ARCHITECT: 2 },
+  });
 });
 
 test('getPersonaRarityLine stays hidden until the year has enough saved wraps', () => {
@@ -96,24 +72,24 @@ test('getPersonaRarityLine is hidden when nobody saved shares the persona', () =
 
 test('getRarityYears lists the revealable years the maker launched in', () => {
   const launches = [
-    makeLaunch('2026-03-04T16:00:00Z'),
-    makeLaunch('2026-05-04T16:00:00Z'),
-    makeLaunch('2024-03-04T16:00:00Z'),
-    makeLaunch('2027-03-04T16:00:00Z'),
+    buildLaunchOn('2026-03-04T16:00:00Z'),
+    buildLaunchOn('2026-05-04T16:00:00Z'),
+    buildLaunchOn('2024-03-04T16:00:00Z'),
+    buildLaunchOn('2027-03-04T16:00:00Z'),
   ];
   assert.deepEqual(getRarityYears(launches, CURRENT_YEAR), [2026, 2024]);
 });
 
-test('loadPersonaRarity tallies each year from its pool', async () => {
-  const pools: Record<number, LeaderboardMaker[]> = {
-    2026: [makeMaker({ numberOneCount: 2 })],
-    2025: [],
+test('loadPersonaRarity tallies each year from its persona summary', async () => {
+  const summaries: Record<number, TPersonaSummary> = {
+    2026: summarizePersonas([buildMaker({ numberOneCount: 2 })]),
+    2025: summarizePersonas([]),
   };
   const errors: unknown[] = [];
   const rarity = await loadPersonaRarity(
     [2026, 2025],
-    async (year) => pools[year],
-    (error) => errors.push(error),
+    async year => summaries[year],
+    error => errors.push(error),
   );
   assert.deepEqual(rarity, {
     2026: { total: 1, counts: { LEGEND: 1 } },
@@ -130,7 +106,7 @@ test('loadPersonaRarity reports a read failure and falls back to no rarity', asy
     async () => {
       throw failure;
     },
-    (error) => errors.push(error),
+    error => errors.push(error),
   );
   assert.deepEqual(rarity, {});
   assert.deepEqual(errors, [failure]);

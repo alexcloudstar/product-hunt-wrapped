@@ -4,16 +4,15 @@ import {
   getCompareTitle,
   getPendingLine,
   getWrappedYearsLine,
-  type CompareState,
+  type TCompareState,
 } from '@/lib/compare';
-import { SECONDARY_TEXT_CLASS } from '@/lib/profile-styles';
-import { CARD_CLASS } from '@/lib/ui-block-styles';
+import { CARD_CLASS } from '@/lib/styles/ui-block-styles';
 import { cn } from '@/lib/utils';
 
-type NotReadyState = Exclude<CompareState, { status: 'ready' }>;
+type TNotReadyState = Exclude<TCompareState, { status: 'ready' }>;
 
 type TCompareNotReadyProps = {
-  state: NotReadyState;
+  state: TNotReadyState;
 };
 
 const PENDING_TITLE = 'Not ready to compare yet';
@@ -22,13 +21,13 @@ const PENDING_HINT =
 const NO_SHARED_YEAR_TITLE = 'No year in common yet';
 const NO_SHARED_YEAR_HINT = 'Once you both have the same year wrapped, it shows up here.';
 
-const getLines = (state: NotReadyState): string[] => {
+const getLines = (state: TNotReadyState): string[] => {
   if (state.status === 'pending') return state.pendingUsernames.map(getPendingLine);
   return COMPARE_SIDES.map(side =>
     getWrappedYearsLine(
       state.usernames[side],
-      state.makers[side].years.map(summary => summary.year)
-    )
+      state.makers[side].years.map(summary => summary.year),
+    ),
   );
 };
 
@@ -38,17 +37,15 @@ const CompareNotReady = ({ state }: TCompareNotReadyProps) => {
   return (
     <CompareShell heading={getCompareTitle(state.usernames)}>
       <section className={cn(CARD_CLASS, 'p-6')}>
-        <h2 className='text-lg font-black'>
-          {isPending ? PENDING_TITLE : NO_SHARED_YEAR_TITLE}
-        </h2>
+        <h2 className='text-lg font-black'>{isPending ? PENDING_TITLE : NO_SHARED_YEAR_TITLE}</h2>
         <ul className='mt-3 flex flex-col gap-1.5'>
           {getLines(state).map(line => (
-            <li key={line} className={cn('text-sm font-bold', SECONDARY_TEXT_CLASS)}>
+            <li key={line} className='text-sm font-bold text-persona-muted'>
               {line}
             </li>
           ))}
         </ul>
-        <p className={cn('mt-4 text-xs', SECONDARY_TEXT_CLASS)}>
+        <p className='mt-4 text-xs text-persona-muted'>
           {isPending ? PENDING_HINT : NO_SHARED_YEAR_HINT}
         </p>
       </section>

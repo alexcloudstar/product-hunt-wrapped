@@ -3,18 +3,18 @@
 import { motion, useReducedMotion } from 'framer-motion';
 
 import PersonaIcon from '@/components/ui/PersonaIcon';
-import type { Persona } from '@/lib/personas';
+import type { TPersona } from '@/lib/personas';
 import {
   REVEAL_FLOOD_SHOWN,
   getRevealFloodStart,
   getRevealTransition,
   toSeconds,
-} from '@/lib/reveal-motion';
-import { PERSONA_NAME_CLASS, RARITY_CHIP_CLASS } from '@/lib/story-styles';
+} from '@/lib/motion/reveal-motion';
+import { PERSONA_NAME_CLASS, RARITY_CHIP_CLASS } from '@/lib/styles/story-styles';
 import { cn } from '@/lib/utils';
 
 type TPersonaRevealProps = {
-  persona: Pick<Persona, 'key' | 'name' | 'desc'>;
+  persona: Pick<TPersona, 'key' | 'name' | 'desc'>;
   rarityLine: string | null;
 };
 

@@ -1,23 +1,31 @@
 import type { ReactNode } from 'react';
 
 import LaunchList from '@/components/LaunchList';
-import YearCard, { type YearCardVariant } from '@/components/YearCard';
+import YearCard from '@/components/YearCard';
 import YearTabs from '@/components/YearTabs';
-import { SECONDARY_TEXT_CLASS } from '@/lib/profile-styles';
-import { PAST_YEARS_LABEL } from '@/lib/profile-ui';
-import { shouldShowYearTabs, type YearCardModel } from '@/lib/profile-view';
-import { cn } from '@/lib/utils';
+import { PAST_YEARS_LABEL } from '@/lib/styles/profile-ui';
+import { shouldShowYearTabs, type TYearCardModel } from '@/lib/profile-view';
+import {
+  getMobileVisibilityClass,
+  getPastCardVariant,
+  type TYearCardVariant,
+} from '@/lib/styles/year-card-layout';
 import { getYearCardScopeProps } from '@/lib/year-card-persona';
 
 type TYearsPanelProps = {
-  models: YearCardModel[];
+  models: TYearCardModel[];
   selectedYear: number;
   onSelectYear: (year: number) => void;
-  pastVariant: YearCardVariant;
-  renderAction?: (model: YearCardModel) => ReactNode;
+  pastVariant: TYearCardVariant;
+  renderAction?: (model: TYearCardModel) => ReactNode;
 };
 
-const renderLaunchList = ({ summary, launchRows }: YearCardModel) => (
+const PANEL_CLASS = 'order-2 flex flex-col lg:order-none lg:gap-6';
+const PAST_YEARS_HEADING_CLASS =
+  'mb-3 hidden text-micro font-black uppercase tracking-eyebrow lg:block text-persona-muted';
+const PAST_YEARS_GRID_CLASS = 'grid gap-5 lg:grid-cols-2';
+
+const renderLaunchList = ({ summary, launchRows }: TYearCardModel) => (
   <LaunchList key={summary.year} year={summary.year} rows={launchRows ?? []} />
 );
 
@@ -29,58 +37,50 @@ const YearsPanel = ({
   renderAction,
 }: TYearsPanelProps) => {
   const [featuredModel, ...pastModels] = models;
-  const tabModel =
-    models.find(model => model.summary.year === selectedYear) ?? featuredModel;
+  const tabModel = models.find(model => model.summary.year === selectedYear) ?? featuredModel;
+  const pastCardVariant = getPastCardVariant(pastVariant);
 
   return (
-    <section className='order-2 lg:order-none'>
-      <div className='lg:hidden' {...getYearCardScopeProps(tabModel)}>
-        {shouldShowYearTabs(models.length) && (
+    <section className={PANEL_CLASS}>
+      {shouldShowYearTabs(models.length) && (
+        <div className='lg:hidden' {...getYearCardScopeProps(tabModel)}>
           <YearTabs
             years={models.map(model => model.summary.year)}
             selectedYear={tabModel.summary.year}
             onSelect={onSelectYear}
           />
-        )}
-        <YearCard
-          model={tabModel}
-          variant='full'
-          action={renderAction?.(tabModel)}
-          launchList={renderLaunchList(tabModel)}
-        />
-      </div>
+        </div>
+      )}
 
-      <div className='hidden lg:flex lg:flex-col lg:gap-6'>
+      <div className={getMobileVisibilityClass(tabModel === featuredModel)}>
         <YearCard
           model={featuredModel}
           variant='full'
           action={renderAction?.(featuredModel)}
           launchList={renderLaunchList(featuredModel)}
         />
-        {pastModels.length > 0 && (
-          <div>
-            <h2
-              className={cn(
-                'mb-3 text-micro font-black uppercase tracking-eyebrow',
-                SECONDARY_TEXT_CLASS
-              )}
-            >
-              {PAST_YEARS_LABEL}
-            </h2>
-            <div className='grid grid-cols-2 gap-5'>
-              {pastModels.map(model => (
+      </div>
+
+      {pastModels.length > 0 && (
+        <div>
+          <h2 className={PAST_YEARS_HEADING_CLASS}>{PAST_YEARS_LABEL}</h2>
+          <div className={PAST_YEARS_GRID_CLASS}>
+            {pastModels.map(model => (
+              <div
+                key={model.summary.year}
+                className={getMobileVisibilityClass(model === tabModel)}
+              >
                 <YearCard
-                  key={model.summary.year}
                   model={model}
-                  variant={pastVariant}
+                  variant={pastCardVariant}
                   action={renderAction?.(model)}
                   launchList={renderLaunchList(model)}
                 />
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 };

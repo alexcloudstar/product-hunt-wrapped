@@ -1,29 +1,24 @@
 import { Sprout, Target, Trophy, type LucideIcon } from 'lucide-react';
 
+import { getGoalRecap, getPreviousYearGoal, type TGoalRecapVariant } from '@/lib/goal-recap';
+import type { TLaunchGoals } from '@/lib/launch-goal';
 import {
-  getGoalRecap,
-  getPreviousYearGoal,
-  type GoalRecapVariant,
-} from '@/lib/goal-recap';
-import type { LaunchGoals } from '@/lib/launch-goal';
-import {
-  PAGE_MUTED_TEXT_CLASS,
+  PAGE_KICKER_CLASS,
   SLIDE_GAP_CLASS,
-  SLIDE_KICKER_CLASS,
   SLIDE_SPACER_CLASS,
   SLIDE_TITLE_CLASS,
-} from '@/lib/story-styles';
-import { PERSONA_ICON_SIZE_CLASS, getPersonaIconTileClass } from '@/lib/ui-block-styles';
+} from '@/lib/styles/story-styles';
+import { PERSONA_ICON_SIZE_CLASS, getPersonaIconTileClass } from '@/lib/styles/ui-block-styles';
 import { cn } from '@/lib/utils';
 
-const RECAP_ICONS: Record<GoalRecapVariant, LucideIcon> = {
+const RECAP_ICONS: Record<TGoalRecapVariant, LucideIcon> = {
   beat: Trophy,
   hit: Target,
   missed: Sprout,
 };
 
 type TGoalRecapSlideProps = {
-  goals: LaunchGoals;
+  goals: TLaunchGoals;
   year: number;
   launchCount: number;
 };
@@ -48,15 +43,9 @@ const GoalRecapSlide = ({ goals, year, launchCount }: TGoalRecapSlideProps) => {
           <Icon className={PERSONA_ICON_SIZE_CLASS.lg} aria-hidden='true' />
         </span>
       </div>
-      <div className={cn(SLIDE_KICKER_CLASS, SLIDE_GAP_CLASS, PAGE_MUTED_TEXT_CLASS)}>
-        {recap.label}
-      </div>
-      <h2 className={cn(SLIDE_TITLE_CLASS, 'text-goal-headline')}>
-        {recap.headline}
-      </h2>
-      <p className={cn('font-bold text-sm mt-slide-gap', PAGE_MUTED_TEXT_CLASS)}>
-        {recap.message}
-      </p>
+      <div className={cn(PAGE_KICKER_CLASS, SLIDE_GAP_CLASS)}>{recap.label}</div>
+      <h2 className={cn(SLIDE_TITLE_CLASS, 'text-goal-headline')}>{recap.headline}</h2>
+      <p className='font-bold text-sm mt-slide-gap text-persona-muted'>{recap.message}</p>
     </div>
   );
 };

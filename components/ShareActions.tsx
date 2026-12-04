@@ -4,10 +4,11 @@ import { useState, useSyncExternalStore } from 'react';
 import ManualCopyField from '@/components/ManualCopyField';
 import ShareIntentLinks from '@/components/ShareIntentLinks';
 import ShareStatus from '@/components/ShareStatus';
-import { useCopyText } from '@/components/useCopyText';
-import { PNG_MIME_TYPE, type ShareImage } from '@/components/useShareImage';
-import { useShareMessage } from '@/components/useShareMessage';
-import { SHARE_MESSAGES } from '@/lib/feedback-messages';
+import { useCopyText } from '@/hooks/useCopyText';
+import { PNG_MIME_TYPE, type TShareImage } from '@/hooks/useShareImage';
+import { useShareMessage } from '@/hooks/useShareMessage';
+import { subscribeToNothing } from '@/lib/external-store';
+import { SHARE_MESSAGES } from '@/lib/copy/feedback-messages';
 import {
   FINAL_CARD_ACTIONS_CLASS,
   FINAL_CARD_LEAD_VARIANT,
@@ -15,17 +16,12 @@ import {
   FINAL_CARD_SUPPORT_VARIANT,
   SHARE_CHIP_CLASS,
   getFinalCardButtonClass,
-} from '@/lib/final-card-styles';
-import {
-  getIntentText,
-  getResultText,
-  getShareSheetText,
-  type ShareCardModel,
-} from '@/lib/share';
+} from '@/lib/styles/final-card-styles';
+import { getIntentText, getResultText, getShareSheetText, type TShareCardModel } from '@/lib/share';
 
 type TShareActionsProps = {
-  model: ShareCardModel;
-  image: ShareImage;
+  model: TShareCardModel;
+  image: TShareImage;
   imageFileName: string;
 };
 
@@ -50,13 +46,11 @@ const LOG_MESSAGES = {
 const isShareCancelled = (error: unknown): boolean =>
   error instanceof DOMException && error.name === ABORT_ERROR_NAME;
 
-const subscribeToNothing = () => () => {};
-
-const getCanShareFiles = (): boolean =>
+const canDeviceShareFiles = (): boolean =>
   typeof navigator.canShare === 'function' &&
   navigator.canShare({ files: [new File([], PROBE_FILE_NAME, { type: PNG_MIME_TYPE })] });
 
-const getServerCanShareFiles = (): boolean => false;
+const canServerShareFiles = (): boolean => false;
 
 const downloadBlob = (blob: Blob, fileName: string) => {
   const objectUrl = URL.createObjectURL(blob);
@@ -75,8 +69,8 @@ const getSaveLabel = (isPreparing: boolean, isSaving: boolean): string => {
 const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
   const canShareFiles = useSyncExternalStore(
     subscribeToNothing,
-    getCanShareFiles,
-    getServerCanShareFiles
+    canDeviceShareFiles,
+    canServerShareFiles,
   );
   const { shareMessage, showMessage } = useShareMessage();
   const { copyText, isManualCopyVisible } = useCopyText();
@@ -125,7 +119,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
       onClick={handleSave}
       disabled={isPreparing || isSaving}
       className={getFinalCardButtonClass(
-        canShareFiles ? FINAL_CARD_SUPPORT_VARIANT : FINAL_CARD_LEAD_VARIANT
+        canShareFiles ? FINAL_CARD_SUPPORT_VARIANT : FINAL_CARD_LEAD_VARIANT,
       )}
     >
       <Download size={ICON_SIZE} aria-hidden='true' />
@@ -179,10 +173,7 @@ const ShareActions = ({ model, image, imageFileName }: TShareActionsProps) => {
           </button>
         )}
       </ShareIntentLinks>
-      <ShareStatus
-        message={shareMessage}
-        className={FINAL_CARD_SECTION_GAP_CLASS}
-      />
+      <ShareStatus message={shareMessage} className={FINAL_CARD_SECTION_GAP_CLASS} />
       {isManualCopyVisible && (
         <ManualCopyField
           label={LABELS.manualCopy}

@@ -1,11 +1,11 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
+import Avatar from '@/components/ui/Avatar';
 import PersonaChip from '@/components/ui/PersonaChip';
 import UpvoteBox from '@/components/ui/UpvoteBox';
-import { formatCount } from '@/lib/format-count';
-import { getPersonaLabel, type RankedEntry } from '@/lib/leaderboard';
-import type { LeaderboardSort } from '@/lib/leaderboard-links';
+import { formatCount, formatRank } from '@/lib/format-count';
+import { getPersonaLabel, type TRankedEntry } from '@/lib/leaderboard';
+import type { TLeaderboardSort } from '@/lib/leaderboard-links';
 import {
   LEADERBOARD_AVATAR_CLASS,
   LEADERBOARD_CHIP_LINE_CLASS,
@@ -19,63 +19,44 @@ import {
   LEADERBOARD_RANK_CLASS,
   LEADERBOARD_ROW_CLASS,
   LEADERBOARD_USERNAME_CLASS,
-  getAvatarRingClass,
-} from '@/lib/leaderboard-styles';
-import { getPersonaDataProps } from '@/lib/persona-theme';
+} from '@/lib/styles/leaderboard-styles';
+import { getPersonaDataProps } from '@/lib/styles/persona-theme';
 import { getPublicProfilePath } from '@/lib/profile-view';
 import { cn } from '@/lib/utils';
 
 type TLeaderboardRowProps = {
-  entry: RankedEntry;
-  sort: LeaderboardSort;
+  entry: TRankedEntry;
+  sort: TLeaderboardSort;
 };
 
 type TRowMetric = {
-  sort: LeaderboardSort;
+  sort: TLeaderboardSort;
   unit: string;
   value: string;
 };
 
-const AVATAR_SIZE = 36;
-const NO_VALUE_LABEL = '-';
 const USERNAME_PREFIX = '@';
-const VOTES_SORT: LeaderboardSort = 'votes';
-const VOTES_UNIT = 'votes';
+const VOTES_SORT: TLeaderboardSort = 'votes';
+const METRIC_UNITS = { rank: 'best day', launches: 'launches', votes: 'votes' };
 const HIDDEN_ON_MOBILE_CLASS = 'hidden lg:flex';
 const UPVOTE_CELL_CLASS = 'flex';
+const SCREEN_READER_ONLY_CLASS = 'sr-only';
 
-const formatRank = (rank: number | null): string =>
-  rank === null ? NO_VALUE_LABEL : `#${rank}`;
-
-const getRowMetrics = (entry: RankedEntry): TRowMetric[] => [
-  { sort: 'rank', unit: 'best day', value: formatRank(entry.bestDailyRank) },
-  { sort: 'launches', unit: 'launches', value: formatCount(entry.launches) },
+const getRowMetrics = (entry: TRankedEntry): TRowMetric[] => [
+  { sort: 'rank', unit: METRIC_UNITS.rank, value: formatRank(entry.bestDailyRank) },
+  { sort: 'launches', unit: METRIC_UNITS.launches, value: formatCount(entry.launches) },
 ];
 
 const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
   const { username, name, avatarUrl, persona, rank } = entry;
-  const avatarClass = cn(LEADERBOARD_AVATAR_CLASS, getAvatarRingClass());
 
   return (
     <li {...getPersonaDataProps(persona.key)} className={LEADERBOARD_ROW_CLASS}>
       <span className={LEADERBOARD_RANK_CLASS}>{rank}</span>
       <Link href={getPublicProfilePath(username)} className={LEADERBOARD_MAKER_LINK_CLASS}>
-        {avatarUrl ? (
-          <Image
-            src={avatarUrl}
-            alt=''
-            width={AVATAR_SIZE}
-            height={AVATAR_SIZE}
-            unoptimized
-            className={avatarClass}
-          />
-        ) : (
-          <span className={avatarClass} />
-        )}
+        <Avatar src={avatarUrl} size='sm' className={LEADERBOARD_AVATAR_CLASS} />
         <span className={LEADERBOARD_MAKER_TEXT_CLASS}>
-          <span className={LEADERBOARD_NAME_CLASS}>
-            {name ?? `${USERNAME_PREFIX}${username}`}
-          </span>
+          <span className={LEADERBOARD_NAME_CLASS}>{name ?? `${USERNAME_PREFIX}${username}`}</span>
           <span className={LEADERBOARD_USERNAME_CLASS}>
             {USERNAME_PREFIX}
             {username}
@@ -97,7 +78,7 @@ const LeaderboardRow = ({ entry, sort }: TLeaderboardRowProps) => {
         ))}
         <span className={cn(UPVOTE_CELL_CLASS, sort !== VOTES_SORT && HIDDEN_ON_MOBILE_CLASS)}>
           <UpvoteBox count={formatCount(entry.votesReceived)} />
-          <span className='sr-only'>{VOTES_UNIT}</span>
+          <span className={SCREEN_READER_ONLY_CLASS}>{METRIC_UNITS.votes}</span>
         </span>
       </div>
     </li>

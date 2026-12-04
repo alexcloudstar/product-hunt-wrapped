@@ -2,69 +2,74 @@ import { MessageCircle } from 'lucide-react';
 
 import Badge from '@/components/ui/Badge';
 import Card from '@/components/ui/Card';
-import StatGrid from '@/components/ui/StatGrid';
-import { formatCount } from '@/lib/format-count';
+import StatGrid, { type TStat } from '@/components/ui/StatGrid';
+import { formatCount, formatRank } from '@/lib/format-count';
+import { STAT_LABELS } from '@/lib/copy/stat-labels';
 import {
   LAUNCH_LOGO_CLASS,
   MAKER_PILL_CLASS,
-  PAGE_MUTED_TEXT_CLASS,
   SOLID_PILL_CLASS,
   getLaunchInitial,
-} from '@/lib/story-styles';
-import { cn } from '@/lib/utils';
-import { getLaunchYear, type Launch } from '@/lib/year-stats';
+} from '@/lib/styles/story-styles';
+import { ICON_SIZE_PX } from '@/lib/styles/ui-styles';
+import { getLaunchYear, type TLaunch } from '@/lib/year-stats';
 
 type TProductDetailProps = {
-  product: Launch;
+  product: TLaunch;
 };
 
 const LAUNCH_LABEL = 'Launch';
 const DAILY_RANK_LABEL = 'Daily Rank';
-const VOTES_LABEL = 'Votes';
 const WEEKLY_LABEL = 'Weekly';
-const COMMENTS_LABEL = 'Comments';
 const MAKER_LABEL = 'Maker';
-const COMMENT_ICON_SIZE = 14;
 
-const getProductStats = (product: Launch) => [
-  { label: VOTES_LABEL, value: formatCount(product.votesCount) },
+const DETAIL_CLASS = 'flex flex-col items-center gap-4';
+const DETAIL_CARD_CLASS = 'w-full p-card-pad text-left';
+const HEADER_CLASS = 'flex items-start gap-3';
+const TITLE_BLOCK_CLASS = 'min-w-0 flex-1';
+const TITLE_CLASS = 'text-2xl font-extrabold leading-tight tracking-tight break-words';
+const LAUNCH_YEAR_CLASS = 'text-xs font-bold text-persona-muted';
+const STATS_CLASS = 'mt-5';
+const COMMENTS_ROW_CLASS = 'mt-4 flex items-center gap-2 border-t border-persona-ink/10 pt-4';
+const COMMENT_ICON_TILE_CLASS =
+  'inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-persona-tint';
+const COMMENT_COUNT_CLASS = 'text-sm font-extrabold tabular-nums';
+const COMMENT_LABEL_CLASS = 'text-sm font-bold text-persona-muted';
+
+const getLaunchYearLabel = (product: TLaunch): string =>
+  `${getLaunchYear(product)} ${LAUNCH_LABEL}`;
+
+const getProductStats = (product: TLaunch): TStat[] => [
+  { label: STAT_LABELS.votes, value: formatCount(product.votesCount) },
   ...(product.weeklyRank !== null
-    ? [{ label: WEEKLY_LABEL, value: `#${product.weeklyRank}` }]
+    ? [{ label: WEEKLY_LABEL, value: formatRank(product.weeklyRank) }]
     : []),
 ];
 
 const ProductDetail = ({ product }: TProductDetailProps) => (
-  <div className='flex flex-col items-center gap-4'>
-    <Card className='w-full p-card-pad text-left'>
-      <div className='flex items-start gap-3'>
+  <div className={DETAIL_CLASS}>
+    <Card className={DETAIL_CARD_CLASS}>
+      <div className={HEADER_CLASS}>
         <span aria-hidden='true' className={LAUNCH_LOGO_CLASS}>
           {getLaunchInitial(product.name)}
         </span>
-        <div className='min-w-0 flex-1'>
-          <h3 className='text-2xl font-extrabold leading-tight tracking-tight break-words'>
-            {product.name}
-          </h3>
-          <span className={cn('text-xs font-bold', PAGE_MUTED_TEXT_CLASS)}>
-            {getLaunchYear(product)} Launch
-          </span>
+        <div className={TITLE_BLOCK_CLASS}>
+          <h3 className={TITLE_CLASS}>{product.name}</h3>
+          <span className={LAUNCH_YEAR_CLASS}>{getLaunchYearLabel(product)}</span>
         </div>
         <span className={SOLID_PILL_CLASS}>{LAUNCH_LABEL}</span>
       </div>
 
-      <div className='mt-5'>
+      <div className={STATS_CLASS}>
         <StatGrid stats={getProductStats(product)} />
       </div>
 
-      <div className='mt-4 flex items-center gap-2 border-t border-persona-ink/10 pt-4'>
-        <span className='inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-persona-tint'>
-          <MessageCircle size={COMMENT_ICON_SIZE} aria-hidden='true' />
+      <div className={COMMENTS_ROW_CLASS}>
+        <span className={COMMENT_ICON_TILE_CLASS}>
+          <MessageCircle size={ICON_SIZE_PX.sm} aria-hidden='true' />
         </span>
-        <span className='text-sm font-extrabold tabular-nums'>
-          {formatCount(product.commentsCount)}
-        </span>
-        <span className={cn('text-sm font-bold', PAGE_MUTED_TEXT_CLASS)}>
-          {COMMENTS_LABEL}
-        </span>
+        <span className={COMMENT_COUNT_CLASS}>{formatCount(product.commentsCount)}</span>
+        <span className={COMMENT_LABEL_CLASS}>{STAT_LABELS.comments}</span>
         <span aria-hidden='true' className={MAKER_PILL_CLASS}>
           {MAKER_LABEL}
         </span>
@@ -72,7 +77,7 @@ const ProductDetail = ({ product }: TProductDetailProps) => (
     </Card>
 
     {product.dailyRank !== null && (
-      <Badge rank={`#${product.dailyRank}`} label={DAILY_RANK_LABEL} />
+      <Badge rank={formatRank(product.dailyRank)} label={DAILY_RANK_LABEL} />
     )}
   </div>
 );

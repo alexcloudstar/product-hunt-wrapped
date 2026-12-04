@@ -3,13 +3,22 @@ export const SITE_ROOT_PATH = '/';
 
 const PROTOCOL_PATTERN = /^https?:\/\//;
 const TRAILING_SLASH_PATTERN = /\/$/;
+const INVALID_SITE_URL_MESSAGE =
+  'Invalid NEXT_PUBLIC_SITE_URL, falling back to the default site URL. Value:';
 
 export function getSiteUrl(
-  configuredUrl: string | undefined = process.env.NEXT_PUBLIC_SITE_URL
+  configuredUrl: string | undefined = process.env.NEXT_PUBLIC_SITE_URL,
 ): URL {
+  if (!configuredUrl) {
+    return new URL(DEFAULT_SITE_URL);
+  }
   try {
-    return new URL(configuredUrl ?? DEFAULT_SITE_URL);
-  } catch {
+    return new URL(configuredUrl);
+  } catch (error) {
+    if (!(error instanceof TypeError)) {
+      throw error;
+    }
+    console.error(INVALID_SITE_URL_MESSAGE, configuredUrl);
     return new URL(DEFAULT_SITE_URL);
   }
 }

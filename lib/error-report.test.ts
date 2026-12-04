@@ -52,7 +52,7 @@ test('strips the query string and hash from the path', () => {
   const report = buildErrorReport(
     new Error('boom'),
     { path: '/api/auth/callback?code=abc&state=def#frag', method: 'GET' },
-    CONTEXT
+    CONTEXT,
   );
 
   assert.equal(report.path, '/api/auth/callback');
@@ -96,7 +96,10 @@ test('reads a string thrown value', () => {
 });
 
 test('uses a fallback message for values that are not errors or strings', () => {
-  assert.equal(buildErrorReport({ nope: true }, REQUEST, CONTEXT).message, ERROR_REPORT_UNKNOWN_MESSAGE);
+  assert.equal(
+    buildErrorReport({ nope: true }, REQUEST, CONTEXT).message,
+    ERROR_REPORT_UNKNOWN_MESSAGE,
+  );
   assert.equal(buildErrorReport(null, REQUEST, CONTEXT).message, ERROR_REPORT_UNKNOWN_MESSAGE);
 });
 
@@ -104,14 +107,16 @@ test('truncates long messages', () => {
   const report = buildErrorReport(
     new Error('x'.repeat(ERROR_REPORT_MAX_MESSAGE_LENGTH + 50)),
     REQUEST,
-    CONTEXT
+    CONTEXT,
   );
 
   assert.equal(report.message.length, ERROR_REPORT_MAX_MESSAGE_LENGTH);
 });
 
 test('keeps only the first line of the message so query params are not logged', () => {
-  const error = new Error('Failed query: select 1 from users where id = $1\nparams: user-secret-id');
+  const error = new Error(
+    'Failed query: select 1 from users where id = $1\nparams: user-secret-id',
+  );
   const report = buildErrorReport(error, REQUEST, CONTEXT);
 
   assert.equal(report.message, 'Failed query: select 1 from users where id = $1');
@@ -122,7 +127,7 @@ test('omits digest when the error has none or a non-string one', () => {
   assert.equal(buildErrorReport(new Error('boom'), REQUEST, CONTEXT).digest, undefined);
   assert.equal(
     buildErrorReport(Object.assign(new Error('boom'), { digest: 42 }), REQUEST, CONTEXT).digest,
-    undefined
+    undefined,
   );
 });
 

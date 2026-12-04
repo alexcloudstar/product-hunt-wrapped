@@ -1,6 +1,6 @@
-import type { YearSummary } from './year-summary';
+import type { TYearSummary } from './year-summary';
 
-export type PersonaKey =
+export type TPersonaKey =
   | 'LEGEND'
   | 'GLOBAL'
   | 'CHAMPION'
@@ -14,7 +14,7 @@ export type PersonaKey =
   | 'ARCHITECT'
   | 'RISING';
 
-export type Persona = { key: PersonaKey; name: string; desc: string };
+export type TPersona = { key: TPersonaKey; name: string; desc: string };
 
 const LEGEND_MAX_YEARLY_RANK_EXCLUSIVE = 100;
 const LEGEND_MIN_NUMBER_ONES = 2;
@@ -36,7 +36,7 @@ const PERSONA_ARTICLE = 'The ';
 const isRankBetween = (rank: number | null, min: number, max: number): boolean =>
   rank !== null && rank >= min && rank <= max;
 
-const PERSONA_COPY: Record<Exclude<PersonaKey, 'RISING'>, { name: string; desc: string }> = {
+const PERSONA_COPY: Record<Exclude<TPersonaKey, 'RISING'>, { name: string; desc: string }> = {
   LEGEND: { name: 'The Industry Legend', desc: 'You define Product Hunt.' },
   GLOBAL: {
     name: 'The Global Contender',
@@ -76,12 +76,12 @@ const PERSONA_COPY: Record<Exclude<PersonaKey, 'RISING'>, { name: string; desc: 
 
 const RISING_NAME = 'The Rising Star';
 
-const buildPersona = (key: PersonaKey, year: number): Persona => {
+const buildPersona = (key: TPersonaKey, year: number): TPersona => {
   if (key === 'RISING') return { key, name: RISING_NAME, desc: `${year} was the warm-up.` };
   return { key, ...PERSONA_COPY[key] };
 };
 
-const matchPersonaKey = (summary: YearSummary): PersonaKey => {
+const matchPersonaKey = (summary: TYearSummary): TPersonaKey => {
   const { launches, upvotes, comments, numberOneCount, bestDailyRank, bestYearlyRank } = summary;
 
   if (
@@ -89,11 +89,9 @@ const matchPersonaKey = (summary: YearSummary): PersonaKey => {
     (bestYearlyRank !== null && bestYearlyRank < LEGEND_MAX_YEARLY_RANK_EXCLUSIVE)
   )
     return 'LEGEND';
-  if (bestYearlyRank !== null && bestYearlyRank < GLOBAL_MAX_YEARLY_RANK_EXCLUSIVE)
-    return 'GLOBAL';
+  if (bestYearlyRank !== null && bestYearlyRank < GLOBAL_MAX_YEARLY_RANK_EXCLUSIVE) return 'GLOBAL';
   if (numberOneCount >= CHAMPION_MIN_NUMBER_ONES) return 'CHAMPION';
-  if (isRankBetween(bestDailyRank, PODIUM_MIN_DAILY_RANK, PODIUM_MAX_DAILY_RANK))
-    return 'PODIUM';
+  if (isRankBetween(bestDailyRank, PODIUM_MIN_DAILY_RANK, PODIUM_MAX_DAILY_RANK)) return 'PODIUM';
   const isTopTenDay = isRankBetween(bestDailyRank, TOP_TEN_MIN_DAILY_RANK, TOP_TEN_MAX_DAILY_RANK);
   if (isTopTenDay && launches === SHARPSHOOTER_LAUNCHES) return 'SHARPSHOOTER';
   if (isTopTenDay) return 'TOP_TEN';
@@ -105,10 +103,10 @@ const matchPersonaKey = (summary: YearSummary): PersonaKey => {
   return 'RISING';
 };
 
-export const selectPersona = (summary: YearSummary): Persona =>
+export const selectPersona = (summary: TYearSummary): TPersona =>
   buildPersona(matchPersonaKey(summary), summary.year);
 
-const buildNarratives = (year: number): Record<PersonaKey, string[]> => ({
+const buildNarratives = (year: number): Record<TPersonaKey, string[]> => ({
   LEGEND: [
     "You didn't just build, you dominated.",
     'Some makers chase the leaderboard. You set it.',
@@ -125,14 +123,8 @@ const buildNarratives = (year: number): Record<PersonaKey, string[]> => ({
     'The leaderboard is starting to recognize your name.',
     'You saw the top from very, very close.',
   ],
-  SHARPSHOOTER: [
-    'Calculated moves. One clean shot.',
-    "You didn't need a second try.",
-  ],
-  TOP_TEN: [
-    'Front page, again and again.',
-    'The top of the day keeps finding you.',
-  ],
+  SHARPSHOOTER: ['Calculated moves. One clean shot.', "You didn't need a second try."],
+  TOP_TEN: ['Front page, again and again.', 'The top of the day keeps finding you.'],
   BLITZSCALER: [
     `Your ${year} stats are looking like a hockey stick growth curve.`,
     "You didn't ask for attention. You took it.",
@@ -145,10 +137,7 @@ const buildNarratives = (year: number): Record<PersonaKey, string[]> => ({
     "The ecosystem is louder because you're in it.",
     'Your comment section never slept.',
   ],
-  STEADY: [
-    'A year of grit, shipping, and 5-star reviews.',
-    'Ship, learn, ship again.',
-  ],
+  STEADY: ['A year of grit, shipping, and 5-star reviews.', 'Ship, learn, ship again.'],
   ARCHITECT: [
     `${year}: The year your roadmap met reality.`,
     "You turned 'Hello World' into a launch this year.",
@@ -159,12 +148,12 @@ const buildNarratives = (year: number): Record<PersonaKey, string[]> => ({
   ],
 });
 
-export const getNarrative = (key: PersonaKey, username: string, year: number): string => {
+export const getNarrative = (key: TPersonaKey, username: string, year: number): string => {
   const lines = buildNarratives(year)[key];
   return lines[username.length % lines.length];
 };
 
-export const getPersonaLabel = (persona: Pick<Persona, 'name'>): string =>
+export const getPersonaLabel = (persona: Pick<TPersona, 'name'>): string =>
   persona.name.startsWith(PERSONA_ARTICLE)
     ? persona.name.slice(PERSONA_ARTICLE.length)
     : persona.name;

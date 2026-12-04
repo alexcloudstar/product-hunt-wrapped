@@ -8,22 +8,22 @@ import {
   buildBaselineSql,
   hashMigrationSql,
   selectBaselineEntries,
-  type JournalEntry,
+  type TJournalEntry,
 } from './migration-baseline';
 
 const MIGRATIONS_DIR = join(process.cwd(), 'db', 'migrations');
 const BASELINE_FILE = join(process.cwd(), 'scripts', 'baseline-migrations.sql');
 const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
-const ENTRIES: JournalEntry[] = [
+const ENTRIES: TJournalEntry[] = [
   { tag: '0000_first', when: 100 },
   { tag: '0001_second', when: 200 },
   { tag: '0002_third', when: 300 },
 ];
 
-function readJournal(): JournalEntry[] {
-  const journal: { entries: JournalEntry[] } = JSON.parse(
-    readFileSync(join(MIGRATIONS_DIR, 'meta', '_journal.json'), 'utf8')
+function readJournal(): TJournalEntry[] {
+  const journal: { entries: TJournalEntry[] } = JSON.parse(
+    readFileSync(join(MIGRATIONS_DIR, 'meta', '_journal.json'), 'utf8'),
   );
   return journal.entries;
 }
@@ -36,7 +36,7 @@ test('hashes migration SQL with sha256 hex like drizzle does', () => {
 test('selects entries up to and including the last baseline tag', () => {
   assert.deepEqual(
     selectBaselineEntries(ENTRIES, '0001_second').map(entry => entry.tag),
-    ['0000_first', '0001_second']
+    ['0000_first', '0001_second'],
   );
 });
 

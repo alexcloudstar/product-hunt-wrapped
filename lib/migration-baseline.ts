@@ -6,12 +6,12 @@ const MIGRATIONS_SCHEMA = 'drizzle';
 const MIGRATIONS_TABLE = '__drizzle_migrations';
 const QUALIFIED_TABLE = `"${MIGRATIONS_SCHEMA}"."${MIGRATIONS_TABLE}"`;
 
-export type JournalEntry = {
+export type TJournalEntry = {
   tag: string;
   when: number;
 };
 
-export type BaselineRow = {
+type TBaselineRow = {
   tag: string;
   hash: string;
   createdAt: number;
@@ -21,10 +21,7 @@ export function hashMigrationSql(migrationSql: string): string {
   return createHash('sha256').update(migrationSql).digest('hex');
 }
 
-export function selectBaselineEntries(
-  entries: JournalEntry[],
-  lastTag: string
-): JournalEntry[] {
+export function selectBaselineEntries(entries: TJournalEntry[], lastTag: string): TJournalEntry[] {
   const lastIndex = entries.findIndex(entry => entry.tag === lastTag);
   if (lastIndex === -1) {
     throw new Error(`Baseline tag ${lastTag} is not in the migration journal`);
@@ -32,7 +29,7 @@ export function selectBaselineEntries(
   return entries.slice(0, lastIndex + 1);
 }
 
-export function buildBaselineSql(rows: BaselineRow[]): string {
+export function buildBaselineSql(rows: TBaselineRow[]): string {
   const values = rows.map(row => `  ('${row.hash}', ${row.createdAt})`).join(',\n');
 
   return `CREATE SCHEMA IF NOT EXISTS "${MIGRATIONS_SCHEMA}";

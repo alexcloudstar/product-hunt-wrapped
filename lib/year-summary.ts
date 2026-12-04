@@ -1,6 +1,6 @@
-import type { YearStats } from './year-stats';
+import type { TYearStats } from './year-stats';
 
-export type YearSummary = {
+export type TYearSummary = {
   year: number;
   launches: number;
   upvotes: number;
@@ -12,9 +12,9 @@ export type YearSummary = {
 };
 
 export function summarizeYearStats(
-  stats: YearStats,
-  bestLaunchThumbnailUrl: string | null
-): YearSummary {
+  stats: TYearStats,
+  bestLaunchThumbnailUrl: string | null,
+): TYearSummary {
   return {
     year: stats.year,
     launches: stats.launchCount,

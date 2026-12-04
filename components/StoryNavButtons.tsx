@@ -1,11 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import {
-  STORY_NAV_LABELS,
-  isFirstSlide,
-  isLastSlide,
-} from '@/lib/story-a11y';
-import { SHOW_ON_FOCUS_CLASS, getButtonClass } from '@/lib/ui-styles';
+import { STORY_NAV_LABELS, isFirstSlide, isLastSlide } from '@/lib/copy/story-a11y';
+import { SHOW_ON_FOCUS_CLASS, getButtonClass } from '@/lib/styles/ui-styles';
 import { cn } from '@/lib/utils';
 
 type TStoryNavButtonsProps = {
@@ -17,12 +13,7 @@ type TStoryNavButtonsProps = {
 
 const ICON_SIZE = 16;
 
-const StoryNavButtons = ({
-  step,
-  lastStep,
-  onPrev,
-  onNext,
-}: TStoryNavButtonsProps) => (
+const StoryNavButtons = ({ step, lastStep, onPrev, onNext }: TStoryNavButtonsProps) => (
   <div className='absolute inset-x-6 bottom-6 z-50'>
     <div
       role='group'

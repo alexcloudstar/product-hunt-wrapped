@@ -1,70 +1,46 @@
-import { CalendarDays, Fingerprint, Globe, Rocket, Search, Zap } from 'lucide-react';
+import { CalendarDays, Search, Zap } from 'lucide-react';
 
-import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
+import type { TWrapAccount, TWrapData } from '@/app/actions/getUserData';
 import AccountAge from '@/components/AccountAge';
 import BigStat from '@/components/BigStat';
 import FinalCard from '@/components/FinalCard';
 import GoalRecapSlide from '@/components/GoalRecapSlide';
 import PersonaReveal from '@/components/PersonaReveal';
+import PersonaTriggerSlide from '@/components/PersonaTriggerSlide';
 import ProductDetail from '@/components/ProductDetail';
+import RankSlide from '@/components/RankSlide';
+import SummarySlide from '@/components/SummarySlide';
 import SupportedProducts from '@/components/SupportedProducts';
 import YearCompare from '@/components/YearCompare';
 import YourNiche from '@/components/YourNiche';
-import Badge from '@/components/ui/Badge';
-import Card from '@/components/ui/Card';
-import RankRow from '@/components/ui/RankRow';
-import UpvoteBox from '@/components/ui/UpvoteBox';
-import type { RevealFailure } from '@/lib/feedback-messages';
-import { formatCount } from '@/lib/format-count';
+import type { TRevealFailure } from '@/lib/copy/feedback-messages';
 import { getLaunchRhythm, getLaunchRhythmCopy } from '@/lib/launch-rhythm';
 import { getNicheCopy, getTopTopic } from '@/lib/launch-topics';
 import { getPersonaRarityLine } from '@/lib/persona-rarity';
-import { getNarrative, type Persona } from '@/lib/personas';
+import { getNarrative, type TPersona } from '@/lib/personas';
 import { getGlobalRank, getShareLinkPath } from '@/lib/share';
 import { SLIDE } from '@/lib/story-state';
-import {
-  LAUNCH_LOGO_CLASS,
-  PAGE_MUTED_TEXT_CLASS,
-  SLIDE_KICKER_CLASS,
-  SLIDE_SPACER_CLASS,
-  SLIDE_TITLE_CLASS,
-  getLaunchInitial,
-} from '@/lib/story-styles';
-import { CARD_CLASS, PERSONA_ICON_SIZE_CLASS, getPersonaIconTileClass } from '@/lib/ui-block-styles';
-import { cn } from '@/lib/utils';
+import { PERSONA_ICON_SIZE_CLASS } from '@/lib/styles/ui-block-styles';
 import { WRAP_YEAR } from '@/lib/year';
-import type { YearComparison } from '@/lib/year-compare';
-import type { Launch, YearStats } from '@/lib/year-stats';
+import type { TYearComparison } from '@/lib/year-compare';
+import type { TYearStats } from '@/lib/year-stats';
 
-const NO_VALUE_LABEL = '-';
-const BEST_DAILY_RANK_LABEL = 'Best Daily Rank';
-const GLOBAL_YEARLY_RANK_LABEL = 'Global Yearly Rank';
-const TRIGGER_KICKER_LABEL = 'One more thing...';
-const SUMMARY_STACK_LIMIT = 3;
-const SUMMARY_STACK_TILT_CLASSES = ['-rotate-2', 'rotate-tilt', '-rotate-1'];
 const STAT_ICON_CLASS = PERSONA_ICON_SIZE_CLASS.sm;
-const TRIGGER_ICON_SIZE = 48;
-
-const renderLaunchLogo = (launch: Launch) => (
-  <span aria-hidden='true' className={LAUNCH_LOGO_CLASS}>
-    {getLaunchInitial(launch.name)}
-  </span>
-);
 
 type TWrapSlidesProps = {
   slideType: string;
-  data: WrapData;
-  stats: YearStats;
-  comparison: YearComparison | null;
+  data: TWrapData;
+  stats: TYearStats;
+  comparison: TYearComparison | null;
   year: number;
-  persona: Persona;
+  persona: TPersona;
   loginPath: string;
   isStatsRemoved: boolean;
   onStatsRemoved: () => void;
   onReset: () => void;
-  account: WrapAccount | null;
+  account: TWrapAccount | null;
   revealedYears: number[];
-  revealFailure: RevealFailure | null;
+  revealFailure: TRevealFailure | null;
   onRetryReveal: () => void;
 };
 
@@ -97,31 +73,7 @@ const WrapSlides = ({
   }
 
   if (slideType === SLIDE.summary) {
-    return (
-      <BigStat
-        label={`The ${year} Summary`}
-        val={stats.launchCount}
-        sub='Products Launched'
-        icon={<Rocket className={STAT_ICON_CLASS} aria-hidden='true' />}
-      >
-        {stats.launches.length > 0 && (
-          <ul className='mt-slide-list flex flex-col gap-2 text-left'>
-            {stats.launches.slice(0, SUMMARY_STACK_LIMIT).map((launch, index) => (
-              <li
-                key={launch.id}
-                className={cn(CARD_CLASS, SUMMARY_STACK_TILT_CLASSES[index])}
-              >
-                <RankRow
-                  leading={renderLaunchLogo(launch)}
-                  title={launch.name}
-                  trailing={<UpvoteBox count={formatCount(launch.votesCount)} />}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </BigStat>
-    );
+    return <SummarySlide stats={stats} year={year} />;
   }
 
   if (slideType === SLIDE.age) {
@@ -169,45 +121,7 @@ const WrapSlides = ({
   }
 
   if (slideType === SLIDE.rank) {
-    const { bestLaunch } = stats;
-    const yearlyRank = bestLaunch?.yearlyRank ?? null;
-    const dailyRank = bestLaunch?.dailyRank ?? null;
-    const hasDailyHeadline = dailyRank !== null;
-    const headlineRank = hasDailyHeadline ? dailyRank : yearlyRank;
-    const headlineLabel = hasDailyHeadline
-      ? BEST_DAILY_RANK_LABEL
-      : GLOBAL_YEARLY_RANK_LABEL;
-    const hasSecondaryRank = hasDailyHeadline && yearlyRank !== null;
-    return (
-      <div className='text-center'>
-        <div className={cn(SLIDE_SPACER_CLASS, 'flex justify-center')}>
-          <span className={cn(getPersonaIconTileClass('lg'), 'motion-safe:animate-pulse')}>
-            <Globe className={PERSONA_ICON_SIZE_CLASS.lg} aria-hidden='true' />
-          </span>
-        </div>
-        <div className='text-rank font-extrabold tracking-tighter tabular-nums'>
-          {headlineRank !== null ? `#${headlineRank}` : NO_VALUE_LABEL}
-        </div>
-        <div className={cn(SLIDE_KICKER_CLASS, PAGE_MUTED_TEXT_CLASS, 'mt-5')}>
-          {headlineLabel} ({bestLaunch?.name ?? NO_VALUE_LABEL})
-        </div>
-        {bestLaunch && (
-          <Card className='mt-6 text-left'>
-            <RankRow
-              leading={renderLaunchLogo(bestLaunch)}
-              title={bestLaunch.name}
-              subtitle={bestLaunch.tagline}
-              trailing={<UpvoteBox count={formatCount(bestLaunch.votesCount)} isActive />}
-            />
-          </Card>
-        )}
-        {hasSecondaryRank && (
-          <div className='mt-4'>
-            <Badge rank={`#${yearlyRank}`} label={GLOBAL_YEARLY_RANK_LABEL} />
-          </div>
-        )}
-      </div>
-    );
+    return <RankSlide bestLaunch={stats.bestLaunch} />;
   }
 
   if (slideType === SLIDE.votes) {
@@ -227,21 +141,7 @@ const WrapSlides = ({
 
   if (slideType === SLIDE.personaTrigger) {
     return (
-      <div className='text-center'>
-        <div className={cn(SLIDE_KICKER_CLASS, 'mb-4')}>{TRIGGER_KICKER_LABEL}</div>
-        <div className='mb-12 px-4 text-sm font-medium leading-relaxed'>
-          &quot;{getNarrative(persona.key, profile.username, stats.year)}&quot;
-        </div>
-        <div className='mb-8 flex justify-center'>
-          <span className={getPersonaIconTileClass('lg')}>
-            <Fingerprint size={TRIGGER_ICON_SIZE} aria-hidden='true' />
-          </span>
-        </div>
-        <h2 className={cn(SLIDE_TITLE_CLASS, 'text-3xl')}>REVEAL MY PERSONA</h2>
-        <p className='mt-5 text-label font-bold uppercase tracking-kicker motion-safe:animate-bounce'>
-          Tap to analyze
-        </p>
-      </div>
+      <PersonaTriggerSlide narrative={getNarrative(persona.key, profile.username, stats.year)} />
     );
   }
 

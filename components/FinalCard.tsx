@@ -2,13 +2,13 @@ import confetti from 'canvas-confetti';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
-import type { WrapProfile } from '@/app/actions/getUserData';
+import type { TWrapProfile } from '@/app/actions/getUserData';
 import AccountActions from '@/components/AccountActions';
 import RevealStatus from '@/components/RevealStatus';
 import ShareActions from '@/components/ShareActions';
 import ShareCard from '@/components/ShareCard';
-import { useShareImage } from '@/components/useShareImage';
-import type { RevealFailure } from '@/lib/feedback-messages';
+import { useShareImage } from '@/hooks/useShareImage';
+import type { TRevealFailure } from '@/lib/copy/feedback-messages';
 import { getFinalCardNav } from '@/lib/final-card-nav';
 import {
   FINAL_CARD_CONTROLS_CLASS,
@@ -16,26 +16,26 @@ import {
   FINAL_CARD_NAV_CLASS,
   FINAL_CARD_SECTION_GAP_CLASS,
   getFinalCardButtonClass,
-} from '@/lib/final-card-styles';
-import type { LeaderboardPosition } from '@/lib/leaderboard-position';
-import { getPersonaDataProps } from '@/lib/persona-theme';
-import type { Persona } from '@/lib/personas';
+} from '@/lib/styles/final-card-styles';
+import type { TLeaderboardPosition } from '@/lib/leaderboard-position';
+import { getPersonaDataProps } from '@/lib/styles/persona-theme';
+import type { TPersona } from '@/lib/personas';
 import { getShareCardModel, getShareImageFileName } from '@/lib/share';
 import { SITE_ROOT_PATH, toAbsoluteUrl } from '@/lib/site-url';
-import type { YearStats } from '@/lib/year-stats';
+import type { TYearStats } from '@/lib/year-stats';
 
 type TFinalCardProps = {
   onReset: () => void;
-  profile: WrapProfile;
-  stats: YearStats;
+  profile: TWrapProfile;
+  stats: TYearStats;
   year: number;
-  persona: Persona;
-  globalRank: LeaderboardPosition | null;
+  persona: TPersona;
+  globalRank: TLeaderboardPosition | null;
   publicLinkPath: string | null;
   loginPath: string;
   isStatsRemoved: boolean;
   onStatsRemoved: () => void;
-  revealFailure: RevealFailure | null;
+  revealFailure: TRevealFailure | null;
   onRetryReveal: () => void;
 };
 
@@ -95,17 +95,10 @@ const FinalCard = ({
           className={FINAL_CARD_SECTION_GAP_CLASS}
         />
         <div className={FINAL_CARD_NAV_CLASS}>
-          <button
-            type='button'
-            onClick={onReset}
-            className={getFinalCardButtonClass('secondary')}
-          >
+          <button type='button' onClick={onReset} className={getFinalCardButtonClass('secondary')}>
             {nav.profileLabel}
           </button>
-          <Link
-            href={nav.leaderboardHref}
-            className={getFinalCardButtonClass('secondary')}
-          >
+          <Link href={nav.leaderboardHref} className={getFinalCardButtonClass('secondary')}>
             {nav.leaderboardLabel}
           </Link>
         </div>

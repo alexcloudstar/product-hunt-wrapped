@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+
 import {
   getMarqueeDurationSeconds,
+  getYearMakerCount,
   isMarqueeCopy,
   MARQUEE_MAKER_LIMIT,
   MIN_MARQUEE_DURATION_SECONDS,
@@ -17,9 +19,7 @@ const CURRENT_YEAR = 2026;
 const PREVIOUS_YEAR = 2025;
 
 test('a full row of top makers takes at least 85s to loop', () => {
-  assert.ok(
-    getMarqueeDurationSeconds(MARQUEE_MAKER_LIMIT, NAME_MARQUEE_SECONDS_PER_ITEM) >= 85
-  );
+  assert.ok(getMarqueeDurationSeconds(MARQUEE_MAKER_LIMIT, NAME_MARQUEE_SECONDS_PER_ITEM) >= 85);
 });
 
 test('name marquee runs 15 percent faster than the old 5s per item', () => {
@@ -58,6 +58,19 @@ test('pickMarqueeYear hides the marquee when both years are empty', () => {
 
 test('pickMarqueeYear falls back by the previous year offset', () => {
   assert.equal(pickMarqueeYear(CURRENT_YEAR, 0, 1), CURRENT_YEAR - PREVIOUS_YEAR_OFFSET);
+});
+
+test('getYearMakerCount reads the visible maker count of a year', () => {
+  const years = [
+    { year: CURRENT_YEAR, count: 4 },
+    { year: PREVIOUS_YEAR, count: 31 },
+  ];
+  assert.equal(getYearMakerCount(years, CURRENT_YEAR), 4);
+  assert.equal(getYearMakerCount(years, PREVIOUS_YEAR), 31);
+});
+
+test('getYearMakerCount is zero for a year nobody launched in', () => {
+  assert.equal(getYearMakerCount([{ year: CURRENT_YEAR, count: 4 }], PREVIOUS_YEAR), 0);
 });
 
 test('isMarqueeCopy marks every item after the first loop as a copy', () => {

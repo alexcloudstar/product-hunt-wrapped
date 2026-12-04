@@ -2,14 +2,11 @@ import { PROFILE_STEP } from './story-state';
 
 type TBlurInput = {
   wasInside: boolean;
-  movedInside: boolean | null;
+  hasMovedInside: boolean | null;
 };
 
-export function getFocusInsideStoryAfterBlur({
-  wasInside,
-  movedInside,
-}: TBlurInput): boolean {
-  return movedInside ?? wasInside;
+export function isFocusInsideStoryAfterBlur({ wasInside, hasMovedInside }: TBlurInput): boolean {
+  return hasMovedInside ?? wasInside;
 }
 
 export function shouldRestoreStoryFocus(wasFocusInsideStory: boolean): boolean {

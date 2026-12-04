@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { EM_DASH } from '@/test-support/test-helpers';
+
 import { getRoadmapIntro, ROADMAP_PATH } from './roadmap';
 import { WRAP_YEAR } from './year';
-
-const EM_DASH_CODE_POINT = 0x2014;
-const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
 
 describe('ROADMAP_PATH', () => {
   it('points at the roadmap page', () => {

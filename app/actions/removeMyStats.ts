@@ -1,17 +1,14 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-import { updateTag } from 'next/cache';
 
 import { db, makers_table, wrap_snapshots } from '@/db';
-import { LEADERBOARD_TAG } from '@/lib/leaderboard';
-import type { GetUserDataError } from '@/lib/ph-response';
-import { deleteSession, getSessionToken } from '@/lib/session';
-import { fetchViewerUsername } from '@/lib/viewer-username';
+import { writeLeaderboardAsViewer } from '@/lib/server/viewer';
+import type { TViewerWriteResult } from '@/lib/viewer-write';
 
-export type RemoveMyStatsResult =
-  | { ok: true }
-  | { ok: false; error: GetUserDataError | 'db_error' };
+type TRemoveMyStatsResult = TViewerWriteResult;
+
+const REMOVE_FAILED_MESSAGE = 'Failed to remove maker stats';
 
 const optOutAndDeleteSnapshots = async (username: string): Promise<void> => {
   await db.batch([
@@ -26,30 +23,5 @@ const optOutAndDeleteSnapshots = async (username: string): Promise<void> => {
   ]);
 };
 
-export const removeMyStats = async (): Promise<RemoveMyStatsResult> => {
-  const token = await getSessionToken();
-
-  if (token === null) {
-    return { ok: false, error: 'unauthenticated' };
-  }
-
-  const viewer = await fetchViewerUsername(token);
-
-  if (!viewer.ok) {
-    if (viewer.error === 'unauthenticated') {
-      await deleteSession();
-    }
-    return viewer;
-  }
-
-  try {
-    await optOutAndDeleteSnapshots(viewer.username);
-  } catch (error) {
-    console.error('Failed to remove maker stats', error);
-    return { ok: false, error: 'db_error' };
-  } finally {
-    updateTag(LEADERBOARD_TAG);
-  }
-
-  return { ok: true };
-};
+export const removeMyStats = async (): Promise<TRemoveMyStatsResult> =>
+  writeLeaderboardAsViewer(optOutAndDeleteSnapshots, REMOVE_FAILED_MESSAGE);

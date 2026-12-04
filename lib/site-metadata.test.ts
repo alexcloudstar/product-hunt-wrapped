@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { EM_DASH } from '@/test-support/test-helpers';
+
 import {
   getBrandedTitle,
   getPageMetadata,
   getPageMetadataWithOwnImages,
+  getRootLayoutMetadata,
   HOME_PAGE_METADATA,
+  NOT_FOUND_METADATA,
+  NOT_FOUND_TITLE,
   SITE_DESCRIPTION,
   SITE_HOME_TITLE,
   SITE_IMAGE_ALT,
@@ -21,9 +26,6 @@ import {
   SITE_TWITTER,
   SITE_TWITTER_BASE,
 } from './site-metadata';
-
-const EM_DASH_CODE_POINT = 0x2014;
-const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
 
 const PAGE = {
   title: 'Leaderboard 2026',
@@ -52,14 +54,14 @@ describe('site copy', () => {
   it('describes the visitor year as a story', () => {
     assert.equal(
       SITE_DESCRIPTION,
-      'Your 2026 on Product Hunt as a story: launches, upvotes, best day, persona and global rank.'
+      'Your 2026 on Product Hunt as a story: launches, upvotes, best day, persona and global rank.',
     );
   });
 
   it('invites visitors in the share description instead of speaking as one maker', () => {
     assert.equal(
       SITE_SHARE_DESCRIPTION,
-      'See your 2026 on Product Hunt: launches, upvotes, best day, persona and global rank.'
+      'See your 2026 on Product Hunt: launches, upvotes, best day, persona and global rank.',
     );
     assert.equal(/\b(I|my|My)\b/.test(SITE_SHARE_DESCRIPTION), false);
   });
@@ -117,14 +119,7 @@ describe('site metadata bases', () => {
   it('points the open graph image at the generated root image route', () => {
     assert.deepEqual(SITE_OPEN_GRAPH, {
       ...SITE_OPEN_GRAPH_BASE,
-      images: [
-        {
-          url: '/opengraph-image',
-          width: 1200,
-          height: 630,
-          alt: 'Product Hunt Wrapped 2026. Your maker year, ranked.',
-        },
-      ],
+      images: [{ url: '/opengraph-image', ...SITE_IMAGE_SIZE, alt: SITE_IMAGE_ALT }],
     });
   });
 
@@ -135,20 +130,47 @@ describe('site metadata bases', () => {
     });
     assert.deepEqual(SITE_TWITTER, {
       ...SITE_TWITTER_BASE,
-      images: [
-        {
-          url: '/twitter-image',
-          width: 1200,
-          height: 630,
-          alt: 'Product Hunt Wrapped 2026. Your maker year, ranked.',
-        },
-      ],
+      images: [{ url: '/twitter-image', ...SITE_IMAGE_SIZE, alt: SITE_IMAGE_ALT }],
     });
   });
 
   it('no longer references the static share image', () => {
     const serialized = JSON.stringify([SITE_OPEN_GRAPH, SITE_TWITTER]);
     assert.equal(serialized.includes('og-image.jpg'), false);
+  });
+});
+
+describe('getRootLayoutMetadata', () => {
+  const siteUrl = new URL('https://wrapped.example.com');
+  const metadata = getRootLayoutMetadata(siteUrl);
+
+  it('resolves relative metadata urls against the given site url', () => {
+    assert.equal(metadata.metadataBase, siteUrl);
+  });
+
+  it('shares the site title and share description from the root', () => {
+    assert.deepEqual(metadata.openGraph, {
+      ...SITE_OPEN_GRAPH_BASE,
+      title: SITE_TITLE,
+      description: SITE_SHARE_DESCRIPTION,
+      url: '/',
+    });
+    assert.deepEqual(metadata.twitter, {
+      ...SITE_TWITTER_BASE,
+      title: SITE_TITLE,
+      description: SITE_SHARE_DESCRIPTION,
+    });
+  });
+
+  it('sets no robots so 404 pages carry only the noindex Next adds', () => {
+    assert.equal('robots' in metadata, false);
+  });
+});
+
+describe('NOT_FOUND_METADATA', () => {
+  it('titles unknown pages plainly so the template brands them', () => {
+    assert.equal(NOT_FOUND_TITLE, 'Page not found');
+    assert.deepEqual(NOT_FOUND_METADATA, { title: NOT_FOUND_TITLE });
   });
 });
 

@@ -1,23 +1,23 @@
-import { formatCount } from './format-count';
-import { DEFAULT_LEADERBOARD_SORT, type LeaderboardSort } from './leaderboard-links';
-import type { LeaderboardPosition } from './leaderboard-position';
-import { getPersonaLabel, selectPersona, type Persona, type PersonaKey } from './personas';
-import { isPublicSnapshotVisible, toYearSummary, type SnapshotStats } from './public-profile';
+import { formatCount, pluralize } from './format-count';
+import { DEFAULT_LEADERBOARD_SORT, type TLeaderboardSort } from './leaderboard-links';
+import type { TLeaderboardPosition } from './leaderboard-position';
+import { getPersonaLabel, selectPersona, type TPersona, type TPersonaKey } from './personas';
+import { isPublicSnapshotVisible, toYearSummary, type TSnapshotStats } from './public-profile';
 import { isRevealableYear } from './reveal';
 
-export type LeaderboardMaker = SnapshotStats & {
+export type TLeaderboardMaker = TSnapshotStats & {
   username: string;
   name: string | null;
   avatarUrl: string | null;
 };
 
-export type LeaderboardEntry = LeaderboardMaker & { persona: Persona };
+type TLeaderboardEntry = TLeaderboardMaker & { persona: TPersona };
 
-export type RankedEntry = LeaderboardEntry & { rank: number };
+export type TRankedEntry = TLeaderboardEntry & { rank: number };
 
-export type PersonaCount = { key: PersonaKey; name: string; count: number };
+export type TPersonaCount = { key: TPersonaKey; name: string; count: number };
 
-export type YearVisibilityGroup = {
+type TYearVisibilityGroup = {
   year: number;
   isOptedOut: boolean;
   hasPublicConsent: boolean;
@@ -25,20 +25,20 @@ export type YearVisibilityGroup = {
   count: number;
 };
 
-export type LeaderboardYear = { year: number; count: number };
+export type TLeaderboardYear = { year: number; count: number };
 
-export type VoteStanding = { username: string; votesReceived: number };
+type TVoteStanding = { username: string; votesReceived: number };
 
-export type PositionRow = VoteStanding & { year: number };
+export type TPositionRow = TVoteStanding & { year: number };
 
 export const LEADERBOARD_TAG = 'leaderboard';
 export const LEADERBOARD_CACHE_SECONDS = 60;
 export const LEADERBOARD_REVALIDATE_PROFILE = 'max';
 export const LEADERBOARD_VIEW_LIMIT = 100;
-export const MIN_RARITY_SAMPLE = 50;
+const MIN_RARITY_SAMPLE = 50;
 export const MIN_SHOWN_PERCENT = 1;
-export const LEADERBOARD_SORTS: LeaderboardSort[] = ['votes', 'rank', 'launches'];
-export const LISTED_PERSONAS: PersonaKey[] = [
+export const LEADERBOARD_SORTS: TLeaderboardSort[] = ['votes', 'rank', 'launches'];
+export const LISTED_PERSONAS: TPersonaKey[] = [
   'LEGEND',
   'GLOBAL',
   'CHAMPION',
@@ -57,18 +57,16 @@ const PERCENT_SCALE = 100;
 const BELOW_MIN_PERCENT_LABEL = '<1%';
 const EQUAL = 0;
 const FIRST_RANK = 1;
-const VIEWER_COUNT = 1;
-const SINGLE_MAKER = 1;
 const SORTS_AFTER = 1;
 const SORTS_BEFORE = -1;
 const NO_THUMBNAIL = null;
-const NO_POSITIONS: Record<number, LeaderboardPosition> = {};
+const NO_POSITIONS: Record<number, TLeaderboardPosition> = {};
 
-const isListedPersona = (value: unknown): value is PersonaKey =>
-  typeof value === 'string' && LISTED_PERSONAS.some((key) => key === value);
+const isListedPersona = (value: unknown): value is TPersonaKey =>
+  typeof value === 'string' && LISTED_PERSONAS.some(key => key === value);
 
-const isLeaderboardSort = (value: unknown): value is LeaderboardSort =>
-  typeof value === 'string' && LEADERBOARD_SORTS.some((sort) => sort === value);
+const isLeaderboardSort = (value: unknown): value is TLeaderboardSort =>
+  typeof value === 'string' && LEADERBOARD_SORTS.some(sort => sort === value);
 
 export function parseLeaderboardYear(raw: string, currentYear: number): number | null {
   if (!YEAR_PARAM_PATTERN.test(raw)) return null;
@@ -76,22 +74,22 @@ export function parseLeaderboardYear(raw: string, currentYear: number): number |
   return isRevealableYear(year, currentYear) ? year : null;
 }
 
-export const parseLeaderboardSort = (raw: unknown): LeaderboardSort =>
+export const parseLeaderboardSort = (raw: unknown): TLeaderboardSort =>
   isLeaderboardSort(raw) ? raw : DEFAULT_LEADERBOARD_SORT;
 
-export const parsePersonaFilter = (raw: unknown): PersonaKey | null =>
+export const parsePersonaFilter = (raw: unknown): TPersonaKey | null =>
   isListedPersona(raw) ? raw : null;
 
-export const toLeaderboardEntries = (makers: LeaderboardMaker[]): LeaderboardEntry[] =>
-  makers.map((maker) => ({
+export const toLeaderboardEntries = (makers: TLeaderboardMaker[]): TLeaderboardEntry[] =>
+  makers.map(maker => ({
     ...maker,
     persona: selectPersona(toYearSummary(maker, NO_THUMBNAIL)),
   }));
 
-const compareVotes = (a: LeaderboardMaker, b: LeaderboardMaker): number =>
+const compareVotes = (a: TLeaderboardMaker, b: TLeaderboardMaker): number =>
   b.votesReceived - a.votesReceived;
 
-const compareBestDay = (a: LeaderboardMaker, b: LeaderboardMaker): number => {
+const compareBestDay = (a: TLeaderboardMaker, b: TLeaderboardMaker): number => {
   if (a.bestDailyRank === b.bestDailyRank) return EQUAL;
   if (a.bestDailyRank === null) return SORTS_AFTER;
   if (b.bestDailyRank === null) return SORTS_BEFORE;
@@ -99,25 +97,24 @@ const compareBestDay = (a: LeaderboardMaker, b: LeaderboardMaker): number => {
 };
 
 const SORT_COMPARATORS: Record<
-  LeaderboardSort,
-  (a: LeaderboardMaker, b: LeaderboardMaker) => number
+  TLeaderboardSort,
+  (a: TLeaderboardMaker, b: TLeaderboardMaker) => number
 > = {
   votes: compareVotes,
-  rank: (a, b) =>
-    compareBestDay(a, b) || b.numberOneCount - a.numberOneCount || compareVotes(a, b),
+  rank: (a, b) => compareBestDay(a, b) || b.numberOneCount - a.numberOneCount || compareVotes(a, b),
   launches: (a, b) => b.launches - a.launches || compareVotes(a, b),
 };
 
-const compareUsernames = (a: VoteStanding, b: VoteStanding): number => {
+const compareUsernames = (a: TVoteStanding, b: TVoteStanding): number => {
   if (a.username === b.username) return EQUAL;
   return a.username < b.username ? SORTS_BEFORE : SORTS_AFTER;
 };
 
-export function rankMakers(entries: LeaderboardEntry[], sort: LeaderboardSort): RankedEntry[] {
+export function rankMakers(entries: TLeaderboardEntry[], sort: TLeaderboardSort): TRankedEntry[] {
   const compare = SORT_COMPARATORS[sort];
   const sorted = [...entries].sort((a, b) => compare(a, b) || compareUsernames(a, b));
 
-  return sorted.reduce<RankedEntry[]>((ranked, entry, index) => {
+  return sorted.reduce<TRankedEntry[]>((ranked, entry, index) => {
     const previous = ranked[index - 1];
     const isTied = previous !== undefined && compare(previous, entry) === EQUAL;
     ranked.push({ ...entry, rank: isTied ? previous.rank : index + FIRST_RANK });
@@ -126,14 +123,14 @@ export function rankMakers(entries: LeaderboardEntry[], sort: LeaderboardSort): 
 }
 
 export const filterByPersona = (
-  ranked: RankedEntry[],
-  persona: PersonaKey | null,
-): RankedEntry[] =>
-  persona === null ? ranked : ranked.filter((entry) => entry.persona.key === persona);
+  ranked: TRankedEntry[],
+  persona: TPersonaKey | null,
+): TRankedEntry[] =>
+  persona === null ? ranked : ranked.filter(entry => entry.persona.key === persona);
 
-export function countPersonas(entries: LeaderboardEntry[]): PersonaCount[] {
-  return LISTED_PERSONAS.flatMap((key) => {
-    const matches = entries.filter((entry) => entry.persona.key === key);
+export function countPersonas(entries: TLeaderboardEntry[]): TPersonaCount[] {
+  return LISTED_PERSONAS.flatMap(key => {
+    const matches = entries.filter(entry => entry.persona.key === key);
     const [first] = matches;
     return first ? [{ key, name: first.persona.name, count: matches.length }] : [];
   });
@@ -153,23 +150,14 @@ export function formatPersonaShare(count: number, total: number): string {
 
 export { getPersonaLabel };
 
-export function getLeaderboardPosition(
-  pool: VoteStanding[],
-  own: VoteStanding,
-): LeaderboardPosition {
-  const others = pool.filter((maker) => maker.username !== own.username);
-  const ahead = others.filter((maker) => maker.votesReceived > own.votesReceived);
-  return { rank: ahead.length + FIRST_RANK, total: others.length + VIEWER_COUNT };
-}
-
 export async function loadLeaderboardPositions(
-  rows: PositionRow[],
-  readPool: (year: number) => Promise<VoteStanding[]>,
+  rows: TPositionRow[],
+  readPosition: (row: TPositionRow) => Promise<TLeaderboardPosition>,
   reportError: (error: unknown) => void,
-): Promise<Record<number, LeaderboardPosition>> {
+): Promise<Record<number, TLeaderboardPosition>> {
   try {
     const positions = await Promise.all(
-      rows.map(async (row) => [row.year, getLeaderboardPosition(await readPool(row.year), row)] as const),
+      rows.map(async row => [row.year, await readPosition(row)] as const),
     );
     return Object.fromEntries(positions);
   } catch (error) {
@@ -178,16 +166,10 @@ export async function loadLeaderboardPositions(
   }
 }
 
-export const getTopUsernames = (makers: VoteStanding[], limit: number): string[] =>
-  [...makers]
-    .sort((a, b) => b.votesReceived - a.votesReceived || compareUsernames(a, b))
-    .slice(0, limit)
-    .map((maker) => maker.username);
-
 export function countVisibleByYear(
-  groups: YearVisibilityGroup[],
+  groups: TYearVisibilityGroup[],
   currentYear: number,
-): LeaderboardYear[] {
+): TLeaderboardYear[] {
   const counts = new Map<number, number>([[currentYear, 0]]);
   for (const group of groups) {
     const isVisible = isPublicSnapshotVisible(
@@ -201,17 +183,15 @@ export function countVisibleByYear(
     );
     if (isVisible) counts.set(group.year, (counts.get(group.year) ?? 0) + group.count);
   }
-  return [...counts]
-    .map(([year, count]) => ({ year, count }))
-    .sort((a, b) => b.year - a.year);
+  return [...counts].map(([year, count]) => ({ year, count })).sort((a, b) => b.year - a.year);
 }
 
-export const includeYear = (years: LeaderboardYear[], year: number): LeaderboardYear[] =>
-  years.some((entry) => entry.year === year)
+export const includeYear = (years: TLeaderboardYear[], year: number): TLeaderboardYear[] =>
+  years.some(entry => entry.year === year)
     ? years
     : [...years, { year, count: 0 }].sort((a, b) => b.year - a.year);
 
 export function formatLaunchedMakers(total: number, year: number): string {
-  const noun = total === SINGLE_MAKER ? 'maker' : 'makers';
+  const noun = pluralize(total, 'maker', 'makers');
   return `${formatCount(total)} ${noun} who launched in ${year}`;
 }

@@ -11,8 +11,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/*.test.ts",
+    "test": "tsx --import ./scripts/register-server-only-stub.mjs --test '{lib,test-support}/**/*.test.ts'",
     "db:migrate": "drizzle-kit migrate",
     "db:baseline": "tsx scripts/generate-baseline-migrations.ts"
   },
@@ -40,6 +42,7 @@
     "drizzle-kit": "0.31.11",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.0",
+    "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "6.0.3"

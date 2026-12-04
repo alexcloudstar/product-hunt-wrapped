@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 
 import LabelWithArrow from '@/components/ui/LabelWithArrow';
 import WrappedMark from '@/components/ui/WrappedMark';
-import { PROFILE_PAGE_CLASS } from '@/lib/profile-styles';
-import { HOME_PATH, MAIN_ACTION_WIDTH_CLASS, WRAP_YOUR_OWN_LABEL } from '@/lib/profile-ui';
-import { getButtonClass } from '@/lib/ui-styles';
+import { PROFILE_PAGE_CLASS } from '@/lib/styles/profile-styles';
+import { HOME_PATH, MAIN_ACTION_WIDTH_CLASS, WRAP_YOUR_OWN_LABEL } from '@/lib/styles/profile-ui';
+import { getButtonClass } from '@/lib/styles/ui-styles';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
 

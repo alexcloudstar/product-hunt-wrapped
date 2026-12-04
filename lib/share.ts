@@ -1,71 +1,72 @@
-import { formatCount } from './format-count';
-import { formatLeaderboardPosition, type LeaderboardPosition } from './leaderboard-position';
-import type { WrapAccount } from './ph-response';
-import type { Persona } from './personas';
+import { STAT_LABELS } from '@/lib/copy/stat-labels';
+
+import { formatCount, pluralize } from './format-count';
+import { formatLeaderboardPosition, type TLeaderboardPosition } from './leaderboard-position';
+import type { TWrapAccount } from './ph-response';
+import type { TPersona } from './personas';
 import { getProfileView, getPublicLinkPath } from './profile-view';
 import { toDisplayUrl } from './site-url';
-import type { Launch, YearStats } from './year-stats';
+import type { TLaunch, TYearStats } from './year-stats';
 
-export type ShareCardRow = {
+type TShareCardRow = {
   label: string;
   value: string;
 };
 
-export type ShareCardStats = Pick<YearStats, 'launchCount' | 'upvotesReceived' | 'bestDailyRank'>;
+type TShareCardStats = Pick<TYearStats, 'launchCount' | 'upvotesReceived' | 'bestDailyRank'>;
 
-export type ShareCardInput = {
+export type TShareCardInput = {
   username: string;
   year: number;
-  persona: Persona;
-  stats: ShareCardStats;
-  globalRank: LeaderboardPosition | null;
+  persona: TPersona;
+  stats: TShareCardStats;
+  globalRank: TLeaderboardPosition | null;
   linkUrl: string;
 };
 
-export type ShareCardModel = {
+export type TShareCardModel = {
   handle: string;
   year: number;
   personaName: string;
   personaDesc: string;
-  rows: ShareCardRow[];
-  rankRow: ShareCardRow | null;
+  rows: TShareCardRow[];
+  rankRow: TShareCardRow | null;
   linkUrl: string;
   linkLabel: string;
 };
 
-type ShareLinkInput = {
+type TShareLinkInput = {
   username: string;
-  launches: Launch[];
-  account: WrapAccount | null;
+  launches: TLaunch[];
+  account: TWrapAccount | null;
   revealedYears: number[];
   currentYear: number;
 };
 
-const SINGLE_YEAR_COUNT = 1;
 const NO_LAUNCHES = 0;
 const RESULT_SEPARATOR = ' · ';
 const SHARE_IMAGE_EXTENSION = 'png';
 const ROW_LABELS = {
   globalRank: 'Global rank',
-  bestDay: 'Best day',
-  launches: 'Launches',
-  upvotes: 'Upvotes',
+  bestDay: STAT_LABELS.bestDay,
+  launches: STAT_LABELS.launches,
+  upvotes: STAT_LABELS.upvotes,
 };
 
-const toRankRow = (label: string, rank: number): ShareCardRow => ({
+const toRankRow = (label: string, rank: number): TShareCardRow => ({
   label,
   value: `#${formatCount(rank)}`,
 });
 
-const toCountRow = (label: string, count: number): ShareCardRow => ({
+const toCountRow = (label: string, count: number): TShareCardRow => ({
   label,
   value: formatCount(count),
 });
 
 const getRankRow = (
-  globalRank: LeaderboardPosition | null,
-  bestDailyRank: number | null
-): ShareCardRow | null => {
+  globalRank: TLeaderboardPosition | null,
+  bestDailyRank: number | null,
+): TShareCardRow | null => {
   if (globalRank !== null) {
     return { label: ROW_LABELS.globalRank, value: formatLeaderboardPosition(globalRank) };
   }
@@ -73,9 +74,9 @@ const getRankRow = (
 };
 
 const getCardRows = (
-  globalRank: LeaderboardPosition | null,
-  { launchCount, upvotesReceived, bestDailyRank }: ShareCardStats
-): ShareCardRow[] => {
+  globalRank: TLeaderboardPosition | null,
+  { launchCount, upvotesReceived, bestDailyRank }: TShareCardStats,
+): TShareCardRow[] => {
   const rankRow = getRankRow(globalRank, bestDailyRank);
   const rows = [rankRow ?? toCountRow(ROW_LABELS.launches, launchCount)];
   if (globalRank !== null && bestDailyRank !== null) {
@@ -94,7 +95,7 @@ export function getShareCardModel({
   stats,
   globalRank,
   linkUrl,
-}: ShareCardInput): ShareCardModel {
+}: TShareCardInput): TShareCardModel {
   return {
     handle: `@${username}`,
     year,
@@ -107,17 +108,17 @@ export function getShareCardModel({
   };
 }
 
-export function getResultText({ personaName, rankRow, year, linkLabel }: ShareCardModel): string {
+export function getResultText({ personaName, rankRow, year, linkLabel }: TShareCardModel): string {
   const rankParts = rankRow === null ? [] : [`${rankRow.label} ${rankRow.value}`];
   return [personaName, ...rankParts, String(year), linkLabel].join(RESULT_SEPARATOR);
 }
 
-export function getIntentText({ personaName, rankRow, year }: ShareCardModel): string {
+export function getIntentText({ personaName, rankRow, year }: TShareCardModel): string {
   const intro = `I'm ${personaName} on Product Hunt Wrapped ${year}.`;
   return rankRow === null ? intro : `${intro} ${rankRow.label}: ${rankRow.value}.`;
 }
 
-export function getShareSheetText(model: ShareCardModel): string {
+export function getShareSheetText(model: TShareCardModel): string {
   return `${getIntentText(model)} ${model.linkUrl}`;
 }
 
@@ -129,8 +130,8 @@ export function getShareImageFileName(username: string, year: number): string {
   return `${username}-wrapped-${year}.${SHARE_IMAGE_EXTENSION}`;
 }
 
-type GlobalRankInput = {
-  account: WrapAccount | null;
+type TGlobalRankInput = {
+  account: TWrapAccount | null;
   year: number;
   isStatsRemoved: boolean;
 };
@@ -139,7 +140,7 @@ export function getGlobalRank({
   account,
   year,
   isStatsRemoved,
-}: GlobalRankInput): LeaderboardPosition | null {
+}: TGlobalRankInput): TLeaderboardPosition | null {
   if (account === null || isStatsRemoved) return null;
   return account.leaderboardPositions[year] ?? null;
 }
@@ -150,7 +151,7 @@ export function getShareLinkPath({
   account,
   revealedYears,
   currentYear,
-}: ShareLinkInput): string | null {
+}: TShareLinkInput): string | null {
   if (account === null || account.hasOptedOut) return null;
   const models = getProfileView({
     launches,
@@ -167,7 +168,7 @@ export function getShareLinkPath({
   });
 }
 
-export function getPublicShareText(username: string, persona: Persona, year: number): string {
+export function getPublicShareText(username: string, persona: TPersona, year: number): string {
   return `${username} is ${persona.name} on Product Hunt Wrapped ${year}`;
 }
 
@@ -175,11 +176,11 @@ export function getPublicPageTitle(username: string): string {
   return `@${username} on Product Hunt`;
 }
 
-export function getPublicPageDescription(persona: Persona, year: number): string {
+export function getPublicPageDescription(persona: TPersona, year: number): string {
   return `${persona.name} on Product Hunt Wrapped ${year}`;
 }
 
 export function getWrappedYearsLabel(yearCount: number): string {
-  const unit = yearCount === SINGLE_YEAR_COUNT ? 'year' : 'years';
+  const unit = pluralize(yearCount, 'year', 'years');
   return `Wrapped ${yearCount} ${unit}`;
 }

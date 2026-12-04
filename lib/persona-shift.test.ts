@@ -1,34 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { buildLaunch } from '@/test-support/test-fixtures';
+import { EM_DASH } from '@/test-support/test-helpers';
+
 import { getPersonaShift } from './persona-shift';
 import { compareToPreviousYear } from './year-compare';
-import { getYearStats, type Launch } from './year-stats';
+import { getYearStats, type TLaunch } from './year-stats';
+
+const makeLaunch = (year: number, overrides: Partial<TLaunch> = {}): TLaunch =>
+  buildLaunch({
+    id: `${year}-${overrides.votesCount ?? 0}-${overrides.dailyRank ?? 0}`,
+    featuredAt: `${year}-06-15T16:00:00Z`,
+    createdAt: `${year}-06-15T16:00:00Z`,
+    votesCount: 10,
+    ...overrides,
+  });
 
 const CURRENT_YEAR = 2025;
 const PREVIOUS_YEAR = 2024;
-const EM_DASH = String.fromCharCode(0x2014);
 const RIGHT_ARROW = String.fromCharCode(0x2192);
 
-const makeLaunch = (year: number, overrides: Partial<Launch> = {}): Launch => ({
-  id: `${year}-${overrides.votesCount ?? 0}-${overrides.dailyRank ?? 0}`,
-  name: 'Launch',
-  tagline: 'A product',
-  slug: 'launch',
-  url: 'https://example.com/launch',
-  featuredAt: `${year}-06-15T16:00:00Z`,
-  scheduledAt: null,
-  createdAt: `${year}-06-15T16:00:00Z`,
-  votesCount: 10,
-  commentsCount: 2,
-  dailyRank: null,
-  weeklyRank: null,
-  monthlyRank: null,
-  yearlyRank: null,
-  ...overrides,
-});
-
-const statsOf = (launches: Launch[], year: number) => getYearStats(launches, year);
+const statsOf = (launches: TLaunch[], year: number) => getYearStats(launches, year);
 
 test('getPersonaShift shows the move from last year to this year', () => {
   const previous = statsOf([makeLaunch(PREVIOUS_YEAR)], PREVIOUS_YEAR);
@@ -66,10 +59,7 @@ test('getPersonaShift is hidden unless both years earned a persona', () => {
 });
 
 test('compareToPreviousYear carries the persona shift with no glyph in the text', () => {
-  const launches = [
-    makeLaunch(PREVIOUS_YEAR),
-    makeLaunch(CURRENT_YEAR, { dailyRank: 1 }),
-  ];
+  const launches = [makeLaunch(PREVIOUS_YEAR), makeLaunch(CURRENT_YEAR, { dailyRank: 1 })];
   const comparison = compareToPreviousYear(launches, statsOf(launches, CURRENT_YEAR));
   assert.deepEqual(comparison?.personaShift, {
     lead: 'Growth Architect',

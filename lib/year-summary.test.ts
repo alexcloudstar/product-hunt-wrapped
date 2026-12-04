@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeYearStats } from './year-summary';
-import type { YearStats } from './year-stats';
 
-const baseStats: YearStats = {
+import { summarizeYearStats } from './year-summary';
+import type { TYearStats } from './year-stats';
+
+const baseStats: TYearStats = {
   year: 2025,
   launches: [],
   launchCount: 3,
@@ -32,7 +33,7 @@ test('summarizeYearStats maps every field and passes the thumbnail through', () 
 test('summarizeYearStats keeps a null thumbnail and null ranks null', () => {
   const summary = summarizeYearStats(
     { ...baseStats, bestDailyRank: null, bestYearlyRank: null },
-    null
+    null,
   );
   assert.equal(summary.bestLaunchThumbnailUrl, null);
   assert.equal(summary.bestDailyRank, null);

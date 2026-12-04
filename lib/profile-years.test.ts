@@ -1,30 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { buildLaunch } from '@/test-support/test-fixtures';
+
 import { getBestLaunchIds, getProfileYears } from './profile-years';
-import type { Launch } from './year-stats';
 
 const CURRENT_YEAR = 2026;
-
-function buildLaunch(overrides: Partial<Launch>): Launch {
-  return {
-    id: 'launch',
-    name: 'Launch',
-    tagline: 'tagline',
-    slug: 'launch',
-    url: 'https://example.com',
-    featuredAt: '2025-06-15T12:00:00Z',
-    scheduledAt: null,
-    createdAt: '2025-06-14T12:00:00Z',
-    votesCount: 0,
-    commentsCount: 0,
-    dailyRank: null,
-    weeklyRank: null,
-    monthlyRank: null,
-    yearlyRank: null,
-    ...overrides,
-  };
-}
 
 describe('getProfileYears', () => {
   it('returns only the current year when there are no launches', () => {

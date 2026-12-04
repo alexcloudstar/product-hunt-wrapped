@@ -1,6 +1,6 @@
 export const THUMBNAILS_QUERY_NAME = 'LaunchThumbnails';
 
-export type ThumbnailFetch = {
+export type TThumbnailFetch = {
   thumbnails: Record<string, string | null>;
   isFetchOk: boolean;
 };
@@ -59,7 +59,7 @@ export function classifyThumbnailResponse(
   launchIds: string[],
   status: number,
   body: unknown,
-): ThumbnailFetch {
+): TThumbnailFetch {
   const isFetchOk =
     isSuccessStatus(status) && isRecord(body) && !('errors' in body) && isRecord(body.data);
   return {

@@ -3,10 +3,10 @@
 import ManualCopyField from '@/components/ManualCopyField';
 import ShareIntentLinks, { SHARE_CHIP_CLASS } from '@/components/ShareIntentLinks';
 import ShareStatus from '@/components/ShareStatus';
-import { useCopyText } from '@/components/useCopyText';
-import { useShareMessage } from '@/components/useShareMessage';
-import { PUBLIC_SHARE_MESSAGES } from '@/lib/feedback-messages';
-import { PUBLIC_SHARE_ROW_CLASS, PUBLIC_SHARE_STATUS_CLASS } from '@/lib/profile-ui';
+import { useCopyText } from '@/hooks/useCopyText';
+import { useShareMessage } from '@/hooks/useShareMessage';
+import { PUBLIC_SHARE_MESSAGES } from '@/lib/copy/feedback-messages';
+import { PUBLIC_SHARE_ROW_CLASS, PUBLIC_SHARE_STATUS_CLASS } from '@/lib/styles/profile-ui';
 
 type TPublicShareActionsProps = {
   text: string;

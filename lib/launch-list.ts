@@ -1,7 +1,7 @@
-import { formatCount } from './format-count';
-import type { Launch } from './year-stats';
+import { formatCountWithNoun, formatRank } from './format-count';
+import type { TLaunch } from './year-stats';
 
-export type LaunchRow = {
+export type TLaunchRow = {
   id: string;
   name: string;
   url: string;
@@ -10,19 +10,15 @@ export type LaunchRow = {
   bestDayLabel: string | null;
 };
 
-const SINGLE_COUNT = 1;
 const SEE_VERB = 'See';
 const HIDE_VERB = 'Hide';
 const META_SEPARATOR = ' · ';
 
 const formatBestDay = (rank: number | null): string | null =>
-  rank === null ? null : `#${rank}`;
+  rank === null ? null : formatRank(rank);
 
-const formatCountWithNoun = (count: number, singular: string, plural: string): string =>
-  `${formatCount(count)} ${count === SINGLE_COUNT ? singular : plural}`;
-
-export function getLaunchRows(launches: Launch[]): LaunchRow[] {
-  return launches.map((launch) => ({
+export function getLaunchRows(launches: TLaunch[]): TLaunchRow[] {
+  return launches.map(launch => ({
     id: launch.id,
     name: launch.name,
     url: launch.url,
@@ -35,7 +31,7 @@ export function getLaunchRows(launches: Launch[]): LaunchRow[] {
 export function getLaunchMetaLabel({
   upvotes,
   comments,
-}: Pick<LaunchRow, 'upvotes' | 'comments'>): string {
+}: Pick<TLaunchRow, 'upvotes' | 'comments'>): string {
   return [
     formatCountWithNoun(upvotes, 'upvote', 'upvotes'),
     formatCountWithNoun(comments, 'comment', 'comments'),

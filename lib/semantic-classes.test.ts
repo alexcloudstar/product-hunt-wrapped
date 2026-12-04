@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 
 const PROJECT_ROOT = join(__dirname, '..');
-const SCANNED_DIRECTORIES = ['app', 'components', 'lib'];
+const SCANNED_DIRECTORIES = ['app', 'components', 'hooks', 'lib', 'test-support'];
 const SOURCE_EXTENSIONS = ['.ts', '.tsx'];
 const TEST_FILE_SUFFIX = '.test.ts';
 const ARBITRARY_VALUE_PATTERN = /(?<![\w-])(?:[a-z0-9-]+:)*-?[a-z][a-z0-9-]*-\[[^\]\s'"`]+\]/g;
@@ -17,18 +17,18 @@ const CLASS_PATTERNS = [
 ];
 
 const listSourceFiles = (directory: string): string[] =>
-  readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const entryPath = join(directory, entry.name);
     if (entry.isDirectory()) return listSourceFiles(entryPath);
-    const isSource = SOURCE_EXTENSIONS.some((extension) => entry.name.endsWith(extension));
+    const isSource = SOURCE_EXTENSIONS.some(extension => entry.name.endsWith(extension));
     return isSource && !entry.name.endsWith(TEST_FILE_SUFFIX) ? [entryPath] : [];
   });
 
-export const findArbitraryClasses = (source: string): string[] =>
-  CLASS_PATTERNS.flatMap((pattern) => source.match(pattern) ?? []);
+const findArbitraryClasses = (source: string): string[] =>
+  CLASS_PATTERNS.flatMap(pattern => source.match(pattern) ?? []);
 
-const scannedFiles = SCANNED_DIRECTORIES.flatMap((directory) =>
-  listSourceFiles(join(PROJECT_ROOT, directory))
+const scannedFiles = SCANNED_DIRECTORIES.flatMap(directory =>
+  listSourceFiles(join(PROJECT_ROOT, directory)),
 );
 
 describe('semantic classes', () => {
@@ -53,10 +53,10 @@ describe('semantic classes', () => {
   });
 
   it('uses no arbitrary Tailwind classes in app, components or lib', () => {
-    const offenders = scannedFiles.flatMap((filePath) =>
+    const offenders = scannedFiles.flatMap(filePath =>
       findArbitraryClasses(readFileSync(filePath, 'utf8')).map(
-        (match) => `${relative(PROJECT_ROOT, filePath)}: ${match}`
-      )
+        match => `${relative(PROJECT_ROOT, filePath)}: ${match}`,
+      ),
     );
     assert.deepEqual(offenders, []);
   });

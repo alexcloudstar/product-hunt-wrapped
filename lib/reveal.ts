@@ -1,6 +1,6 @@
 const FIRST_WRAP_YEAR = 2013;
 
-type RevealDecisionInput = {
+type TRevealDecisionInput = {
   year: number;
   currentYear: number;
   isStatsRemoved: boolean;
@@ -12,14 +12,11 @@ export function shouldRevealYear({
   currentYear,
   isStatsRemoved,
   revealedYears,
-}: RevealDecisionInput): boolean {
+}: TRevealDecisionInput): boolean {
   return year === currentYear && !isStatsRemoved && !revealedYears.includes(year);
 }
 
-export function isRevealableYear(
-  year: unknown,
-  currentYear: number,
-): year is number {
+export function isRevealableYear(year: unknown, currentYear: number): year is number {
   return (
     typeof year === 'number' &&
     Number.isInteger(year) &&

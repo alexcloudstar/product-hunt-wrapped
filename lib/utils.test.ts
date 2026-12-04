@@ -5,7 +5,18 @@ import { cn } from './utils';
 
 test('cn keeps a theme font size next to a text colour', () => {
   assert.equal(cn('text-control', 'text-persona-ink'), 'text-control text-persona-ink');
-  assert.equal(cn('text-label font-bold', 'text-persona-ink/70'), 'text-label font-bold text-persona-ink/70');
+  assert.equal(
+    cn('text-label font-bold', 'text-persona-muted'),
+    'text-label font-bold text-persona-muted',
+  );
+});
+
+test('cn lets the muted text colour replace another text colour', () => {
+  assert.equal(cn('text-persona-ink', 'text-persona-muted'), 'text-persona-muted');
+  assert.equal(
+    cn('text-persona-muted', 'hover:text-persona-ink'),
+    'text-persona-muted hover:text-persona-ink',
+  );
 });
 
 test('cn lets a theme font size override a standard one', () => {

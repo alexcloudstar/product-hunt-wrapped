@@ -1,11 +1,11 @@
-import type { PersonaKey } from '@/lib/personas';
-import { PERSONA_THEMES, getPersonaDataProps } from '@/lib/persona-theme';
-import { PERSONA_CHIP_CLASS, PERSONA_CHIP_ICON_CLASS } from '@/lib/ui-block-styles';
+import type { TPersonaKey } from '@/lib/personas';
+import { PERSONA_THEMES, getPersonaDataProps } from '@/lib/styles/persona-theme';
+import { PERSONA_CHIP_CLASS, PERSONA_CHIP_ICON_CLASS } from '@/lib/styles/ui-block-styles';
 
 import { PERSONA_ICONS } from './persona-icons';
 
 type TPersonaChipProps = {
-  persona: PersonaKey;
+  persona: TPersonaKey;
   label: string;
 };
 

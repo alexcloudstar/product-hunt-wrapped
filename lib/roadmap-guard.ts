@@ -17,21 +17,17 @@ const WORD_SEPARATOR = /\s+/;
 const NON_LETTERS = /[^a-zA-Z]/g;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type SuggestionFailureReason = 'too_short' | 'too_long' | 'rate_limited' | 'server_error';
-export type VoteFailureReason =
-  | 'invalid_suggestion'
-  | 'already_voted'
-  | 'rate_limited'
-  | 'server_error';
+export type TSuggestionFailureReason = 'too_short' | 'too_long' | 'rate_limited' | 'server_error';
+export type TVoteFailureReason =
+  'invalid_suggestion' | 'already_voted' | 'rate_limited' | 'server_error';
 
-export type SuggestionResult =
-  | { ok: true; code: string }
-  | { ok: false; reason: SuggestionFailureReason };
-export type VoteResult = { ok: true } | { ok: false; reason: VoteFailureReason };
+export type TSuggestionResult =
+  { ok: true; code: string } | { ok: false; error: TSuggestionFailureReason };
+export type TVoteResult = { ok: true } | { ok: false; error: TVoteFailureReason };
 
-type TitleValidation =
+type TTitleValidation =
   | { ok: true; title: string }
-  | { ok: false; reason: Extract<SuggestionFailureReason, 'too_short' | 'too_long'> };
+  | { ok: false; error: Extract<TSuggestionFailureReason, 'too_short' | 'too_long'> };
 
 export function isOverLimit(count: number, limit: number): boolean {
   return count >= limit;
@@ -41,19 +37,19 @@ function countCharacters(value: string): number {
   return Array.from(value).length;
 }
 
-export function validateSuggestionTitle(input: unknown): TitleValidation {
+export function validateSuggestionTitle(input: unknown): TTitleValidation {
   if (typeof input !== 'string') {
-    return { ok: false, reason: 'too_short' };
+    return { ok: false, error: 'too_short' };
   }
 
   const title = input.trim();
   const length = countCharacters(title);
 
   if (length < SUGGESTION_MIN_LENGTH) {
-    return { ok: false, reason: 'too_short' };
+    return { ok: false, error: 'too_short' };
   }
   if (length > SUGGESTION_MAX_LENGTH) {
-    return { ok: false, reason: 'too_long' };
+    return { ok: false, error: 'too_long' };
   }
   return { ok: true, title };
 }

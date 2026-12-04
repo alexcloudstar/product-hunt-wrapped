@@ -1,15 +1,18 @@
+import 'server-only';
+
 import { NextResponse } from 'next/server';
 
 import { getEnv } from '@/lib/env';
 
-export const PH_AUTHORIZE_URL = 'https://api.producthunt.com/v2/oauth/authorize';
-export const PH_TOKEN_URL = 'https://api.producthunt.com/v2/oauth/token';
-export const PH_SCOPE = 'public private';
-export const CALLBACK_PATH = '/api/auth/callback';
+const PH_AUTHORIZE_URL = 'https://api.producthunt.com/v2/oauth/authorize';
+const PH_TOKEN_URL = 'https://api.producthunt.com/v2/oauth/token';
+export const PH_REVOKE_URL = 'https://api.producthunt.com/v2/oauth/revoke';
+const PH_SCOPE = 'public private';
+const CALLBACK_PATH = '/api/auth/callback';
 export const LOGIN_PATH = '/api/auth/login';
-export const AUTH_ERROR_CODES = ['denied', 'expired', 'failed'] as const;
+const AUTH_ERROR_CODES = ['denied', 'expired', 'failed'] as const;
 
-export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
+export type TAuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
 
 const RANDOM_BYTES_LENGTH = 32;
 const BASE64_URL_ENCODING = 'base64url';
@@ -22,11 +25,24 @@ const SAME_ORIGIN_FETCH_SITE = 'same-origin';
 const FORM_CONTENT_TYPE = 'application/x-www-form-urlencoded';
 const JSON_CONTENT_TYPE = 'application/json';
 const TOKEN_REJECTED_MESSAGE = 'Product Hunt code exchange rejected, status:';
+const TOKEN_FORM_REJECTED_MESSAGE =
+  'Product Hunt rejected the form body, retrying as JSON, status:';
 const TOKEN_MISSING_MESSAGE = 'Product Hunt code exchange returned no credential, status:';
+const TOKEN_UNREADABLE_MESSAGE = 'Product Hunt code exchange returned a non-JSON body, status:';
+const REVOKE_REJECTED_MESSAGE = 'Product Hunt token revoke rejected, status:';
+const REVOKE_FAILED_MESSAGE = 'Product Hunt token revoke failed';
+const REVOKE_TIMEOUT_MS = 3000;
 const HTTP_BAD_REQUEST = 400;
 const HTTP_UNSUPPORTED_MEDIA_TYPE = 415;
+const UNSUPPORTED_MEDIA_TYPE_ERROR = 'unsupported_media_type';
+const INVALID_REQUEST_ERROR = 'invalid_request';
+const UNREADABLE_BODY_PATTERN = /missing required parameter|content.?type|media.?type/i;
 
-type PkcePair = { codeVerifier: string; codeChallenge: string };
+type TPkcePair = { codeVerifier: string; codeChallenge: string };
+
+type TPhErrorBody = { error?: string; description?: string };
+
+type TJsonBodyRead = { isJson: true; body: unknown } | { isJson: false };
 
 function toBase64Url(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString(BASE64_URL_ENCODING);
@@ -49,24 +65,81 @@ function hasAccessToken(body: unknown): body is { access_token: string } {
   );
 }
 
-async function readPhErrorField(response: Response): Promise<string | undefined> {
-  let body: unknown;
+function readStringField(body: object, field: string): string | undefined {
+  const value: unknown = Reflect.get(body, field);
+  return typeof value === 'string' ? value : undefined;
+}
+
+async function readJsonBody(response: Response): Promise<TJsonBodyRead> {
   try {
-    body = await response.json();
+    return { isJson: true, body: await response.json() };
   } catch (error) {
     if (error instanceof SyntaxError) {
-      return undefined;
+      return { isJson: false };
     }
     throw error;
   }
-  if (typeof body === 'object' && body !== null && 'error' in body) {
-    return typeof body.error === 'string' ? body.error : undefined;
-  }
-  return undefined;
 }
 
-export function isAuthErrorCode(value: unknown): value is AuthErrorCode {
-  return AUTH_ERROR_CODES.some((code) => code === value);
+async function readPhError(response: Response): Promise<TPhErrorBody> {
+  const read = await readJsonBody(response);
+  if (!read.isJson || typeof read.body !== 'object' || read.body === null) {
+    return {};
+  }
+  return {
+    error: readStringField(read.body, 'error'),
+    description: readStringField(read.body, 'error_description'),
+  };
+}
+
+export function shouldRetryTokenExchangeAsJson(status: number, phError: TPhErrorBody): boolean {
+  if (status === HTTP_UNSUPPORTED_MEDIA_TYPE) {
+    return true;
+  }
+  if (status !== HTTP_BAD_REQUEST) {
+    return false;
+  }
+  if (phError.error === UNSUPPORTED_MEDIA_TYPE_ERROR) {
+    return true;
+  }
+  return (
+    phError.error === INVALID_REQUEST_ERROR &&
+    UNREADABLE_BODY_PATTERN.test(phError.description ?? '')
+  );
+}
+
+function postTokenRequest(contentType: string, body: string): Promise<Response> {
+  return fetch(PH_TOKEN_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': contentType,
+      Accept: JSON_CONTENT_TYPE,
+    },
+    body,
+  });
+}
+
+async function readAccessToken(response: Response): Promise<string | null> {
+  if (!response.ok) {
+    const phError = await readPhError(response);
+    console.error(TOKEN_REJECTED_MESSAGE, response.status, phError.error);
+    return null;
+  }
+
+  const read = await readJsonBody(response);
+  if (!read.isJson) {
+    console.error(TOKEN_UNREADABLE_MESSAGE, response.status);
+    return null;
+  }
+  if (hasAccessToken(read.body)) {
+    return read.body.access_token;
+  }
+  console.error(TOKEN_MISSING_MESSAGE, response.status);
+  return null;
+}
+
+export function isAuthErrorCode(value: unknown): value is TAuthErrorCode {
+  return AUTH_ERROR_CODES.some(code => code === value);
 }
 
 export function isSameOriginRequest(input: {
@@ -74,10 +147,7 @@ export function isSameOriginRequest(input: {
   secFetchSite: string | null;
   appOrigin: string;
 }): boolean {
-  return (
-    input.secFetchSite === SAME_ORIGIN_FETCH_SITE ||
-    input.origin === input.appOrigin
-  );
+  return input.secFetchSite === SAME_ORIGIN_FETCH_SITE || input.origin === input.appOrigin;
 }
 
 export function getRedirectUri(): string {
@@ -88,19 +158,13 @@ export function createState(): string {
   return createRandomToken();
 }
 
-export async function createPkcePair(): Promise<PkcePair> {
+export async function createPkcePair(): Promise<TPkcePair> {
   const codeVerifier = createRandomToken();
-  const digest = await crypto.subtle.digest(
-    HASH_ALGORITHM,
-    new TextEncoder().encode(codeVerifier)
-  );
+  const digest = await crypto.subtle.digest(HASH_ALGORITHM, new TextEncoder().encode(codeVerifier));
   return { codeVerifier, codeChallenge: toBase64Url(new Uint8Array(digest)) };
 }
 
-export function buildAuthorizeUrl(input: {
-  state: string;
-  codeChallenge: string;
-}): string {
+export function buildAuthorizeUrl(input: { state: string; codeChallenge: string }): string {
   const params = new URLSearchParams({
     client_id: getEnv().phClientId,
     redirect_uri: getRedirectUri(),
@@ -127,44 +191,56 @@ export async function exchangeCodeForToken(input: {
     code_verifier: input.codeVerifier,
   };
 
-  let response = await fetch(PH_TOKEN_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': FORM_CONTENT_TYPE,
-      Accept: JSON_CONTENT_TYPE,
-    },
-    body: new URLSearchParams(fields).toString(),
-  });
-
-  if (
-    response.status === HTTP_BAD_REQUEST ||
-    response.status === HTTP_UNSUPPORTED_MEDIA_TYPE
-  ) {
-    response = await fetch(PH_TOKEN_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': JSON_CONTENT_TYPE,
-        Accept: JSON_CONTENT_TYPE,
-      },
-      body: JSON.stringify(fields),
-    });
+  const formResponse = await postTokenRequest(
+    FORM_CONTENT_TYPE,
+    new URLSearchParams(fields).toString(),
+  );
+  if (formResponse.ok) {
+    return readAccessToken(formResponse);
   }
 
-  if (!response.ok) {
-    const phError = await readPhErrorField(response);
-    console.error(TOKEN_REJECTED_MESSAGE, response.status, phError);
+  const formError = await readPhError(formResponse);
+  if (!shouldRetryTokenExchangeAsJson(formResponse.status, formError)) {
+    console.error(TOKEN_REJECTED_MESSAGE, formResponse.status, formError.error);
     return null;
   }
 
-  const body: unknown = await response.json();
-  if (hasAccessToken(body)) {
-    return body.access_token;
-  }
-  console.error(TOKEN_MISSING_MESSAGE, response.status);
-  return null;
+  console.error(TOKEN_FORM_REJECTED_MESSAGE, formResponse.status, formError.error);
+  const jsonResponse = await postTokenRequest(JSON_CONTENT_TYPE, JSON.stringify(fields));
+  return readAccessToken(jsonResponse);
 }
 
-export function authErrorRedirect(code: AuthErrorCode): NextResponse {
+export async function revokeAccessToken(token: string): Promise<boolean> {
+  const env = getEnv();
+  const body = new URLSearchParams({
+    token,
+    client_id: env.phClientId,
+    client_secret: env.phClientSecret,
+  });
+
+  try {
+    const response = await fetch(PH_REVOKE_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': FORM_CONTENT_TYPE,
+        Accept: JSON_CONTENT_TYPE,
+      },
+      body: body.toString(),
+      signal: AbortSignal.timeout(REVOKE_TIMEOUT_MS),
+    });
+    if (response.ok) {
+      return true;
+    }
+    const phError = await readPhError(response);
+    console.error(REVOKE_REJECTED_MESSAGE, response.status, phError.error);
+    return false;
+  } catch (error) {
+    console.error(REVOKE_FAILED_MESSAGE, error);
+    return false;
+  }
+}
+
+export function authErrorRedirect(code: TAuthErrorCode): NextResponse {
   const url = new URL('/', getEnv().appOrigin);
   url.searchParams.set(AUTH_ERROR_PARAM, code);
   return NextResponse.redirect(url);

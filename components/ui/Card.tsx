@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { CARD_CLASS } from '@/lib/ui-block-styles';
+import { CARD_CLASS } from '@/lib/styles/ui-block-styles';
 import { cn } from '@/lib/utils';
 
 type TCardProps = {

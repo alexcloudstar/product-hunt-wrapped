@@ -1,41 +1,36 @@
-import { formatCount } from './format-count';
-import { getPersonaShift, type PersonaShift } from './persona-shift';
-import { getYearStats, type Launch, type YearStats } from './year-stats';
+import { STAT_LABELS } from '@/lib/copy/stat-labels';
 
-export type Trend = 'up' | 'down' | 'flat';
+import { NO_VALUE_LABEL, formatCount, formatRank, pluralize } from './format-count';
+import { getPersonaShift, type TPersonaShift } from './persona-shift';
+import { getYearStats, type TLaunch, type TYearStats } from './year-stats';
 
-export type MetricComparison = {
+export type TTrend = 'up' | 'down' | 'flat';
+
+type TMetricComparison = {
   label: string;
   value: string;
   change: string;
-  trend: Trend;
+  trend: TTrend;
 };
 
-export type YearComparison = {
+export type TYearComparison = {
   previousYear: number;
-  launches: MetricComparison;
-  upvotes: MetricComparison;
-  numberOnes: MetricComparison;
-  bestRank: MetricComparison;
-  personaShift: PersonaShift | null;
+  launches: TMetricComparison;
+  upvotes: TMetricComparison;
+  numberOnes: TMetricComparison;
+  bestRank: TMetricComparison;
+  personaShift: TPersonaShift | null;
 };
 
 export const MULTIPLIER_MIN_RATIO = 2;
 const MULTIPLIER_DECIMALS = 1;
 const PERCENT_FACTOR = 100;
 const PREVIOUS_YEAR_OFFSET = 1;
-const NO_VALUE_LABEL = '-';
 const SAME_PREFIX = 'same';
 const LAUNCH_UNITS = { singular: 'launch', plural: 'launches' };
 const UPVOTE_UNITS = { singular: 'upvote', plural: 'upvotes' };
 const NUMBER_ONE_UNITS = { singular: '#1 finish', plural: '#1 finishes' };
 const PLACE_UNITS = { singular: 'place', plural: 'places' };
-const METRIC_LABELS = {
-  launches: 'Launches',
-  upvotes: 'Upvotes',
-  numberOnes: '#1 finishes',
-  bestRank: 'Best day',
-};
 const RANK_CHANGES = {
   newlyRanked: 'newly ranked',
   unranked: 'unranked',
@@ -44,33 +39,29 @@ const RANK_CHANGES = {
 };
 const COMPARE_LINE_SEPARATOR = ' · ';
 
-type Units = { singular: string; plural: string };
+type TUnits = { singular: string; plural: string };
 
-type Change = { change: string; trend: Trend };
+type TChange = { change: string; trend: TTrend };
 
-const getTrend = (delta: number): Trend => {
+const getTrend = (delta: number): TTrend => {
   if (delta > 0) return 'up';
   if (delta < 0) return 'down';
   return 'flat';
 };
 
-const pickUnit = (amount: number, units: Units): string =>
-  Math.abs(amount) === 1 ? units.singular : units.plural;
+const pickUnit = (amount: number, units: TUnits): string =>
+  pluralize(amount, units.singular, units.plural);
 
-const formatSame = (units: Units): string => `${SAME_PREFIX} ${units.plural}`;
+const formatSame = (units: TUnits): string => `${SAME_PREFIX} ${units.plural}`;
 
-export function formatCountChange(
-  delta: number,
-  singular: string,
-  plural: string
-): string {
+export function formatCountChange(delta: number, singular: string, plural: string): string {
   const units = { singular, plural };
   if (delta === 0) return formatSame(units);
   const sign = delta > 0 ? '+' : '-';
   return `${sign}${formatCount(Math.abs(delta))} ${pickUnit(delta, units)}`;
 }
 
-const getUpvotesChange = (current: number, previous: number): Change => {
+const getUpvotesChange = (current: number, previous: number): TChange => {
   if (previous === 0) {
     return {
       change: formatCountChange(current, UPVOTE_UNITS.singular, UPVOTE_UNITS.plural),
@@ -95,11 +86,7 @@ const getUpvotesChange = (current: number, previous: number): Change => {
   };
 };
 
-export function formatUpvotesChange(current: number, previous: number): string {
-  return getUpvotesChange(current, previous).change;
-}
-
-const getRankChange = (current: number | null, previous: number | null): Change => {
+const getRankChange = (current: number | null, previous: number | null): TChange => {
   if (current === null && previous === null) {
     return { change: RANK_CHANGES.noRank, trend: 'flat' };
   }
@@ -116,55 +103,46 @@ const getRankChange = (current: number | null, previous: number | null): Change 
   };
 };
 
-const formatRankValue = (rank: number | null): string =>
-  rank === null ? NO_VALUE_LABEL : `#${rank}`;
-
 const compareCounts = (
   label: string,
-  units: Units,
+  units: TUnits,
   current: number,
-  previous: number
-): MetricComparison => ({
+  previous: number,
+): TMetricComparison => ({
   label,
   value: formatCount(current),
   change: formatCountChange(current - previous, units.singular, units.plural),
   trend: getTrend(current - previous),
 });
 
-export function compareYears(
-  current: YearStats,
-  previous: YearStats
-): YearComparison | null {
+export function compareYears(current: TYearStats, previous: TYearStats): TYearComparison | null {
   if (previous.launchCount === 0) return null;
 
-  const upvotesChange = getUpvotesChange(
-    current.upvotesReceived,
-    previous.upvotesReceived
-  );
+  const upvotesChange = getUpvotesChange(current.upvotesReceived, previous.upvotesReceived);
   const rankChange = getRankChange(current.bestDailyRank, previous.bestDailyRank);
 
   return {
     previousYear: previous.year,
     launches: compareCounts(
-      METRIC_LABELS.launches,
+      STAT_LABELS.launches,
       LAUNCH_UNITS,
       current.launchCount,
-      previous.launchCount
+      previous.launchCount,
     ),
     upvotes: {
-      label: METRIC_LABELS.upvotes,
+      label: STAT_LABELS.upvotes,
       value: formatCount(current.upvotesReceived),
       ...upvotesChange,
     },
     numberOnes: compareCounts(
-      METRIC_LABELS.numberOnes,
+      STAT_LABELS.numberOnes,
       NUMBER_ONE_UNITS,
       current.numberOneCount,
-      previous.numberOneCount
+      previous.numberOneCount,
     ),
     bestRank: {
-      label: METRIC_LABELS.bestRank,
-      value: formatRankValue(current.bestDailyRank),
+      label: STAT_LABELS.bestDay,
+      value: formatRank(current.bestDailyRank),
       ...rankChange,
     },
     personaShift: getPersonaShift(previous, current),
@@ -172,23 +150,20 @@ export function compareYears(
 }
 
 export function compareToPreviousYear(
-  launches: Launch[],
-  stats: YearStats
-): YearComparison | null {
+  launches: TLaunch[],
+  stats: TYearStats,
+): TYearComparison | null {
   return compareYears(stats, getYearStats(launches, stats.year - PREVIOUS_YEAR_OFFSET));
 }
 
-export function getCompareLine(comparison: YearComparison): string {
+export function getCompareLine(comparison: TYearComparison): string {
   const changes = [comparison.launches.change, comparison.upvotes.change];
   return `${changes.join(COMPARE_LINE_SEPARATOR)} vs ${comparison.previousYear}`;
 }
 
-export function getHighlightMetrics(
-  comparison: YearComparison
-): MetricComparison[] {
+export function getHighlightMetrics(comparison: TYearComparison): TMetricComparison[] {
   const hasRank =
-    comparison.bestRank.value !== NO_VALUE_LABEL ||
-    comparison.bestRank.trend !== 'flat';
+    comparison.bestRank.value !== NO_VALUE_LABEL || comparison.bestRank.trend !== 'flat';
   return [
     comparison.launches,
     comparison.upvotes,

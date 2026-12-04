@@ -1,30 +1,30 @@
-import { getLaunchRows, type LaunchRow } from './launch-list';
-import { selectPersona, type Persona } from './personas';
+import { getLaunchRows, type TLaunchRow } from './launch-list';
+import { selectPersona, type TPersona } from './personas';
 import { getProfileYears } from './profile-years';
-import { compareToPreviousYear, type YearComparison } from './year-compare';
-import { getYearStats, type Launch } from './year-stats';
-import { summarizeYearStats, type YearSummary } from './year-summary';
+import { compareToPreviousYear, type TYearComparison } from './year-compare';
+import { getYearStats, type TLaunch } from './year-stats';
+import { summarizeYearStats, type TYearSummary } from './year-summary';
 
-export type YearCardModel = {
-  summary: YearSummary;
-  persona: Persona | null;
-  comparison: YearComparison | null;
+export type TYearCardModel = {
+  summary: TYearSummary;
+  persona: TPersona | null;
+  comparison: TYearComparison | null;
   isCurrentYear: boolean;
   isTeased: boolean;
-  launchRows?: LaunchRow[];
+  launchRows?: TLaunchRow[];
 };
 
-type ProfileViewInput = {
-  launches: Launch[];
+type TProfileViewInput = {
+  launches: TLaunch[];
   currentYear: number;
   thumbnails: Record<string, string | null>;
   revealedYears: number[];
 };
 
-type PublicLinkInput = {
+type TPublicLinkInput = {
   username: string;
   hasPublicPage: boolean;
-  models: YearCardModel[];
+  models: TYearCardModel[];
   sessionRevealedYears: number[];
   savedRevealedYears: number[];
 };
@@ -38,8 +38,8 @@ export function getProfileView({
   currentYear,
   thumbnails,
   revealedYears,
-}: ProfileViewInput): YearCardModel[] {
-  return getProfileYears(launches, currentYear).map((year) => {
+}: TProfileViewInput): TYearCardModel[] {
+  return getProfileYears(launches, currentYear).map(year => {
     const stats = getYearStats(launches, year);
     const thumbnailUrl =
       stats.bestLaunch === null ? null : (thumbnails[stats.bestLaunch.id] ?? null);
@@ -58,26 +58,15 @@ export function getProfileView({
   });
 }
 
-export function hasVisiblePublicYear(
-  models: YearCardModel[],
-  revealedYears: number[]
-): boolean {
-  return models.some(
-    (model) => !model.isCurrentYear || revealedYears.includes(model.summary.year)
-  );
+export function hasVisiblePublicYear(models: TYearCardModel[], revealedYears: number[]): boolean {
+  return models.some(model => !model.isCurrentYear || revealedYears.includes(model.summary.year));
 }
 
-export function mergeRevealedYears(
-  sessionYears: number[],
-  savedYears: number[]
-): number[] {
+export function mergeRevealedYears(sessionYears: number[], savedYears: number[]): number[] {
   return [...new Set([...sessionYears, ...savedYears])];
 }
 
-export function getUnlockedYears(
-  finishedYears: number[],
-  savedRevealedYears: number[]
-): number[] {
+export function getUnlockedYears(finishedYears: number[], savedRevealedYears: number[]): number[] {
   return mergeRevealedYears(finishedYears, savedRevealedYears);
 }
 
@@ -95,7 +84,7 @@ export function getPublicLinkPath({
   models,
   sessionRevealedYears,
   savedRevealedYears,
-}: PublicLinkInput): string | null {
+}: TPublicLinkInput): string | null {
   const revealedYears = mergeRevealedYears(sessionRevealedYears, savedRevealedYears);
   return hasPublicPage && hasVisiblePublicYear(models, revealedYears)
     ? getPublicProfilePath(username)

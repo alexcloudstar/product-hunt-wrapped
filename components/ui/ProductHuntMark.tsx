@@ -3,7 +3,7 @@ import type { SVGProps } from 'react';
 import {
   PRODUCT_HUNT_MARK_CIRCLE_CLASS,
   PRODUCT_HUNT_MARK_LETTER_CLASS,
-} from '@/lib/ui-block-styles';
+} from '@/lib/styles/ui-block-styles';
 
 type TProductHuntMarkProps = Omit<SVGProps<SVGSVGElement>, 'width' | 'height'> & {
   size?: number;
@@ -37,11 +37,7 @@ const ProductHuntMark = ({
       r={CIRCLE_RADIUS}
       className={PRODUCT_HUNT_MARK_CIRCLE_CLASS}
     />
-    <path
-      fillRule='evenodd'
-      d={LETTER_PATH}
-      className={PRODUCT_HUNT_MARK_LETTER_CLASS}
-    />
+    <path fillRule='evenodd' d={LETTER_PATH} className={PRODUCT_HUNT_MARK_LETTER_CLASS} />
   </svg>
 );
 

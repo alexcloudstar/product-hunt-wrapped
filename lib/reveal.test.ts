@@ -15,7 +15,7 @@ describe('shouldRevealYear', () => {
         isStatsRemoved: false,
         revealedYears: [],
       }),
-      true
+      true,
     );
   });
 
@@ -27,7 +27,7 @@ describe('shouldRevealYear', () => {
         isStatsRemoved: false,
         revealedYears: [],
       }),
-      false
+      false,
     );
   });
 
@@ -39,7 +39,7 @@ describe('shouldRevealYear', () => {
         isStatsRemoved: true,
         revealedYears: [],
       }),
-      false
+      false,
     );
   });
 
@@ -51,7 +51,7 @@ describe('shouldRevealYear', () => {
         isStatsRemoved: false,
         revealedYears: [PAST_YEAR, CURRENT_YEAR],
       }),
-      false
+      false,
     );
   });
 
@@ -63,7 +63,7 @@ describe('shouldRevealYear', () => {
         isStatsRemoved: false,
         revealedYears: [PAST_YEAR],
       }),
-      true
+      true,
     );
   });
 });

@@ -48,13 +48,13 @@ describe('validateSuggestionTitle', () => {
   });
 
   it('rejects titles shorter than the minimum after trimming', () => {
-    assert.deepEqual(validateSuggestionTitle('  ab   '), { ok: false, reason: 'too_short' });
+    assert.deepEqual(validateSuggestionTitle('  ab   '), { ok: false, error: 'too_short' });
     assert.equal(SUGGESTION_MIN_LENGTH, 3);
   });
 
   it('rejects non string input as too short', () => {
-    assert.deepEqual(validateSuggestionTitle(undefined), { ok: false, reason: 'too_short' });
-    assert.deepEqual(validateSuggestionTitle(42), { ok: false, reason: 'too_short' });
+    assert.deepEqual(validateSuggestionTitle(undefined), { ok: false, error: 'too_short' });
+    assert.deepEqual(validateSuggestionTitle(42), { ok: false, error: 'too_short' });
   });
 
   it('accepts exactly the maximum length', () => {
@@ -64,7 +64,7 @@ describe('validateSuggestionTitle', () => {
 
   it('rejects titles longer than the column allows', () => {
     const title = 'a'.repeat(SUGGESTION_MAX_LENGTH + 1);
-    assert.deepEqual(validateSuggestionTitle(title), { ok: false, reason: 'too_long' });
+    assert.deepEqual(validateSuggestionTitle(title), { ok: false, error: 'too_long' });
     assert.equal(SUGGESTION_MAX_LENGTH, 255);
   });
 
@@ -90,12 +90,21 @@ describe('isUuid', () => {
 
 describe('buildSuggestionCode', () => {
   it('uses the first word as an uppercase prefix with a four digit suffix', () => {
-    assert.equal(buildSuggestionCode('dark mode please', () => LOWEST_RANDOM), 'DARK_1000');
-    assert.equal(buildSuggestionCode('dark mode please', () => HIGHEST_RANDOM), 'DARK_9999');
+    assert.equal(
+      buildSuggestionCode('dark mode please', () => LOWEST_RANDOM),
+      'DARK_1000',
+    );
+    assert.equal(
+      buildSuggestionCode('dark mode please', () => HIGHEST_RANDOM),
+      'DARK_9999',
+    );
   });
 
   it('strips non letters from the prefix', () => {
-    assert.equal(buildSuggestionCode('API-v2 access', () => LOWEST_RANDOM), 'APIV_1000');
+    assert.equal(
+      buildSuggestionCode('API-v2 access', () => LOWEST_RANDOM),
+      'APIV_1000',
+    );
   });
 
   it('falls back when the first word has no letters', () => {

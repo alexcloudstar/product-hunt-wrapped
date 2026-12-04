@@ -3,19 +3,19 @@ import { notFound, redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { cache } from 'react';
 
-import { getComparison } from '@/app/actions/getComparison';
+import { getComparison } from '@/lib/server/comparison';
 import CompareNotReady from '@/components/CompareNotReady';
 import CompareView from '@/components/CompareView';
 import {
+  getCanonicalComparePath,
   getCompareDescription,
-  getComparePath,
   getCompareTitle,
   getNotReadyMetadata,
   getYearPair,
   selectCompareYear,
 } from '@/lib/compare';
 import { selectPersona } from '@/lib/personas';
-import { NOT_WRAPPED_TITLE } from '@/lib/profile-ui';
+import { NOT_WRAPPED_TITLE } from '@/lib/styles/profile-ui';
 import { getPublicProfilePath } from '@/lib/profile-view';
 import { getPageMetadataWithOwnImages } from '@/lib/site-metadata';
 
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: TComparePageProps): Promise<M
       { left: selectPersona(summaries.left), right: selectPersona(summaries.right) },
       newestYear,
     ),
-    url: getComparePath(usernames.left, usernames.right),
+    url: getCanonicalComparePath(usernames),
   });
 }
 

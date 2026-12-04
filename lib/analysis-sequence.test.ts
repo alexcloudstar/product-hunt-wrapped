@@ -13,8 +13,8 @@ import { SLIDE } from './story-state';
 test('schedules every analysis line once, in order, starting right away', () => {
   const { lines } = getAnalysisSchedule();
   assert.deepEqual(
-    lines.map((line) => line.text),
-    ANALYSIS_LINES
+    lines.map(line => line.text),
+    ANALYSIS_LINES,
   );
   assert.equal(lines[0].atMs, 0);
   for (let i = 1; i < lines.length; i += 1) {
@@ -34,7 +34,7 @@ test('the initial text is not one of the scheduled lines', () => {
 test('going forward from the persona trigger starts the analysis', () => {
   assert.equal(
     getForwardAction({ slideType: SLIDE.personaTrigger, isAnalyzing: false }),
-    'analyze'
+    'analyze',
   );
 });
 
@@ -44,10 +44,7 @@ test('going forward from any other slide moves to the next slide', () => {
 });
 
 test('taps and keys during the analysis are ignored', () => {
-  assert.equal(
-    getForwardAction({ slideType: SLIDE.personaTrigger, isAnalyzing: true }),
-    'none'
-  );
+  assert.equal(getForwardAction({ slideType: SLIDE.personaTrigger, isAnalyzing: true }), 'none');
   assert.equal(getForwardAction({ slideType: SLIDE.summary, isAnalyzing: true }), 'none');
   assert.equal(canGoBack({ step: 3, isAnalyzing: true }), false);
 });

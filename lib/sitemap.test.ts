@@ -8,7 +8,7 @@ const SITE_URL = new URL('https://wrapped.example.com');
 const PROFILE_PATH_PATTERN = /\/(@|u\/)/;
 
 const urlsFor = (years: number[]): string[] =>
-  getSitemapEntries(years, SITE_URL).map((entry) => entry.url);
+  getSitemapEntries(years, SITE_URL).map(entry => entry.url);
 
 describe('getSitemapEntries', () => {
   it('lists home, roadmap, then one leaderboard page per year', () => {
@@ -28,7 +28,7 @@ describe('getSitemapEntries', () => {
   });
 
   it('never lists profile pages', () => {
-    assert.ok(urlsFor([2026, 2025]).every((url) => !PROFILE_PATH_PATTERN.test(url)));
+    assert.ok(urlsFor([2026, 2025]).every(url => !PROFILE_PATH_PATTERN.test(url)));
   });
 
   it('uses the given site origin', () => {

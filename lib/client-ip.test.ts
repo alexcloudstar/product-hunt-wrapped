@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  getClientIp,
-  getRateLimitKey,
-  hashClientKey,
-  UNKNOWN_CLIENT_IP,
-} from './client-ip';
+import { getClientIp, getRateLimitKey, hashClientKey, parseClientIp } from './client-ip';
 
 const SECRET = new Uint8Array(32).fill(7);
 const OTHER_SECRET = new Uint8Array(32).fill(9);
@@ -16,24 +11,66 @@ function headersOf(values: Record<string, string>): Headers {
   return new Headers(values);
 }
 
+describe('parseClientIp', () => {
+  it('keeps a bare IPv4 address', () => {
+    assert.equal(parseClientIp(' 203.0.113.7 '), '203.0.113.7');
+  });
+
+  it('strips a port from an IPv4 address', () => {
+    assert.equal(parseClientIp('203.0.113.7:51234'), '203.0.113.7');
+  });
+
+  it('keeps a bare IPv6 address', () => {
+    assert.equal(parseClientIp('2001:db8::1'), '2001:db8::1');
+  });
+
+  it('strips brackets and a port from an IPv6 address', () => {
+    assert.equal(parseClientIp('[2001:db8::1]:443'), '2001:db8::1');
+    assert.equal(parseClientIp('[2001:db8::1]'), '2001:db8::1');
+  });
+
+  it('uses only the first entry of a list', () => {
+    assert.equal(parseClientIp('203.0.113.7, 10.0.0.1'), '203.0.113.7');
+  });
+
+  it('rejects values that are not IP addresses', () => {
+    assert.equal(parseClientIp('unknown'), null);
+    assert.equal(parseClientIp('203.0.113.7:abc'), null);
+    assert.equal(parseClientIp('[2001:db8::1]junk'), null);
+    assert.equal(parseClientIp(' , '), null);
+    assert.equal(parseClientIp(''), null);
+    assert.equal(parseClientIp(null), null);
+  });
+});
+
 describe('getClientIp', () => {
-  it('uses the first x-forwarded-for entry', () => {
-    const headers = headersOf({ 'x-forwarded-for': ' 203.0.113.7 , 10.0.0.1, 10.0.0.2' });
+  it('prefers x-vercel-forwarded-for over the other headers', () => {
+    const headers = headersOf({
+      'x-vercel-forwarded-for': '203.0.113.7',
+      'x-real-ip': '198.51.100.4',
+      'x-forwarded-for': '192.0.2.1',
+    });
     assert.equal(getClientIp(headers), '203.0.113.7');
   });
 
-  it('falls back to x-real-ip when x-forwarded-for is missing', () => {
-    const headers = headersOf({ 'x-real-ip': '198.51.100.4' });
+  it('falls back to x-real-ip before x-forwarded-for', () => {
+    const headers = headersOf({ 'x-real-ip': '198.51.100.4', 'x-forwarded-for': '192.0.2.1' });
     assert.equal(getClientIp(headers), '198.51.100.4');
   });
 
-  it('falls back to x-real-ip when x-forwarded-for is blank', () => {
-    const headers = headersOf({ 'x-forwarded-for': ' , ', 'x-real-ip': '198.51.100.4' });
+  it('falls back to x-forwarded-for when Vercel headers are missing', () => {
+    const headers = headersOf({ 'x-forwarded-for': '::ffff:127.0.0.1' });
+    assert.equal(getClientIp(headers), '::ffff:127.0.0.1');
+  });
+
+  it('skips a header whose value is not an IP address', () => {
+    const headers = headersOf({ 'x-vercel-forwarded-for': 'garbage', 'x-real-ip': '198.51.100.4' });
     assert.equal(getClientIp(headers), '198.51.100.4');
   });
 
-  it('returns the unknown marker when no header is present', () => {
-    assert.equal(getClientIp(headersOf({})), UNKNOWN_CLIENT_IP);
+  it('returns null when no header holds a valid IP address', () => {
+    assert.equal(getClientIp(headersOf({})), null);
+    assert.equal(getClientIp(headersOf({ 'x-forwarded-for': 'unknown' })), null);
   });
 });
 
@@ -61,8 +98,11 @@ describe('getRateLimitKey', () => {
     assert.equal(getRateLimitKey('fe80::1%eth0'), 'fe80:0:0:0::/64');
   });
 
-  it('lowercases values that are not IP addresses', () => {
-    assert.equal(getRateLimitKey('Unknown'), 'unknown');
+  it('gives the same key to an address with and without a port', () => {
+    const withPort = parseClientIp('203.0.113.7:51234');
+    const withoutPort = parseClientIp('203.0.113.7');
+    assert.ok(withPort && withoutPort);
+    assert.equal(getRateLimitKey(withPort), getRateLimitKey(withoutPort));
   });
 });
 

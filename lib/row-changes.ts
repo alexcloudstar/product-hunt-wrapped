@@ -1,6 +1,6 @@
-export type RowCountResult = { rowCount: number };
+type TRowCountResult = { rowCount: number };
 
 const NO_ROWS = 0;
 
-export const hasChangedRows = (results: RowCountResult[]): boolean =>
+export const hasChangedRows = (results: TRowCountResult[]): boolean =>
   results.some(({ rowCount }) => rowCount > NO_ROWS);

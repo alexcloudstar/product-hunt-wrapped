@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { getProfileView, getUnlockedYears } from './profile-view';
-import type { Launch } from './year-stats';
+import type { TLaunch } from './year-stats';
 
 const CURRENT_YEAR = 2026;
 
-const launches: Launch[] = [
+const launches: TLaunch[] = [
   {
     id: 'now',
     name: 'Launch',
@@ -31,7 +31,7 @@ const getCurrentYearModel = (unlockedYears: number[]) =>
     currentYear: CURRENT_YEAR,
     thumbnails: {},
     revealedYears: unlockedYears,
-  }).find((model) => model.isCurrentYear);
+  }).find(model => model.isCurrentYear);
 
 describe('getUnlockedYears', () => {
   it('unlocks the current year on a fresh visit when it was revealed and saved', () => {

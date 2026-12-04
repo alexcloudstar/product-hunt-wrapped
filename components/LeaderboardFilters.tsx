@@ -6,13 +6,13 @@ import {
   formatPersonaShare,
   getPersonaLabel,
   LEADERBOARD_SORTS,
-  type LeaderboardYear,
-  type PersonaCount,
+  type TLeaderboardYear,
+  type TPersonaCount,
 } from '@/lib/leaderboard';
 import {
   buildLeaderboardHref,
-  type LeaderboardFilter,
-  type LeaderboardSort,
+  type TLeaderboardFilter,
+  type TLeaderboardSort,
 } from '@/lib/leaderboard-links';
 import {
   FILTER_LIST_CLASS,
@@ -20,24 +20,25 @@ import {
   PERSONA_DOT_CLASS,
   PERSONA_ITEM_LABEL_CLASS,
   PERSONA_LIST_CLASS,
-} from '@/lib/leaderboard-styles';
-import { getPersonaDataProps } from '@/lib/persona-theme';
-import { EYEBROW_CLASS } from '@/lib/public-screen-styles';
-import { getChipClass } from '@/lib/ui-styles';
+} from '@/lib/styles/leaderboard-styles';
+import { getPersonaDataProps } from '@/lib/styles/persona-theme';
+import { EYEBROW_CLASS } from '@/lib/styles/public-screen-styles';
+import { STAT_LABELS } from '@/lib/copy/stat-labels';
+import { getChipClass } from '@/lib/styles/ui-styles';
 import { cn } from '@/lib/utils';
 
 type TLeaderboardFiltersProps = {
   year: number;
-  years: LeaderboardYear[];
-  filter: LeaderboardFilter;
+  years: TLeaderboardYear[];
+  filter: TLeaderboardFilter;
   total: number;
-  personaCounts: PersonaCount[];
+  personaCounts: TPersonaCount[];
 };
 
-const SORT_LABELS: Record<LeaderboardSort, string> = {
-  votes: 'Votes',
-  rank: 'Best day',
-  launches: 'Launches',
+const SORT_LABELS: Record<TLeaderboardSort, string> = {
+  votes: STAT_LABELS.votes,
+  rank: STAT_LABELS.bestDay,
+  launches: STAT_LABELS.launches,
 };
 
 const YEAR_NAV_LABEL = 'Year';

@@ -1,9 +1,9 @@
-import type { YearSummary } from './year-summary';
+import type { TYearSummary } from './year-summary';
 
 const USERNAME_PATTERN = /^[a-z0-9_]{1,255}$/;
 const USERNAME_PREFIX = '@';
 
-export type SnapshotStats = {
+export type TSnapshotStats = {
   year: number;
   launches: number;
   votesReceived: number;
@@ -13,7 +13,7 @@ export type SnapshotStats = {
   bestYearlyRank: number | null;
 };
 
-export type PublicSnapshotRow = SnapshotStats & {
+export type TPublicSnapshotRow = TSnapshotStats & {
   name: string | null;
   headline: string | null;
   avatarUrl: string | null;
@@ -21,45 +21,47 @@ export type PublicSnapshotRow = SnapshotStats & {
   revealedAt: Date | null;
 };
 
-export type PublicMaker = {
+export type TPublicMaker = {
   username: string;
   name: string | null;
   headline: string | null;
   avatarUrl: string | null;
-  years: YearSummary[];
+  years: TYearSummary[];
 };
 
-export type PublicProfileResult =
-  | { status: 'found'; maker: PublicMaker }
-  | { status: 'not_found' };
+export type TPublicProfileResult =
+  { status: 'found'; maker: TPublicMaker } | { status: 'not_found' };
 
-export type SnapshotVisibility = {
+type TSnapshotVisibility = {
   year: number;
   isRevealed: boolean;
   isMakerOptedOut: boolean;
   hasPublicConsent: boolean;
 };
 
-type PublicMakerRecord = {
-  optedOut: boolean;
+type TPublicMakerRecord = {
+  hasOptedOut: boolean;
   publicConsentAt: Date | null;
 };
 
-type BuildPublicProfileInput = {
+type TBuildPublicProfileInput = {
   username: string;
-  maker: PublicMakerRecord | null;
-  rows: PublicSnapshotRow[];
+  maker: TPublicMakerRecord | null;
+  rows: TPublicSnapshotRow[];
   currentYear: number;
 };
 
-const NOT_FOUND: PublicProfileResult = { status: 'not_found' };
+const NOT_FOUND: TPublicProfileResult = { status: 'not_found' };
 
 export function normalizeUsername(raw: string): string | null {
   let decoded: string;
   try {
     decoded = decodeURIComponent(raw);
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof URIError) {
+      return null;
+    }
+    throw error;
   }
   const withoutPrefix = decoded.startsWith(USERNAME_PREFIX) ? decoded.slice(1) : decoded;
   const lowered = withoutPrefix.toLowerCase();
@@ -67,9 +69,9 @@ export function normalizeUsername(raw: string): string | null {
 }
 
 export const toYearSummary = (
-  row: SnapshotStats,
+  row: TSnapshotStats,
   bestLaunchThumbnailUrl: string | null,
-): YearSummary => ({
+): TYearSummary => ({
   year: row.year,
   launches: row.launches,
   upvotes: row.votesReceived,
@@ -81,26 +83,25 @@ export const toYearSummary = (
 });
 
 export const isPublicSnapshotVisible = (
-  { year, isRevealed, isMakerOptedOut, hasPublicConsent }: SnapshotVisibility,
+  { year, isRevealed, isMakerOptedOut, hasPublicConsent }: TSnapshotVisibility,
   currentYear: number,
-): boolean =>
-  !isMakerOptedOut && hasPublicConsent && (year < currentYear || isRevealed);
+): boolean => !isMakerOptedOut && hasPublicConsent && (year < currentYear || isRevealed);
 
 export function buildPublicProfile({
   username,
   maker,
   rows,
   currentYear,
-}: BuildPublicProfileInput): PublicProfileResult {
+}: TBuildPublicProfileInput): TPublicProfileResult {
   if (!maker) return NOT_FOUND;
 
   const visibleRows = rows
-    .filter((row) =>
+    .filter(row =>
       isPublicSnapshotVisible(
         {
           year: row.year,
           isRevealed: row.revealedAt !== null,
-          isMakerOptedOut: maker.optedOut,
+          isMakerOptedOut: maker.hasOptedOut,
           hasPublicConsent: maker.publicConsentAt !== null,
         },
         currentYear,
@@ -117,7 +118,7 @@ export function buildPublicProfile({
       name: newest.name,
       headline: newest.headline,
       avatarUrl: newest.avatarUrl,
-      years: visibleRows.map((row) => toYearSummary(row, row.bestLaunchThumbnailUrl)),
+      years: visibleRows.map(row => toYearSummary(row, row.bestLaunchThumbnailUrl)),
     },
   };
 }

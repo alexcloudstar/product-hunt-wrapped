@@ -1,59 +1,27 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
-import { Sora } from 'next/font/google';
+import type { ReactNode } from 'react';
 
-import {
-  SITE_DESCRIPTION,
-  SITE_KEYWORDS,
-  SITE_OPEN_GRAPH_BASE,
-  SITE_ROOT_TITLE,
-  SITE_SHARE_DESCRIPTION,
-  SITE_TITLE,
-  SITE_TWITTER_BASE,
-} from '@/lib/site-metadata';
-import { SITE_ROOT_PATH, getSiteUrl } from '@/lib/site-url';
+import { soraFont } from '@/lib/fonts';
+import { getRootLayoutMetadata } from '@/lib/site-metadata';
+import { getSiteUrl } from '@/lib/site-url';
 import { cn } from '@/lib/utils';
+import MotionProvider from '@/components/MotionProvider';
 import './globals.css';
 
-const soraFont = Sora({
-  variable: '--font-sora',
-  subsets: ['latin', 'latin-ext'],
-});
+export const metadata: Metadata = getRootLayoutMetadata(getSiteUrl());
 
-export const metadata: Metadata = {
-  metadataBase: getSiteUrl(),
-  title: SITE_ROOT_TITLE,
-  description: SITE_DESCRIPTION,
-  keywords: SITE_KEYWORDS,
-  authors: [{ name: 'Alex Cloudstar' }],
-  openGraph: {
-    ...SITE_OPEN_GRAPH_BASE,
-    title: SITE_TITLE,
-    description: SITE_SHARE_DESCRIPTION,
-    url: SITE_ROOT_PATH,
-  },
-  twitter: {
-    ...SITE_TWITTER_BASE,
-    title: SITE_TITLE,
-    description: SITE_SHARE_DESCRIPTION,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+type TRootLayoutProps = Readonly<{
+  children: ReactNode;
+}>;
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang='en'>
-      <body className={cn(soraFont.variable, 'font-sans antialiased')}>
-        {children}
-        <Analytics />
-      </body>
-    </html>
-  );
-}
+const RootLayout = ({ children }: TRootLayoutProps) => (
+  <html lang='en'>
+    <body className={cn(soraFont.variable, 'font-sans antialiased')}>
+      <MotionProvider>{children}</MotionProvider>
+      <Analytics />
+    </body>
+  </html>
+);
+
+export default RootLayout;

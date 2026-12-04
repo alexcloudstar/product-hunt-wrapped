@@ -1,11 +1,12 @@
 import { toLaunchGoals } from './launch-goal';
-import type { WrapAccount, WrapProfile } from './ph-response';
+import type { TWrapAccount, TWrapProfile } from './ph-response';
+import { getStaleDeleteScope, type TStaleDeleteScope } from './stale-snapshots';
 import { WRAP_YEAR } from './year';
 import { getLaunchYear, getYearStats } from './year-stats';
-import type { Launch } from './year-stats';
+import type { TLaunch } from './year-stats';
 import { summarizeYearStats } from './year-summary';
 
-export type SnapshotRow = {
+export type TSnapshotRow = {
   username: string;
   year: number;
   name: string;
@@ -20,65 +21,63 @@ export type SnapshotRow = {
   bestYearlyRank: number | null;
 };
 
-export type SnapshotWritePlan = {
-  rows: SnapshotRow[];
-  staleYearsCutoff: number[];
+export type TSnapshotWritePlan = {
+  rows: TSnapshotRow[];
+  staleDeleteScope: TStaleDeleteScope;
   shouldUpdateThumbnails: boolean;
 };
 
-export type StaleDeleteScope =
-  | { kind: 'all' }
-  | { kind: 'years_not_in'; years: number[] };
-
-export type SavedAccount = Pick<
-  WrapAccount,
+export type TSavedAccount = Pick<
+  TWrapAccount,
   'hasOptedOut' | 'hasPublicPage' | 'revealedYears' | 'launchGoals'
 >;
 
-export type SavedSnapshot = { year: number; revealedAt: Date | null; launchGoal: number | null };
+export type TSavedSnapshot = { year: number; revealedAt: Date | null; launchGoal: number | null };
 
-export type SavedMaker = { hasOptedOut: boolean };
+export type TSavedMaker = { hasOptedOut: boolean };
 
-type SavedAccountInput = {
-  maker: SavedMaker | undefined;
-  writtenRows: SnapshotRow[] | null;
-  savedSnapshots: SavedSnapshot[];
+type TSavedAccountInput = {
+  maker: TSavedMaker | undefined;
+  writtenRows: TSnapshotRow[] | null;
+  savedSnapshots: TSavedSnapshot[];
 };
 
-const OPTED_OUT_ACCOUNT: SavedAccount = {
+const NO_ROWS = 0;
+
+const OPTED_OUT_ACCOUNT: TSavedAccount = {
   hasOptedOut: true,
   hasPublicPage: false,
   revealedYears: [],
   launchGoals: {},
 };
 
-type PublicPageAfterSaveInput = {
+type TPublicPageAfterSaveInput = {
   hasOptedOut: boolean;
   hasConsent: boolean;
-  writtenRows: SnapshotRow[] | null;
+  writtenRows: TSnapshotRow[] | null;
   hasExistingRows: boolean;
 };
 
-type SnapshotWriteInput = {
+type TSnapshotWriteInput = {
   isTruncated: boolean;
-  optedOut: boolean;
+  hasOptedOut: boolean;
   isThumbnailFetchOk: boolean;
-  rows: SnapshotRow[];
+  rows: TSnapshotRow[];
+  launchCount: number;
+  reportedLaunchCount: number | null;
 };
 
-function getLaunchYearsNewestFirst(launches: Launch[]): number[] {
-  const years = new Set<number>(
-    launches.map(getLaunchYear).filter((year) => year <= WRAP_YEAR),
-  );
+function getLaunchYearsNewestFirst(launches: TLaunch[]): number[] {
+  const years = new Set<number>(launches.map(getLaunchYear).filter(year => year <= WRAP_YEAR));
   return [...years].sort((a, b) => b - a);
 }
 
 export function toSnapshotRows(
-  profile: WrapProfile,
-  launches: Launch[],
+  profile: TWrapProfile,
+  launches: TLaunch[],
   thumbnails: Record<string, string | null>,
-): SnapshotRow[] {
-  return getLaunchYearsNewestFirst(launches).map((year) => {
+): TSnapshotRow[] {
+  return getLaunchYearsNewestFirst(launches).map(year => {
     const stats = getYearStats(launches, year);
     const bestLaunchId = stats.bestLaunch?.id;
     const thumbnailUrl = bestLaunchId === undefined ? null : (thumbnails[bestLaunchId] ?? null);
@@ -103,24 +102,24 @@ export function toSnapshotRows(
 
 export function planSnapshotWrite({
   isTruncated,
-  optedOut,
+  hasOptedOut,
   isThumbnailFetchOk,
   rows,
-}: SnapshotWriteInput): SnapshotWritePlan | null {
-  if (isTruncated || optedOut) {
+  launchCount,
+  reportedLaunchCount,
+}: TSnapshotWriteInput): TSnapshotWritePlan | null {
+  if (isTruncated || hasOptedOut) {
     return null;
   }
   return {
     rows,
-    staleYearsCutoff: rows.map((row) => row.year),
+    staleDeleteScope: getStaleDeleteScope({
+      writtenYears: rows.map(row => row.year),
+      launchCount,
+      reportedLaunchCount,
+    }),
     shouldUpdateThumbnails: isThumbnailFetchOk,
   };
-}
-
-export function getStaleDeleteScope(staleYearsCutoff: number[]): StaleDeleteScope {
-  return staleYearsCutoff.length === 0
-    ? { kind: 'all' }
-    : { kind: 'years_not_in', years: staleYearsCutoff };
 }
 
 export function hasPublicPageAfterSave({
@@ -128,24 +127,22 @@ export function hasPublicPageAfterSave({
   hasConsent,
   writtenRows,
   hasExistingRows,
-}: PublicPageAfterSaveInput): boolean {
+}: TPublicPageAfterSaveInput): boolean {
   if (hasOptedOut || !hasConsent) {
     return false;
   }
-  return writtenRows === null ? hasExistingRows : writtenRows.length > 0;
+  return hasExistingRows || (writtenRows?.length ?? NO_ROWS) > NO_ROWS;
 }
 
-function getRevealedYears(snapshots: SavedSnapshot[]): number[] {
-  return snapshots
-    .filter((snapshot) => snapshot.revealedAt !== null)
-    .map((snapshot) => snapshot.year);
+function getRevealedYears(snapshots: TSavedSnapshot[]): number[] {
+  return snapshots.filter(snapshot => snapshot.revealedAt !== null).map(snapshot => snapshot.year);
 }
 
 export function toSavedAccount({
   maker,
   writtenRows,
   savedSnapshots,
-}: SavedAccountInput): SavedAccount {
+}: TSavedAccountInput): TSavedAccount {
   if (maker?.hasOptedOut) {
     return OPTED_OUT_ACCOUNT;
   }
@@ -163,8 +160,8 @@ export function toSavedAccount({
 }
 
 export function getRankedRows(
-  account: Pick<SavedAccount, 'hasOptedOut'>,
-  writtenRows: SnapshotRow[] | null,
-): SnapshotRow[] {
+  account: Pick<TSavedAccount, 'hasOptedOut'>,
+  writtenRows: TSnapshotRow[] | null,
+): TSnapshotRow[] {
   return account.hasOptedOut || writtenRows === null ? [] : writtenRows;
 }

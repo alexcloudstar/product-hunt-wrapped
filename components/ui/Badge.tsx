@@ -1,4 +1,4 @@
-import { BADGE_CLASS, BADGE_RANK_CLASS } from '@/lib/ui-block-styles';
+import { BADGE_CLASS, BADGE_RANK_CLASS } from '@/lib/styles/ui-block-styles';
 
 type TBadgeProps = {
   rank: string;

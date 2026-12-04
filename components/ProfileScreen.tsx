@@ -1,30 +1,31 @@
 import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 
-import type { WrapAccount, WrapData } from '@/app/actions/getUserData';
+import type { TWrapAccount, TWrapData } from '@/app/actions/getUserData';
 import ProfileIdentity from '@/components/ProfileIdentity';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
 import LabelWithArrow from '@/components/ui/LabelWithArrow';
 import YearsPanel from '@/components/YearsPanel';
-import { getPersonaDataProps } from '@/lib/persona-theme';
-import { PROFILE_PAGE_CLASS } from '@/lib/profile-styles';
-import { MAIN_ACTION_WIDTH_CLASS, PROFILE_LAYOUT_CLASS } from '@/lib/profile-ui';
+import { FADE_HIDDEN } from '@/lib/motion/motion-config';
+import { getPersonaDataProps } from '@/lib/styles/persona-theme';
+import { PROFILE_PAGE_CLASS } from '@/lib/styles/profile-styles';
+import { MAIN_ACTION_WIDTH_CLASS, PROFILE_LAYOUT_CLASS } from '@/lib/styles/profile-ui';
 import {
   getProfileView,
   getPublicLinkPath,
   getReplayYearLabel,
   getUnlockedYears,
   getWrapYearLabel,
-  type YearCardModel,
+  type TYearCardModel,
 } from '@/lib/profile-view';
-import { getButtonClass } from '@/lib/ui-styles';
+import { getButtonClass } from '@/lib/styles/ui-styles';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
 import { getSelectedYearPersona } from '@/lib/year-card-persona';
 
 type TProfileScreenProps = {
-  wrapData: WrapData | null;
-  account: WrapAccount | null;
+  wrapData: TWrapData | null;
+  account: TWrapAccount | null;
   finishedYears: number[];
   revealedYears: number[];
   initialYear: number;
@@ -61,35 +62,24 @@ const ProfileScreen = ({
             revealedYears: getUnlockedYears(finishedYears, savedRevealedYears ?? []),
           })
         : [],
-    [launches, thumbnails, finishedYears, savedRevealedYears]
+    [launches, thumbnails, finishedYears, savedRevealedYears],
   );
 
-  const renderYearButton = (
-    year: number,
-    isTeased: boolean,
-    isDisabled = false
-  ) => (
+  const renderYearButton = (year: number, isTeased: boolean, isDisabled = false) => (
     <button
       type='button'
       onClick={() => onStartYear(year)}
       disabled={isDisabled}
-      className={cn(
-        getButtonClass(isTeased ? 'primary' : 'secondary'),
-        MAIN_ACTION_WIDTH_CLASS
-      )}
+      className={cn(getButtonClass(isTeased ? 'primary' : 'secondary'), MAIN_ACTION_WIDTH_CLASS)}
     >
-      {isTeased ? (
-        <LabelWithArrow label={getWrapYearLabel(year)} />
-      ) : (
-        getReplayYearLabel(year)
-      )}
+      {isTeased ? <LabelWithArrow label={getWrapYearLabel(year)} /> : getReplayYearLabel(year)}
     </button>
   );
 
-  const renderAction = ({ summary, isTeased }: YearCardModel) =>
+  const renderAction = ({ summary, isTeased }: TYearCardModel) =>
     renderYearButton(summary.year, isTeased);
 
-  const renderProfile = (data: WrapData, savedAccount: WrapAccount) => {
+  const renderProfile = (data: TWrapData, savedAccount: TWrapAccount) => {
     const publicPath = getPublicLinkPath({
       username: data.profile.username,
       hasPublicPage: savedAccount.hasPublicPage,
@@ -120,7 +110,7 @@ const ProfileScreen = ({
 
   return (
     <motion.div
-      exit={{ opacity: 0 }}
+      exit={FADE_HIDDEN}
       className={PROFILE_PAGE_CLASS}
       {...getPersonaDataProps(getSelectedYearPersona(models, selectedYear))}
     >

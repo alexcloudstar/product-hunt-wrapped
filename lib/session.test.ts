@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { decryptPayload, encryptPayload, isMatchingState } from './session';
+import {
+  SESSION_MAX_AGE_SECONDS,
+  buildCookieOptions,
+  decryptPayload,
+  encryptPayload,
+  isMatchingState,
+} from './session';
 
 const TEST_CLIENT_ID = 'cid';
 const TEST_CLIENT_SECRET = 'sec';
@@ -96,5 +102,47 @@ describe('isMatchingState', () => {
 
   it('returns false when both are missing', () => {
     assert.equal(isMatchingState(null, null), false);
+  });
+});
+
+describe('session lifetime and cookie flags', () => {
+  const SEVEN_DAYS_IN_SECONDS = 604_800;
+  const SESSION_PATH = '/';
+
+  beforeEach(() => {
+    process.env.PH_CLIENT_ID = TEST_CLIENT_ID;
+    process.env.PH_CLIENT_SECRET = TEST_CLIENT_SECRET;
+    process.env.APP_URL = TEST_APP_URL;
+    process.env.SESSION_SECRET = createSessionSecret();
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  it('keeps a session for seven days', () => {
+    assert.equal(SESSION_MAX_AGE_SECONDS, SEVEN_DAYS_IN_SECONDS);
+  });
+
+  it('expires the encrypted session payload after seven days', async () => {
+    const token = await encryptPayload(TEST_PAYLOAD, SESSION_MAX_AGE_SECONDS);
+    const payload = await decryptPayload(token);
+    assert.equal(Number(payload?.exp) - Number(payload?.iat), SEVEN_DAYS_IN_SECONDS);
+  });
+
+  it('builds an httpOnly, lax, site-wide session cookie', () => {
+    Object.assign(process.env, { NODE_ENV: 'development' });
+    assert.deepEqual(buildCookieOptions(SESSION_PATH, SESSION_MAX_AGE_SECONDS), {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      path: SESSION_PATH,
+      maxAge: SEVEN_DAYS_IN_SECONDS,
+    });
+  });
+
+  it('marks the cookie secure in production', () => {
+    Object.assign(process.env, { NODE_ENV: 'production' });
+    assert.equal(buildCookieOptions(SESSION_PATH, SESSION_MAX_AGE_SECONDS).secure, true);
   });
 });

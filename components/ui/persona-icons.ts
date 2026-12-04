@@ -14,9 +14,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import type { PersonaIconName } from '@/lib/persona-theme';
+import type { TPersonaIconName } from '@/lib/styles/persona-theme';
 
-export const PERSONA_ICONS: Record<PersonaIconName, LucideIcon> = {
+export const PERSONA_ICONS: Record<TPersonaIconName, LucideIcon> = {
   Crown,
   Globe,
   Trophy,

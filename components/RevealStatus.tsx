@@ -1,28 +1,21 @@
-import { REVEAL_MESSAGES, type RevealFailure } from '@/lib/feedback-messages';
-import { PAGE_MUTED_TEXT_CLASS } from '@/lib/story-styles';
-import { TEXT_LINK_CLASS } from '@/lib/ui-styles';
+import { REVEAL_MESSAGES, type TRevealFailure } from '@/lib/copy/feedback-messages';
+import { TEXT_LINK_CLASS } from '@/lib/styles/ui-styles';
 import { cn } from '@/lib/utils';
 
 type TRevealStatusProps = {
-  failure: RevealFailure | null;
+  failure: TRevealFailure | null;
   loginPath: string;
   onRetry: () => void;
   className?: string;
 };
 
-const RevealStatus = ({
-  failure,
-  loginPath,
-  onRetry,
-  className,
-}: TRevealStatusProps) => (
+const RevealStatus = ({ failure, loginPath, onRetry, className }: TRevealStatusProps) => (
   <div
     role='status'
     className={cn(
-      'text-center text-label font-bold',
-      PAGE_MUTED_TEXT_CLASS,
+      'text-center text-label font-bold text-persona-muted',
       failure === null && 'sr-only',
-      className
+      className,
     )}
   >
     {failure && (

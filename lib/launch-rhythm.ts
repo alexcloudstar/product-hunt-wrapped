@@ -1,11 +1,9 @@
 import { PH_TIME_ZONE } from './year';
-import { getLaunchDate, type Launch } from './year-stats';
+import { getLaunchDate, type TLaunch } from './year-stats';
 
-export type LaunchRhythm =
-  | { kind: 'streak'; weeks: number }
-  | { kind: 'months'; months: number };
+type TLaunchRhythm = { kind: 'streak'; weeks: number } | { kind: 'months'; months: number };
 
-export type LaunchRhythmCopy = { label: string; value: number; sub: string };
+type TLaunchRhythmCopy = { label: string; value: number; sub: string };
 
 const MIN_RHYTHM_LAUNCHES = 2;
 const MIN_STREAK_WEEKS = 2;
@@ -21,7 +19,7 @@ const SINGLE_WEEK_RUN = 1;
 const STREAK_COPY = { label: 'Longest streak', sub: 'weeks in a row' };
 const MONTHS_COPY = { label: 'You launched in', sub: 'different months' };
 
-type LocalDate = { year: number; month: number; day: number };
+type TLocalDate = { year: number; month: number; day: number };
 
 const localDateFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: PH_TIME_ZONE,
@@ -31,9 +29,9 @@ const localDateFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 const readPart = (parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): number =>
-  Number(parts.find((part) => part.type === type)?.value);
+  Number(parts.find(part => part.type === type)?.value);
 
-const toLocalDate = (launch: Launch): LocalDate => {
+const toLocalDate = (launch: TLaunch): TLocalDate => {
   const parts = localDateFormatter.formatToParts(new Date(getLaunchDate(launch)));
   return {
     year: readPart(parts, 'year'),
@@ -42,12 +40,12 @@ const toLocalDate = (launch: Launch): LocalDate => {
   };
 };
 
-const toWeekIndex = ({ year, month, day }: LocalDate): number => {
+const toWeekIndex = ({ year, month, day }: TLocalDate): number => {
   const dayNumber = Date.UTC(year, month - MONTH_INDEX_OFFSET, day) / MS_PER_DAY;
   return Math.floor((dayNumber + MONDAY_WEEK_OFFSET_DAYS) / DAYS_PER_WEEK);
 };
 
-const toMonthIndex = ({ year, month }: LocalDate): number => year * MONTHS_PER_YEAR + month;
+const toMonthIndex = ({ year, month }: TLocalDate): number => year * MONTHS_PER_YEAR + month;
 
 const getLongestWeekRun = (weeks: number[]): number => {
   const sorted = [...new Set(weeks)].sort((a, b) => a - b);
@@ -61,7 +59,7 @@ const getLongestWeekRun = (weeks: number[]): number => {
   return longest;
 };
 
-export function getLaunchRhythm(launches: Launch[]): LaunchRhythm | null {
+export function getLaunchRhythm(launches: TLaunch[]): TLaunchRhythm | null {
   if (launches.length < MIN_RHYTHM_LAUNCHES) return null;
 
   const dates = launches.map(toLocalDate);
@@ -72,7 +70,7 @@ export function getLaunchRhythm(launches: Launch[]): LaunchRhythm | null {
   return months >= MIN_RHYTHM_MONTHS ? { kind: 'months', months } : null;
 }
 
-export function getLaunchRhythmCopy(rhythm: LaunchRhythm): LaunchRhythmCopy {
+export function getLaunchRhythmCopy(rhythm: TLaunchRhythm): TLaunchRhythmCopy {
   return rhythm.kind === 'streak'
     ? { ...STREAK_COPY, value: rhythm.weeks }
     : { ...MONTHS_COPY, value: rhythm.months };

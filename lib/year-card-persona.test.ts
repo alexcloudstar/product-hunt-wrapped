@@ -1,16 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BRAND_SCOPE_PROPS } from './persona-theme';
-import type { Persona } from './personas';
+import { BRAND_SCOPE_PROPS } from '@/lib/styles/persona-theme';
+
+import type { TPersona } from './personas';
 import {
   getSelectedYearPersona,
   getYearCardPersona,
   getYearCardScopeProps,
 } from './year-card-persona';
 
-const SERIAL_PERSONA: Persona = { key: 'SERIAL', name: 'The Serial Launcher', desc: 'Ships often.' };
-const LEGEND_PERSONA: Persona = { key: 'LEGEND', name: 'The Legend', desc: 'Top of the year.' };
+const SERIAL_PERSONA: TPersona = {
+  key: 'SERIAL',
+  name: 'The Serial Launcher',
+  desc: 'Ships often.',
+};
+const LEGEND_PERSONA: TPersona = { key: 'LEGEND', name: 'The Legend', desc: 'Top of the year.' };
 const CURRENT_YEAR = 2026;
 const PAST_YEAR = 2025;
 const MISSING_YEAR = 2019;

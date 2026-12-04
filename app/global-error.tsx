@@ -1,26 +1,26 @@
 'use client';
 
-import { ERROR_PAGE_TITLE } from '@/lib/error-messages';
-import { PUBLIC_SCREEN_CLASS } from '@/lib/public-screen-styles';
+import { ERROR_PAGE_TITLE } from '@/lib/copy/error-messages';
+import { soraFont } from '@/lib/fonts';
+import { PUBLIC_SCREEN_CLASS } from '@/lib/styles/public-screen-styles';
 import { cn } from '@/lib/utils';
-import ErrorView from './ErrorView';
+import ErrorView from '@/components/ErrorView';
 import './globals.css';
 
-const GLOBAL_ERROR_BODY_CLASS = cn(PUBLIC_SCREEN_CLASS, 'font-sans antialiased');
+const GLOBAL_ERROR_BODY_CLASS = cn(soraFont.variable, PUBLIC_SCREEN_CLASS, 'font-sans antialiased');
 
-export default function GlobalError({
-  error,
-  retry,
-}: {
+type TGlobalErrorProps = {
   error: unknown;
   retry: () => void;
-}) {
-  return (
-    <html lang='en'>
-      <body className={GLOBAL_ERROR_BODY_CLASS}>
-        <title>{ERROR_PAGE_TITLE}</title>
-        <ErrorView error={error} retry={retry} />
-      </body>
-    </html>
-  );
-}
+};
+
+const GlobalError = ({ error, retry }: TGlobalErrorProps) => (
+  <html lang='en'>
+    <body className={GLOBAL_ERROR_BODY_CLASS}>
+      <title>{ERROR_PAGE_TITLE}</title>
+      <ErrorView error={error} retry={retry} />
+    </body>
+  </html>
+);
+
+export default GlobalError;

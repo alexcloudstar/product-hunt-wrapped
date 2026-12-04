@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { WrapAccount } from './ph-response';
-import type { Persona } from './personas';
+import { buildLaunchOn } from '@/test-support/test-fixtures';
+import { EM_DASH } from '@/test-support/test-helpers';
+
+import type { TWrapAccount } from './ph-response';
+import type { TPersona } from './personas';
 import {
   getAvatarAlt,
   getGlobalRank,
@@ -16,19 +19,16 @@ import {
   getShareLinkPath,
   getShareSheetText,
   getWrappedYearsLabel,
-  type ShareCardInput,
+  type TShareCardInput,
 } from './share';
-import type { Launch } from './year-stats';
 
-const EM_DASH_CODE_POINT = 0x2014;
-const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
 const USERNAME = 'alex';
 const YEAR = 2026;
 const PUBLIC_URL = 'https://product-hunt-wrapped.vercel.app/@alex';
 const SITE_ROOT_URL = 'https://product-hunt-wrapped.vercel.app/';
 const CURRENT_YEAR_LAUNCH_DATE = '2026-06-15T12:00:00Z';
 const PAST_YEAR_LAUNCH_DATE = '2025-06-15T12:00:00Z';
-const persona: Persona = {
+const persona: TPersona = {
   key: 'CHAMPION',
   name: 'The Day One Champion',
   desc: 'You took the top spot. The day was yours.',
@@ -36,7 +36,7 @@ const persona: Persona = {
 const LEADERBOARD_POSITION = { rank: 42, total: 1300 };
 const NO_LAUNCH_STATS = { launchCount: 0, upvotesReceived: 0, bestDailyRank: null };
 
-const buildCardInput = (overrides: Partial<ShareCardInput>): ShareCardInput => ({
+const buildCardInput = (overrides: Partial<TShareCardInput>): TShareCardInput => ({
   username: USERNAME,
   year: YEAR,
   persona,
@@ -46,24 +46,7 @@ const buildCardInput = (overrides: Partial<ShareCardInput>): ShareCardInput => (
   ...overrides,
 });
 
-const buildLaunch = (featuredAt: string): Launch => ({
-  id: 'launch',
-  name: 'Launch',
-  tagline: 'tagline',
-  slug: 'launch',
-  url: 'https://example.com',
-  featuredAt,
-  scheduledAt: null,
-  createdAt: featuredAt,
-  votesCount: 0,
-  commentsCount: 0,
-  dailyRank: null,
-  weeklyRank: null,
-  monthlyRank: null,
-  yearlyRank: null,
-});
-
-const buildAccount = (overrides: Partial<WrapAccount>): WrapAccount => ({
+const buildAccount = (overrides: Partial<TWrapAccount>): TWrapAccount => ({
   hasOptedOut: false,
   hasPublicPage: true,
   revealedYears: [],
@@ -80,7 +63,7 @@ describe('getGlobalRank', () => {
   it('returns the leaderboard position for the year', () => {
     assert.deepEqual(
       getGlobalRank({ account, year: YEAR, isStatsRemoved: false }),
-      LEADERBOARD_POSITION
+      LEADERBOARD_POSITION,
     );
   });
 
@@ -118,7 +101,7 @@ describe('getShareCardModel', () => {
 
   it('skips best day when there is a position but no daily rank', () => {
     const model = getShareCardModel(
-      buildCardInput({ stats: { launchCount: 2, upvotesReceived: 50, bestDailyRank: null } })
+      buildCardInput({ stats: { launchCount: 2, upvotesReceived: 50, bestDailyRank: null } }),
     );
     assert.deepEqual(model.rows, [
       { label: 'Global rank', value: '#42 of 1,300 makers' },
@@ -140,7 +123,7 @@ describe('getShareCardModel', () => {
       buildCardInput({
         globalRank: null,
         stats: { launchCount: 3, upvotesReceived: 120, bestDailyRank: null },
-      })
+      }),
     );
     assert.deepEqual(model.rows, [
       { label: 'Launches', value: '3' },
@@ -161,7 +144,7 @@ describe('getShareCardModel', () => {
       buildCardInput({ globalRank: null, stats: NO_LAUNCH_STATS }),
     ];
     for (const input of inputs) {
-      const values = getShareCardModel(input).rows.map((row) => row.value);
+      const values = getShareCardModel(input).rows.map(row => row.value);
       assert.equal(values.includes('-'), false);
     }
   });
@@ -177,22 +160,25 @@ describe('getResultText', () => {
   it('names persona, rank, year and link for a PH comment', () => {
     assert.equal(
       getResultText(getShareCardModel(buildCardInput({}))),
-      'The Day One Champion · Global rank #42 of 1,300 makers · 2026 · product-hunt-wrapped.vercel.app/@alex'
+      'The Day One Champion · Global rank #42 of 1,300 makers · 2026 · product-hunt-wrapped.vercel.app/@alex',
     );
   });
 
   it('uses the best day fallback', () => {
     assert.equal(
       getResultText(getShareCardModel(buildCardInput({ globalRank: null }))),
-      'The Day One Champion · Best day #4 · 2026 · product-hunt-wrapped.vercel.app/@alex'
+      'The Day One Champion · Best day #4 · 2026 · product-hunt-wrapped.vercel.app/@alex',
     );
   });
 
   it('leaves the rank out when there is none', () => {
     const model = getShareCardModel(
-      buildCardInput({ globalRank: null, linkUrl: SITE_ROOT_URL, stats: NO_LAUNCH_STATS })
+      buildCardInput({ globalRank: null, linkUrl: SITE_ROOT_URL, stats: NO_LAUNCH_STATS }),
     );
-    assert.equal(getResultText(model), 'The Day One Champion · 2026 · product-hunt-wrapped.vercel.app');
+    assert.equal(
+      getResultText(model),
+      'The Day One Champion · 2026 · product-hunt-wrapped.vercel.app',
+    );
   });
 
   it('contains no em dash', () => {
@@ -205,7 +191,7 @@ describe('getIntentText', () => {
     const text = getIntentText(getShareCardModel(buildCardInput({})));
     assert.equal(
       text,
-      "I'm The Day One Champion on Product Hunt Wrapped 2026. Global rank: #42 of 1,300 makers."
+      "I'm The Day One Champion on Product Hunt Wrapped 2026. Global rank: #42 of 1,300 makers.",
     );
     assert.equal(text.includes('@'), false);
   });
@@ -215,7 +201,7 @@ describe('getIntentText', () => {
       buildCardInput({
         globalRank: null,
         stats: { launchCount: 2, upvotesReceived: 10, bestDailyRank: null },
-      })
+      }),
     );
     assert.equal(getIntentText(model), "I'm The Day One Champion on Product Hunt Wrapped 2026.");
   });
@@ -237,7 +223,7 @@ describe('getShareImageFileName', () => {
 describe('getShareLinkPath', () => {
   const baseInput = {
     username: USERNAME,
-    launches: [buildLaunch(CURRENT_YEAR_LAUNCH_DATE)],
+    launches: [buildLaunchOn(CURRENT_YEAR_LAUNCH_DATE)],
     revealedYears: [],
     currentYear: YEAR,
   };
@@ -263,7 +249,7 @@ describe('getShareLinkPath', () => {
   it('links the public page once the reveal succeeds in this session', () => {
     assert.equal(
       getShareLinkPath({ ...baseInput, account: buildAccount({}), revealedYears: [YEAR] }),
-      '/@alex'
+      '/@alex',
     );
   });
 
@@ -276,10 +262,10 @@ describe('getShareLinkPath', () => {
     assert.equal(
       getShareLinkPath({
         ...baseInput,
-        launches: [buildLaunch(PAST_YEAR_LAUNCH_DATE)],
+        launches: [buildLaunchOn(PAST_YEAR_LAUNCH_DATE)],
         account: buildAccount({}),
       }),
-      '/@alex'
+      '/@alex',
     );
   });
 });
@@ -314,7 +300,7 @@ describe('getPublicPageDescription', () => {
   it('names the persona and year', () => {
     assert.equal(
       getPublicPageDescription(persona, YEAR),
-      'The Day One Champion on Product Hunt Wrapped 2026'
+      'The Day One Champion on Product Hunt Wrapped 2026',
     );
   });
 });

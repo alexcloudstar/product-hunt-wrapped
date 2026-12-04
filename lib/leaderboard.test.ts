@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { buildMaker } from '@/test-support/test-fixtures';
+
 import {
   countPersonas,
   countVisibleByYear,
   filterByPersona,
   formatLaunchedMakers,
   formatPersonaShare,
-  getLeaderboardPosition,
   getPersonaLabel,
-  getTopUsernames,
   includeYear,
   LISTED_PERSONAS,
   loadLeaderboardPositions,
@@ -18,9 +18,8 @@ import {
   parsePersonaFilter,
   rankMakers,
   toLeaderboardEntries,
-  type LeaderboardMaker,
 } from './leaderboard';
-import type { PersonaKey } from './personas';
+import type { TPersonaKey } from './personas';
 
 const CURRENT_YEAR = 2026;
 
@@ -37,30 +36,16 @@ const PERSONA_ORDER = [
   'STEADY',
   'ARCHITECT',
   'RISING',
-] as const satisfies readonly PersonaKey[];
+] as const satisfies readonly TPersonaKey[];
 
-type UnorderedPersona = Exclude<PersonaKey, (typeof PERSONA_ORDER)[number]>;
-const hasEveryPersona: [UnorderedPersona] extends [never] ? true : false = true;
+type TUnorderedPersona = Exclude<TPersonaKey, (typeof PERSONA_ORDER)[number]>;
+const hasEveryPersona: [TUnorderedPersona] extends [never] ? true : false = true;
 assert.ok(hasEveryPersona);
 
-const makeMaker = (overrides: Partial<LeaderboardMaker> = {}): LeaderboardMaker => ({
-  username: 'alex',
-  name: 'Alex',
-  avatarUrl: null,
-  year: CURRENT_YEAR,
-  launches: 1,
-  votesReceived: 100,
-  comments: 10,
-  numberOneCount: 0,
-  bestDailyRank: null,
-  bestYearlyRank: null,
-  ...overrides,
-});
-
 const usernamesOf = (entries: { username: string }[]): string[] =>
-  entries.map((entry) => entry.username);
+  entries.map(entry => entry.username);
 
-const ranksOf = (entries: { rank: number }[]): number[] => entries.map((entry) => entry.rank);
+const ranksOf = (entries: { rank: number }[]): number[] => entries.map(entry => entry.rank);
 
 test('parseLeaderboardYear accepts a 4 digit year inside the wrap range', () => {
   assert.equal(parseLeaderboardYear('2026', CURRENT_YEAR), 2026);
@@ -95,8 +80,8 @@ test('parsePersonaFilter accepts listed persona keys only', () => {
 
 test('toLeaderboardEntries computes the persona from the stats', () => {
   const [legend, steady] = toLeaderboardEntries([
-    makeMaker({ username: 'a', numberOneCount: 2, bestDailyRank: 1 }),
-    makeMaker({ username: 'b', launches: 2 }),
+    buildMaker({ username: 'a', numberOneCount: 2, bestDailyRank: 1 }),
+    buildMaker({ username: 'b', launches: 2 }),
   ]);
   assert.equal(legend.persona.key, 'LEGEND');
   assert.equal(steady.persona.key, 'STEADY');
@@ -104,10 +89,10 @@ test('toLeaderboardEntries computes the persona from the stats', () => {
 
 test('rankMakers by votes uses competition ranking with ties sharing a rank', () => {
   const entries = toLeaderboardEntries([
-    makeMaker({ username: 'carol', votesReceived: 50 }),
-    makeMaker({ username: 'bob', votesReceived: 300 }),
-    makeMaker({ username: 'dave', votesReceived: 10 }),
-    makeMaker({ username: 'amy', votesReceived: 300 }),
+    buildMaker({ username: 'carol', votesReceived: 50 }),
+    buildMaker({ username: 'bob', votesReceived: 300 }),
+    buildMaker({ username: 'dave', votesReceived: 10 }),
+    buildMaker({ username: 'amy', votesReceived: 300 }),
   ]);
   const ranked = rankMakers(entries, 'votes');
   assert.deepEqual(usernamesOf(ranked), ['amy', 'bob', 'carol', 'dave']);
@@ -116,11 +101,11 @@ test('rankMakers by votes uses competition ranking with ties sharing a rank', ()
 
 test('rankMakers by best day puts null ranks last and breaks ties on #1s then votes', () => {
   const entries = toLeaderboardEntries([
-    makeMaker({ username: 'none', bestDailyRank: null, votesReceived: 9000 }),
-    makeMaker({ username: 'five', bestDailyRank: 5 }),
-    makeMaker({ username: 'one-low', bestDailyRank: 1, numberOneCount: 1, votesReceived: 50 }),
-    makeMaker({ username: 'one-high', bestDailyRank: 1, numberOneCount: 1, votesReceived: 90 }),
-    makeMaker({ username: 'one-many', bestDailyRank: 1, numberOneCount: 3, votesReceived: 10 }),
+    buildMaker({ username: 'none', bestDailyRank: null, votesReceived: 9000 }),
+    buildMaker({ username: 'five', bestDailyRank: 5 }),
+    buildMaker({ username: 'one-low', bestDailyRank: 1, numberOneCount: 1, votesReceived: 50 }),
+    buildMaker({ username: 'one-high', bestDailyRank: 1, numberOneCount: 1, votesReceived: 90 }),
+    buildMaker({ username: 'one-many', bestDailyRank: 1, numberOneCount: 3, votesReceived: 10 }),
   ]);
   const ranked = rankMakers(entries, 'rank');
   assert.deepEqual(usernamesOf(ranked), ['one-many', 'one-high', 'one-low', 'five', 'none']);
@@ -129,9 +114,9 @@ test('rankMakers by best day puts null ranks last and breaks ties on #1s then vo
 
 test('rankMakers by best day ties makers with identical keys', () => {
   const entries = toLeaderboardEntries([
-    makeMaker({ username: 'zed', bestDailyRank: null }),
-    makeMaker({ username: 'kim', bestDailyRank: null }),
-    makeMaker({ username: 'top', bestDailyRank: 2 }),
+    buildMaker({ username: 'zed', bestDailyRank: null }),
+    buildMaker({ username: 'kim', bestDailyRank: null }),
+    buildMaker({ username: 'top', bestDailyRank: 2 }),
   ]);
   const ranked = rankMakers(entries, 'rank');
   assert.deepEqual(usernamesOf(ranked), ['top', 'kim', 'zed']);
@@ -140,9 +125,9 @@ test('rankMakers by best day ties makers with identical keys', () => {
 
 test('rankMakers by launches breaks ties on votes', () => {
   const entries = toLeaderboardEntries([
-    makeMaker({ username: 'few', launches: 1, votesReceived: 999 }),
-    makeMaker({ username: 'many-low', launches: 4, votesReceived: 10 }),
-    makeMaker({ username: 'many-high', launches: 4, votesReceived: 20 }),
+    buildMaker({ username: 'few', launches: 1, votesReceived: 999 }),
+    buildMaker({ username: 'many-low', launches: 4, votesReceived: 10 }),
+    buildMaker({ username: 'many-high', launches: 4, votesReceived: 20 }),
   ]);
   const ranked = rankMakers(entries, 'launches');
   assert.deepEqual(usernamesOf(ranked), ['many-high', 'many-low', 'few']);
@@ -151,8 +136,8 @@ test('rankMakers by launches breaks ties on votes', () => {
 
 test('rankMakers does not mutate its input', () => {
   const entries = toLeaderboardEntries([
-    makeMaker({ username: 'b', votesReceived: 1 }),
-    makeMaker({ username: 'a', votesReceived: 2 }),
+    buildMaker({ username: 'b', votesReceived: 1 }),
+    buildMaker({ username: 'a', votesReceived: 2 }),
   ]);
   rankMakers(entries, 'votes');
   assert.deepEqual(usernamesOf(entries), ['b', 'a']);
@@ -161,9 +146,9 @@ test('rankMakers does not mutate its input', () => {
 test('filterByPersona keeps the overall rank of the remaining makers', () => {
   const ranked = rankMakers(
     toLeaderboardEntries([
-      makeMaker({ username: 'legend', numberOneCount: 2, votesReceived: 900 }),
-      makeMaker({ username: 'steady', launches: 2, votesReceived: 500 }),
-      makeMaker({ username: 'legend-two', numberOneCount: 3, votesReceived: 100 }),
+      buildMaker({ username: 'legend', numberOneCount: 2, votesReceived: 900 }),
+      buildMaker({ username: 'steady', launches: 2, votesReceived: 500 }),
+      buildMaker({ username: 'legend-two', numberOneCount: 3, votesReceived: 100 }),
     ]),
     'votes',
   );
@@ -173,16 +158,16 @@ test('filterByPersona keeps the overall rank of the remaining makers', () => {
 });
 
 test('filterByPersona with no persona keeps everyone', () => {
-  const ranked = rankMakers(toLeaderboardEntries([makeMaker()]), 'votes');
+  const ranked = rankMakers(toLeaderboardEntries([buildMaker()]), 'votes');
   assert.equal(filterByPersona(ranked, null).length, 1);
 });
 
 test('countPersonas lists present personas in persona order with their names', () => {
   const counts = countPersonas(
     toLeaderboardEntries([
-      makeMaker({ username: 'a', launches: 2 }),
-      makeMaker({ username: 'b', numberOneCount: 2 }),
-      makeMaker({ username: 'c', launches: 2 }),
+      buildMaker({ username: 'a', launches: 2 }),
+      buildMaker({ username: 'b', numberOneCount: 2 }),
+      buildMaker({ username: 'c', launches: 2 }),
     ]),
   );
   assert.deepEqual(counts, [
@@ -209,49 +194,9 @@ test('formatPersonaShare shows a rounded percent at or above the rarity sample',
 });
 
 test('getPersonaLabel drops the leading article', () => {
-  const [legend] = toLeaderboardEntries([makeMaker({ numberOneCount: 2 })]);
+  const [legend] = toLeaderboardEntries([buildMaker({ numberOneCount: 2 })]);
   assert.equal(getPersonaLabel(legend.persona), 'Industry Legend');
   assert.equal(getPersonaLabel({ name: 'Steady' }), 'Steady');
-});
-
-test('getLeaderboardPosition ranks the viewer by votes among the others', () => {
-  const pool = [
-    { username: 'a', votesReceived: 500 },
-    { username: 'b', votesReceived: 300 },
-    { username: 'c', votesReceived: 300 },
-    { username: 'd', votesReceived: 10 },
-  ];
-  assert.deepEqual(getLeaderboardPosition(pool, { username: 'me', votesReceived: 300 }), {
-    rank: 2,
-    total: 5,
-  });
-});
-
-test('getLeaderboardPosition uses the live stats over the cached row for the viewer', () => {
-  const pool = [
-    { username: 'me', votesReceived: 1 },
-    { username: 'b', votesReceived: 300 },
-  ];
-  assert.deepEqual(getLeaderboardPosition(pool, { username: 'me', votesReceived: 900 }), {
-    rank: 1,
-    total: 2,
-  });
-});
-
-test('getLeaderboardPosition counts the viewer when the pool is empty', () => {
-  assert.deepEqual(getLeaderboardPosition([], { username: 'me', votesReceived: 0 }), {
-    rank: 1,
-    total: 1,
-  });
-});
-
-test('getTopUsernames orders by votes then username and caps the list', () => {
-  const makers = [
-    makeMaker({ username: 'low', votesReceived: 1 }),
-    makeMaker({ username: 'zed', votesReceived: 50 }),
-    makeMaker({ username: 'amy', votesReceived: 50 }),
-  ];
-  assert.deepEqual(getTopUsernames(makers, 2), ['amy', 'zed']);
 });
 
 test('countVisibleByYear applies the public gates and keeps the current year', () => {
@@ -282,28 +227,31 @@ test('countVisibleByYear counts revealed current year rows', () => {
 test('LISTED_PERSONAS is every persona except Rising Star, in persona order', () => {
   assert.deepEqual(
     LISTED_PERSONAS,
-    PERSONA_ORDER.filter((key) => key !== 'RISING'),
+    PERSONA_ORDER.filter(key => key !== 'RISING'),
   );
 });
 
-test('loadLeaderboardPositions ranks each written year against its pool', async () => {
-  const pools: Record<number, { username: string; votesReceived: number }[]> = {
-    2026: [{ username: 'other', votesReceived: 50 }],
-    2025: [],
-  };
-  const errors: unknown[] = [];
-  const positions = await loadLeaderboardPositions(
-    [
-      { username: 'me', year: 2026, votesReceived: 10 },
-      { username: 'me', year: 2025, votesReceived: 10 },
-    ],
-    async (year) => pools[year],
-    (error) => errors.push(error),
-  );
-  assert.deepEqual(positions, {
+test('loadLeaderboardPositions reads the position of each written year', async () => {
+  const positionsByYear: Record<number, { rank: number; total: number }> = {
     2026: { rank: 2, total: 2 },
     2025: { rank: 1, total: 1 },
-  });
+  };
+  const readRows: unknown[] = [];
+  const errors: unknown[] = [];
+  const rows = [
+    { username: 'me', year: 2026, votesReceived: 10 },
+    { username: 'me', year: 2025, votesReceived: 10 },
+  ];
+  const positions = await loadLeaderboardPositions(
+    rows,
+    async row => {
+      readRows.push(row);
+      return positionsByYear[row.year];
+    },
+    error => errors.push(error),
+  );
+  assert.deepEqual(positions, positionsByYear);
+  assert.deepEqual(readRows, rows);
   assert.deepEqual(errors, []);
 });
 
@@ -315,7 +263,7 @@ test('loadLeaderboardPositions falls back to no positions and reports a read fai
     async () => {
       throw failure;
     },
-    (error) => errors.push(error),
+    error => errors.push(error),
   );
   assert.deepEqual(positions, {});
   assert.deepEqual(errors, [failure]);
@@ -327,7 +275,7 @@ test('loadLeaderboardPositions has nothing to read without rows', async () => {
     [],
     async () => {
       readCount += 1;
-      return [];
+      return { rank: 1, total: 1 };
     },
     () => undefined,
   );

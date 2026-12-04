@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { EM_DASH } from '@/test-support/test-helpers';
+
 import { GOAL_RECAP_MESSAGES, getGoalRecap, getPreviousYearGoal, hasGoalRecap } from './goal-recap';
 
-const EM_DASH_CODE_POINT = 0x2014;
-const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
 const MAX_RECAP_MESSAGE_LENGTH = 60;
 const STORY_YEAR = 2027;
 
@@ -51,7 +51,7 @@ test('getGoalRecap says the maker beat it when they launched more', () => {
 });
 
 test('goal recap copy is short and has no em dashes', () => {
-  Object.values(GOAL_RECAP_MESSAGES).forEach((message) => {
+  Object.values(GOAL_RECAP_MESSAGES).forEach(message => {
     assert.ok(!message.includes(EM_DASH), message);
     assert.ok(message.length <= MAX_RECAP_MESSAGE_LENGTH, message);
   });

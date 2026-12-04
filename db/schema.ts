@@ -43,7 +43,7 @@ export const wrap_snapshots = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [
+  table => [
     uniqueIndex('wrap_snapshots_username_year_idx').on(table.username, table.year),
     check(
       'wrap_snapshots_launch_goal_range',
@@ -62,9 +62,7 @@ export const suggestions = pgTable(
     authorHash: varchar('author_hash', { length: 64 }),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
-  (table) => [
-    index('suggestions_author_hash_created_at_idx').on(table.authorHash, table.createdAt),
-  ],
+  table => [index('suggestions_author_hash_created_at_idx').on(table.authorHash, table.createdAt)],
 );
 
 export const upvotes = pgTable(
@@ -77,7 +75,7 @@ export const upvotes = pgTable(
     voterHash: varchar('voter_hash', { length: 64 }),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
-  (table) => [
+  table => [
     uniqueIndex('upvotes_suggestion_id_voter_hash_idx').on(table.suggestionId, table.voterHash),
     index('upvotes_voter_hash_created_at_idx').on(table.voterHash, table.createdAt),
   ],

@@ -1,19 +1,22 @@
 import { count, desc, eq } from 'drizzle-orm';
 
+import Roadmap from '@/components/roadmap/Roadmap';
 import { db } from '@/db';
 import { suggestions, upvotes } from '@/db/schema';
 import { ROADMAP_PATH } from '@/lib/roadmap';
+import { ROADMAP_PAGE_DESCRIPTION, ROADMAP_PAGE_TITLE } from '@/lib/copy/roadmap-copy';
 import { getPageMetadata } from '@/lib/site-metadata';
-import Roadmap from './Roadmap';
+
+export const revalidate = 300;
 
 export const metadata = getPageMetadata({
-  title: 'Roadmap',
-  description: 'Suggest and upvote what PH Wrapped builds next.',
+  title: ROADMAP_PAGE_TITLE,
+  description: ROADMAP_PAGE_DESCRIPTION,
   url: ROADMAP_PATH,
 });
 
-export default async function RoadmapPage() {
-  const features = await db
+const RoadmapPage = async () => {
+  const ideas = await db
     .select({
       id: suggestions.id,
       title: suggestions.title,
@@ -26,5 +29,7 @@ export default async function RoadmapPage() {
     .groupBy(suggestions.id)
     .orderBy(desc(suggestions.createdAt));
 
-  return <Roadmap initialFeatures={features} />;
-}
+  return <Roadmap ideas={ideas} />;
+};
+
+export default RoadmapPage;

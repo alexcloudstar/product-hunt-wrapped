@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 
 import AccountActions from '@/components/AccountActions';
-import { ERROR_TEXT_CLASS, PERSONA_RING_CLASS } from '@/lib/profile-styles';
+import { ERROR_TEXT_CLASS, PERSONA_RING_CLASS } from '@/lib/styles/profile-styles';
 import {
   PROFILE_LINKS_CLASS,
   PROFILE_SIDEBAR_CLASS,
   STAT_GRID_CLASS,
-} from '@/lib/profile-ui';
-import { CARD_CLASS } from '@/lib/ui-block-styles';
-import { getButtonClass } from '@/lib/ui-styles';
+} from '@/lib/styles/profile-ui';
+import { CARD_CLASS } from '@/lib/styles/ui-block-styles';
+import { getButtonClass } from '@/lib/styles/ui-styles';
 import { cn } from '@/lib/utils';
 
 type TProfileSkeletonProps = {
@@ -36,9 +36,7 @@ const ProfileSkeleton = ({
         aria-hidden='true'
         className='order-1 flex items-center gap-4 lg:order-none lg:flex-col lg:items-start lg:gap-4'
       >
-        <div
-          className={cn(PULSE_CLASS, 'size-12 shrink-0 rounded-full lg:size-16')}
-        />
+        <div className={cn(PULSE_CLASS, 'size-12 shrink-0 rounded-full lg:size-16')} />
         <div className='flex min-w-0 flex-1 flex-col gap-2.5 lg:w-full'>
           <div className={cn(PULSE_CLASS, 'h-4 w-32 lg:h-6 lg:w-40')} />
           <div className={cn(PULSE_CLASS, 'h-3 w-20')} />
@@ -47,11 +45,7 @@ const ProfileSkeleton = ({
       </header>
 
       <div className={cn(PROFILE_LINKS_CLASS, 'order-3 lg:order-none')}>
-        <AccountActions
-          loginPath={loginPath}
-          canRemoveStats={false}
-          className='lg:items-start'
-        />
+        <AccountActions loginPath={loginPath} canRemoveStats={false} className='lg:items-start' />
       </div>
     </div>
 
@@ -73,16 +67,9 @@ const ProfileSkeleton = ({
       </article>
 
       {loadError && (
-        <div
-          role='alert'
-          className='mt-5 flex flex-col items-center gap-3 lg:items-start'
-        >
+        <div role='alert' className='mt-5 flex flex-col items-center gap-3 lg:items-start'>
           <p className={ERROR_TEXT_CLASS}>{loadError}</p>
-          <button
-            type='button'
-            onClick={onRetry}
-            className={getButtonClass('secondary')}
-          >
+          <button type='button' onClick={onRetry} className={getButtonClass('secondary')}>
             {TRY_AGAIN_LABEL}
           </button>
         </div>

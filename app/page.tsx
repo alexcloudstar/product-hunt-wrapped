@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 
-import { getMarqueeMakers } from '@/app/actions/leaderboard-data';
+import { getMarqueeMakers } from '@/lib/server/leaderboard-data';
 import WrappedApp from '@/components/WrappedApp';
-import type { MarqueeMakers } from '@/lib/marquee';
+import { loadHomeData } from '@/lib/home-data';
+import type { TMarqueeMakers } from '@/lib/marquee';
 import { isAuthErrorCode, LOGIN_PATH } from '@/lib/oauth';
 import { getSessionToken } from '@/lib/session';
 import { HOME_PAGE_METADATA } from '@/lib/site-metadata';
@@ -13,7 +14,7 @@ type TPageProps = {
   searchParams: Promise<{ auth_error?: string | string[] }>;
 };
 
-const loadTopMakers = async (): Promise<MarqueeMakers | null> => {
+const loadTopMakers = async (): Promise<TMarqueeMakers | null> => {
   try {
     return await getMarqueeMakers();
   } catch (error) {
@@ -23,11 +24,12 @@ const loadTopMakers = async (): Promise<MarqueeMakers | null> => {
 };
 
 const Page = async ({ searchParams }: TPageProps) => {
-  const { auth_error: authErrorParam } = await searchParams;
-  const hasSession = (await getSessionToken()) !== null;
-  const topMakers = await loadTopMakers();
-  const authError =
-    !hasSession && isAuthErrorCode(authErrorParam) ? authErrorParam : null;
+  const { hasSession, authError, topMakers } = await loadHomeData({
+    authErrorParam: searchParams.then(params => params.auth_error),
+    readSessionToken: getSessionToken,
+    loadTopMakers,
+    isAuthErrorCode,
+  });
 
   return (
     <WrappedApp

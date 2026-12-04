@@ -1,4 +1,4 @@
-import { getChipClass } from '@/lib/ui-styles';
+import { getChipClass } from '@/lib/styles/ui-styles';
 
 type TYearTabsProps = {
   years: number[];
@@ -7,8 +7,7 @@ type TYearTabsProps = {
 };
 
 const YEAR_PICKER_LABEL = 'Choose a year';
-const TAB_ROW_CLASS =
-  'mb-4 flex gap-2 overflow-x-auto scrollbar-none';
+const TAB_ROW_CLASS = 'mb-4 flex gap-2 overflow-x-auto scrollbar-none';
 
 const YearTabs = ({ years, selectedYear, onSelect }: TYearTabsProps) => (
   <div role='group' aria-label={YEAR_PICKER_LABEL} className={TAB_ROW_CLASS}>

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { getKeyDirection, type StoryKeyInput } from './story-keys';
+import { getKeyDirection, type TStoryKeyInput } from './story-keys';
 
-const press = (key: string, overrides: Partial<StoryKeyInput> = {}): StoryKeyInput => ({
+const press = (key: string, overrides: Partial<TStoryKeyInput> = {}): TStoryKeyInput => ({
   key,
   hasModifier: false,
   isOnControl: false,

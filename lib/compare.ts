@@ -1,61 +1,67 @@
-import { formatCount } from './format-count';
-import type { Persona } from './personas';
+import type { Metadata } from 'next';
+
+import { STAT_LABELS } from '@/lib/copy/stat-labels';
+
+import { formatCount, formatRank } from './format-count';
+import type { TPersona } from './personas';
+import { normalizeUsername, type TPublicMaker, type TPublicProfileResult } from './public-profile';
 import {
-  normalizeUsername,
-  type PublicMaker,
-  type PublicProfileResult,
-} from './public-profile';
-import type { YearSummary } from './year-summary';
+  getBrandedTitle,
+  SITE_OPEN_GRAPH_BASE,
+  SITE_SHARE_DESCRIPTION,
+  SITE_TWITTER_BASE,
+} from './site-metadata';
+import type { TYearSummary } from './year-summary';
 
-export type CompareSide = 'left' | 'right';
-export type ComparePair<T> = Record<CompareSide, T>;
+export type TCompareSide = 'left' | 'right';
+export type TComparePair<T> = Record<TCompareSide, T>;
 
-export type CompareParams =
+type TCompareParams =
   | { status: 'invalid' }
   | { status: 'same'; username: string }
-  | { status: 'pair'; usernames: ComparePair<string> };
+  | { status: 'pair'; usernames: TComparePair<string> };
 
-export type CompareState =
+export type TCompareState =
   | {
       status: 'ready';
-      usernames: ComparePair<string>;
-      makers: ComparePair<PublicMaker>;
+      usernames: TComparePair<string>;
+      makers: TComparePair<TPublicMaker>;
       sharedYears: number[];
     }
   | {
       status: 'no_shared_year';
-      usernames: ComparePair<string>;
-      makers: ComparePair<PublicMaker>;
+      usernames: TComparePair<string>;
+      makers: TComparePair<TPublicMaker>;
     }
   | {
       status: 'pending';
-      usernames: ComparePair<string>;
+      usernames: TComparePair<string>;
       pendingUsernames: string[];
     };
 
-export type CompareResult = Exclude<CompareParams, { status: 'pair' }> | CompareState;
+export type TCompareResult = Exclude<TCompareParams, { status: 'pair' }> | TCompareState;
 
-export type CompareStatRow = {
+export type TCompareStatRow = {
   label: string;
-  values: ComparePair<string>;
-  winner: CompareSide | null;
+  values: TComparePair<string>;
+  winner: TCompareSide | null;
 };
 
-export type FriendCompareTarget =
-  | { status: 'invalid' }
-  | { status: 'self' }
-  | { status: 'ready'; path: string };
+export type TFriendCompareTarget =
+  { status: 'invalid' } | { status: 'self' } | { status: 'ready'; path: string };
 
-type StatDirection = 'higher' | 'lower';
+type TStatDirection = 'higher' | 'lower';
 
-type NotReadyMetadata = {
+type TNotReadyMetadata = {
   title: string;
   robots: { index: boolean; follow: boolean };
+  openGraph: NonNullable<Metadata['openGraph']>;
+  twitter: NonNullable<Metadata['twitter']>;
 };
 
 const NOT_INDEXED_ROBOTS = { index: false, follow: true };
 
-export const COMPARE_SIDES: CompareSide[] = ['left', 'right'];
+export const COMPARE_SIDES: TCompareSide[] = ['left', 'right'];
 
 const COMPARE_PATH_PREFIX = '/compare';
 const YEAR_QUERY_KEY = 'year';
@@ -63,21 +69,10 @@ const HANDLE_PREFIX = '@';
 const VERSUS_SEPARATOR = ' vs ';
 const HEADING_SEPARATOR = ' · ';
 const YEAR_LIST_SEPARATOR = ', ';
-const NO_VALUE_LABEL = '-';
 const YEAR_PATTERN = /^\d{4}$/;
-const STAT_LABELS = {
-  launches: 'Launches',
-  upvotes: 'Upvotes',
-  bestDay: 'Best day',
-  numberOnes: '#1 finishes',
-};
-
-const formatRank = (rank: number | null): string =>
-  rank === null ? NO_VALUE_LABEL : `#${rank}`;
-
 export const toHandle = (username: string): string => `${HANDLE_PREFIX}${username}`;
 
-export function resolveCompareParams(rawLeft: string, rawRight: string): CompareParams {
+export function resolveCompareParams(rawLeft: string, rawRight: string): TCompareParams {
   const left = normalizeUsername(rawLeft);
   const right = normalizeUsername(rawRight);
   if (left === null || right === null) return { status: 'invalid' };
@@ -88,8 +83,8 @@ export function resolveCompareParams(rawLeft: string, rawRight: string): Compare
 export function getStatWinner(
   left: number | null,
   right: number | null,
-  direction: StatDirection,
-): CompareSide | null {
+  direction: TStatDirection,
+): TCompareSide | null {
   if (left === right) return null;
   if (left === null) return 'right';
   if (right === null) return 'left';
@@ -97,23 +92,19 @@ export function getStatWinner(
   return isLeftAhead ? 'left' : 'right';
 }
 
-const toCountRow = (label: string, left: number, right: number): CompareStatRow => ({
+const toCountRow = (label: string, left: number, right: number): TCompareStatRow => ({
   label,
   values: { left: formatCount(left), right: formatCount(right) },
   winner: getStatWinner(left, right, 'higher'),
 });
 
-const toRankRow = (
-  label: string,
-  left: number | null,
-  right: number | null,
-): CompareStatRow => ({
+const toRankRow = (label: string, left: number | null, right: number | null): TCompareStatRow => ({
   label,
   values: { left: formatRank(left), right: formatRank(right) },
   winner: getStatWinner(left, right, 'lower'),
 });
 
-export function getCompareRows(left: YearSummary, right: YearSummary): CompareStatRow[] {
+export function getCompareRows(left: TYearSummary, right: TYearSummary): TCompareStatRow[] {
   return [
     toCountRow(STAT_LABELS.launches, left.launches, right.launches),
     toCountRow(STAT_LABELS.upvotes, left.upvotes, right.upvotes),
@@ -122,11 +113,11 @@ export function getCompareRows(left: YearSummary, right: YearSummary): CompareSt
   ];
 }
 
-export function getSharedYears(left: YearSummary[], right: YearSummary[]): number[] {
-  const rightYears = new Set(right.map((summary) => summary.year));
+export function getSharedYears(left: TYearSummary[], right: TYearSummary[]): number[] {
+  const rightYears = new Set(right.map(summary => summary.year));
   return left
-    .map((summary) => summary.year)
-    .filter((year) => rightYears.has(year))
+    .map(summary => summary.year)
+    .filter(year => rightYears.has(year))
     .sort((a, b) => b - a);
 }
 
@@ -141,18 +132,18 @@ export function selectCompareYear(
 }
 
 export function resolveCompareState(
-  requestedUsernames: ComparePair<string>,
-  profiles: ComparePair<PublicProfileResult>,
-): CompareState {
+  requestedUsernames: TComparePair<string>,
+  profiles: TComparePair<TPublicProfileResult>,
+): TCompareState {
   const { left, right } = profiles;
   const usernames = {
     left: left.status === 'found' ? left.maker.username : requestedUsernames.left,
     right: right.status === 'found' ? right.maker.username : requestedUsernames.right,
   };
   if (left.status !== 'found' || right.status !== 'found') {
-    const pendingUsernames = COMPARE_SIDES.filter(
-      (side) => profiles[side].status !== 'found',
-    ).map((side) => usernames[side]);
+    const pendingUsernames = COMPARE_SIDES.filter(side => profiles[side].status !== 'found').map(
+      side => usernames[side],
+    );
     return { status: 'pending', usernames, pendingUsernames };
   }
 
@@ -163,16 +154,24 @@ export function resolveCompareState(
 }
 
 export function getYearPair(
-  makers: ComparePair<PublicMaker>,
+  makers: TComparePair<TPublicMaker>,
   year: number,
-): ComparePair<YearSummary> | null {
-  const left = makers.left.years.find((summary) => summary.year === year);
-  const right = makers.right.years.find((summary) => summary.year === year);
+): TComparePair<TYearSummary> | null {
+  const left = makers.left.years.find(summary => summary.year === year);
+  const right = makers.right.years.find(summary => summary.year === year);
   return left && right ? { left, right } : null;
 }
 
 export function getComparePath(left: string, right: string): string {
   return `${COMPARE_PATH_PREFIX}/${left}/${right}`;
+}
+
+const compareUsernames = (first: string, second: string): number =>
+  first.toLowerCase().localeCompare(second.toLowerCase());
+
+export function getCanonicalComparePath({ left, right }: TComparePair<string>): string {
+  const [first, second] = [left, right].sort(compareUsernames);
+  return getComparePath(first, second);
 }
 
 export function getCompareYearPath(left: string, right: string, year: number): string {
@@ -183,7 +182,7 @@ export function getCompareYearPath(left: string, right: string, year: number): s
 export function getFriendCompareTarget(
   ownUsername: string,
   friendInput: string,
-): FriendCompareTarget {
+): TFriendCompareTarget {
   const friend = normalizeUsername(friendInput.trim());
   if (friend === null) return { status: 'invalid' };
   const own = ownUsername.toLowerCase();
@@ -191,23 +190,35 @@ export function getFriendCompareTarget(
   return { status: 'ready', path: getComparePath(own, friend) };
 }
 
-export function getCompareTitle({ left, right }: ComparePair<string>): string {
+export function getCompareTitle({ left, right }: TComparePair<string>): string {
   return `${toHandle(left)}${VERSUS_SEPARATOR}${toHandle(right)}`;
 }
 
-export function getCompareHeading(usernames: ComparePair<string>, year: number): string {
+export function getCompareHeading(usernames: TComparePair<string>, year: number): string {
   return `${getCompareTitle(usernames)}${HEADING_SEPARATOR}${year}`;
 }
 
 export function getCompareDescription(
-  { left, right }: ComparePair<Persona>,
+  { left, right }: TComparePair<TPersona>,
   year: number,
 ): string {
   return `${left.name}${VERSUS_SEPARATOR}${right.name} on Product Hunt Wrapped ${year}`;
 }
 
-export function getNotReadyMetadata(usernames: ComparePair<string>): NotReadyMetadata {
-  return { title: getCompareTitle(usernames), robots: NOT_INDEXED_ROBOTS };
+export function getNotReadyMetadata(usernames: TComparePair<string>): TNotReadyMetadata {
+  const title = getCompareTitle(usernames);
+  const shareTitle = getBrandedTitle(title);
+  return {
+    title,
+    robots: NOT_INDEXED_ROBOTS,
+    openGraph: {
+      ...SITE_OPEN_GRAPH_BASE,
+      title: shareTitle,
+      description: SITE_SHARE_DESCRIPTION,
+      url: getComparePath(usernames.left, usernames.right),
+    },
+    twitter: { ...SITE_TWITTER_BASE, title: shareTitle, description: SITE_SHARE_DESCRIPTION },
+  };
 }
 
 export function getPendingLine(username: string): string {

@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AUTH_MESSAGES } from './auth-messages';
-import type { WrapAccount, WrapData } from './ph-response';
+
+import { AUTH_MESSAGES } from '@/lib/copy/auth-messages';
+
+import type { TWrapAccount, TWrapData } from './ph-response';
 import {
   STORY_INTRO_MIN_MS,
   getProfileLoadError,
@@ -20,7 +22,7 @@ const INTRO_YEAR = 2026;
 const FAILURE_MESSAGE = 'Product Hunt is busy right now. Try again in a few minutes.';
 const EXPIRED_MESSAGE = 'Sign in timed out. Try again.';
 
-const wrapData: WrapData = {
+const wrapData: TWrapData = {
   profile: {
     username: 'maker',
     name: 'Maker',
@@ -34,7 +36,7 @@ const wrapData: WrapData = {
   isTruncated: false,
 };
 
-const account: WrapAccount = {
+const account: TWrapAccount = {
   hasOptedOut: false,
   hasPublicPage: false,
   revealedYears: [],
@@ -51,22 +53,16 @@ test('getStoryIntroDelayMs returns the full minimum at the start', () => {
 test('getStoryIntroDelayMs returns the remaining time mid-intro', () => {
   assert.equal(
     getStoryIntroDelayMs(STARTED_AT_MS, STARTED_AT_MS + PARTIAL_ELAPSED_MS),
-    PARTIAL_REMAINING_MS
+    PARTIAL_REMAINING_MS,
   );
 });
 
 test('getStoryIntroDelayMs returns 0 once the minimum has passed', () => {
-  assert.equal(
-    getStoryIntroDelayMs(STARTED_AT_MS, STARTED_AT_MS + STORY_INTRO_MIN_MS),
-    0
-  );
+  assert.equal(getStoryIntroDelayMs(STARTED_AT_MS, STARTED_AT_MS + STORY_INTRO_MIN_MS), 0);
 });
 
 test('getStoryIntroDelayMs never goes negative', () => {
-  assert.equal(
-    getStoryIntroDelayMs(STARTED_AT_MS, STARTED_AT_MS + LONG_ELAPSED_MS),
-    0
-  );
+  assert.equal(getStoryIntroDelayMs(STARTED_AT_MS, STARTED_AT_MS + LONG_ELAPSED_MS), 0);
 });
 
 test('shouldStartStory needs both the intro elapsed and the data ready', () => {
@@ -83,7 +79,7 @@ test('getStoryIntroText names the year being fetched', () => {
 test('getProfileLoadError returns the message only for a failed load', () => {
   assert.equal(
     getProfileLoadError({ status: 'failed', message: FAILURE_MESSAGE }),
-    FAILURE_MESSAGE
+    FAILURE_MESSAGE,
   );
   assert.equal(getProfileLoadError({ status: 'loading' }), null);
   assert.equal(getProfileLoadError({ status: 'ready' }), null);

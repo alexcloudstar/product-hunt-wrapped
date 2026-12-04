@@ -7,31 +7,25 @@ import {
   getCompareHeading,
   getCompareRows,
   getCompareYearPath,
-  type ComparePair,
+  type TComparePair,
 } from '@/lib/compare';
 import { selectPersona } from '@/lib/personas';
 import { shouldShowYearTabs } from '@/lib/profile-view';
-import type { PublicMaker } from '@/lib/public-profile';
-import { getChipClass } from '@/lib/ui-styles';
-import type { YearSummary } from '@/lib/year-summary';
+import type { TPublicMaker } from '@/lib/public-profile';
+import { getChipClass } from '@/lib/styles/ui-styles';
+import type { TYearSummary } from '@/lib/year-summary';
 
 type TCompareViewProps = {
-  usernames: ComparePair<string>;
-  makers: ComparePair<PublicMaker>;
+  usernames: TComparePair<string>;
+  makers: TComparePair<TPublicMaker>;
   sharedYears: number[];
   year: number;
-  summaries: ComparePair<YearSummary>;
+  summaries: TComparePair<TYearSummary>;
 };
 
 const YEAR_PICKER_LABEL = 'Choose a year';
 
-const CompareView = ({
-  usernames,
-  makers,
-  sharedYears,
-  year,
-  summaries,
-}: TCompareViewProps) => {
+const CompareView = ({ usernames, makers, sharedYears, year, summaries }: TCompareViewProps) => {
   const rows = getCompareRows(summaries.left, summaries.right);
 
   return (

@@ -1,0 +1,15 @@
+.next/
+out/
+build/
+coverage/
+node_modules/
+certificates/
+.superpowers/
+.vercel/
+bun.lock
+next-env.d.ts
+*.tsbuildinfo
+db/migrations/
+scripts/baseline-migrations.sql
+docs/
+*.md

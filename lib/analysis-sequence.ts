@@ -1,23 +1,23 @@
 import { SLIDE } from './story-state';
 
-export type AnalysisLine = {
+type TAnalysisLine = {
   atMs: number;
   text: string;
 };
 
-export type AnalysisSchedule = {
-  lines: AnalysisLine[];
+type TAnalysisSchedule = {
+  lines: TAnalysisLine[];
   revealAtMs: number;
 };
 
-export type ForwardAction = 'analyze' | 'next' | 'none';
+type TForwardAction = 'analyze' | 'next' | 'none';
 
-type ForwardInput = {
+type TForwardInput = {
   slideType: string;
   isAnalyzing: boolean;
 };
 
-type BackInput = {
+type TBackInput = {
   step: number;
   isAnalyzing: boolean;
 };
@@ -35,17 +35,17 @@ const ANALYSIS_STEP_MS = 1200;
 const ANALYSIS_REVEAL_DELAY_MS = 1000;
 const FIRST_STEP = 0;
 
-export function getAnalysisSchedule(): AnalysisSchedule {
+export function getAnalysisSchedule(): TAnalysisSchedule {
   const lines = ANALYSIS_LINES.map((text, i) => ({ atMs: i * ANALYSIS_STEP_MS, text }));
   const lastLineAtMs = lines[lines.length - 1].atMs;
   return { lines, revealAtMs: lastLineAtMs + ANALYSIS_REVEAL_DELAY_MS };
 }
 
-export function getForwardAction({ slideType, isAnalyzing }: ForwardInput): ForwardAction {
+export function getForwardAction({ slideType, isAnalyzing }: TForwardInput): TForwardAction {
   if (isAnalyzing) return 'none';
   return slideType === SLIDE.personaTrigger ? 'analyze' : 'next';
 }
 
-export function canGoBack({ step, isAnalyzing }: BackInput): boolean {
+export function canGoBack({ step, isAnalyzing }: TBackInput): boolean {
   return !isAnalyzing && step > FIRST_STEP;
 }

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { buildLaunch } from '@/test-support/test-fixtures';
+
 import { collectWrapData } from './ph-pager';
-import type { PhPageResult } from './ph-response';
-import type { Launch } from './year-stats';
+import type { TPhPageResult } from './ph-response';
+import type { TLaunch } from './year-stats';
 
 const PAGE_SIZE = 20;
 const VOTED_COUNT = 11;
@@ -13,36 +15,20 @@ const THREE_PAGES = 3;
 const MAX_PAGES_DEFAULT = 25;
 const HEADLINE = 'Building things';
 
-function buildLaunch(index: number): Launch {
-  return {
-    id: String(index),
-    name: `Launch ${index}`,
-    tagline: 'tagline',
-    slug: `launch-${index}`,
-    url: `https://example.com/${index}`,
-    featuredAt: '2026-03-01T08:00:00Z',
-    scheduledAt: null,
-    createdAt: '2026-02-28T08:00:00Z',
-    votesCount: index,
-    commentsCount: 0,
-    dailyRank: null,
-    weeklyRank: null,
-    monthlyRank: null,
-    yearlyRank: null,
-  };
-}
-
-function buildLaunches(start: number, count: number): Launch[] {
-  return Array.from({ length: count }, (_, offset) => buildLaunch(start + offset));
+function buildLaunches(start: number, count: number): TLaunch[] {
+  return Array.from({ length: count }, (_, offset) => {
+    const index = start + offset;
+    return buildLaunch({ id: String(index), votesCount: index });
+  });
 }
 
 function buildPage(
-  nodes: Launch[],
+  nodes: TLaunch[],
   endCursor: string | null,
   hasNextPage: boolean,
   username = 'maker',
   headline: string | null = HEADLINE,
-): PhPageResult {
+): TPhPageResult {
   return {
     ok: true,
     page: {
@@ -68,9 +54,9 @@ function buildPage(
   };
 }
 
-function buildFetcher(pages: PhPageResult[]) {
+function buildFetcher(pages: TPhPageResult[]) {
   const cursors: (string | null)[] = [];
-  const fetchPage = async (after: string | null): Promise<PhPageResult> => {
+  const fetchPage = async (after: string | null): Promise<TPhPageResult> => {
     cursors.push(after);
     return pages[cursors.length - 1];
   };
@@ -128,7 +114,9 @@ describe('collectWrapData', () => {
   });
 
   it('stores a null headline when the page headline is null', async () => {
-    const { fetchPage } = buildFetcher([buildPage(buildLaunches(0, 1), null, false, 'maker', null)]);
+    const { fetchPage } = buildFetcher([
+      buildPage(buildLaunches(0, 1), null, false, 'maker', null),
+    ]);
     const result = await collectWrapData(fetchPage, MAX_PAGES_DEFAULT);
     assert.equal(result.ok, true);
     if (result.ok) {

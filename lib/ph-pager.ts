@@ -1,16 +1,16 @@
-import type { CollectWrapResult, PhPageResult, WrapProfile } from './ph-response';
-import type { Launch } from './year-stats';
+import type { TCollectWrapResult, TPhPageResult, TWrapProfile } from './ph-response';
+import type { TLaunch } from './year-stats';
 
 function isUsableCursor(cursor: unknown): cursor is string {
   return typeof cursor === 'string' && cursor !== '';
 }
 
 export async function collectWrapData(
-  fetchPage: (after: string | null) => Promise<PhPageResult>,
+  fetchPage: (after: string | null) => Promise<TPhPageResult>,
   maxPages: number,
-): Promise<CollectWrapResult> {
-  const launches: Launch[] = [];
-  let profile: WrapProfile | null = null;
+): Promise<TCollectWrapResult> {
+  const launches: TLaunch[] = [];
+  let profile: TWrapProfile | null = null;
   let cursor: string | null = null;
   let hasNextPage = true;
   let pagesRead = 0;

@@ -1,16 +1,16 @@
-import type { PersonaKey } from '@/lib/personas';
-import { PERSONA_THEMES } from '@/lib/persona-theme';
+import type { TPersonaKey } from '@/lib/personas';
+import { PERSONA_THEMES } from '@/lib/styles/persona-theme';
 import {
   PERSONA_ICON_SIZE_CLASS,
   getPersonaIconTileClass,
-  type PersonaIconSize,
-} from '@/lib/ui-block-styles';
+  type TPersonaIconSize,
+} from '@/lib/styles/ui-block-styles';
 
 import { PERSONA_ICONS } from './persona-icons';
 
 type TPersonaIconProps = {
-  persona: PersonaKey;
-  size: PersonaIconSize;
+  persona: TPersonaKey;
+  size: TPersonaIconSize;
 };
 
 const PersonaIcon = ({ persona, size }: TPersonaIconProps) => {

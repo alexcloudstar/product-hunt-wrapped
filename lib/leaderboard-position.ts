@@ -1,13 +1,11 @@
-import { formatCount } from './format-count';
+import { formatCount, pluralize } from './format-count';
 
-export type LeaderboardPosition = {
+export type TLeaderboardPosition = {
   rank: number;
   total: number;
 };
 
-const SINGLE_MAKER_COUNT = 1;
-
-export function formatLeaderboardPosition({ rank, total }: LeaderboardPosition): string {
-  const noun = total === SINGLE_MAKER_COUNT ? 'maker' : 'makers';
+export function formatLeaderboardPosition({ rank, total }: TLeaderboardPosition): string {
+  const noun = pluralize(total, 'maker', 'makers');
   return `#${formatCount(rank)} of ${formatCount(total)} ${noun}`;
 }

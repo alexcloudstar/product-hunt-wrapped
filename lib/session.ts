@@ -1,25 +1,30 @@
+import 'server-only';
+
 import { EncryptJWT, errors, jwtDecrypt } from 'jose';
 import { cookies } from 'next/headers';
 
 import { getEnv } from '@/lib/env';
 
-export const SESSION_COOKIE = 'ph_session';
-export const OAUTH_COOKIE = 'ph_oauth';
-export const SESSION_MAX_AGE_SECONDS = 3600;
-export const OAUTH_MAX_AGE_SECONDS = 600;
+const SESSION_COOKIE = 'ph_session';
+const OAUTH_COOKIE = 'ph_oauth';
+const SECONDS_PER_DAY = 86_400;
+const SESSION_MAX_AGE_DAYS = 7;
+
+export const SESSION_MAX_AGE_SECONDS = SESSION_MAX_AGE_DAYS * SECONDS_PER_DAY;
+const OAUTH_MAX_AGE_SECONDS = 600;
 
 const SESSION_COOKIE_PATH = '/';
 const OAUTH_COOKIE_PATH = '/api/auth';
 const KEY_MANAGEMENT_ALGORITHM = 'dir';
 const CONTENT_ENCRYPTION_ALGORITHM = 'A256GCM';
 
-export type OAuthState = { state: string; codeVerifier: string };
+type TOAuthState = { state: string; codeVerifier: string };
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
 }
 
-function buildCookieOptions(path: string, maxAge: number) {
+export function buildCookieOptions(path: string, maxAge: number) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -31,7 +36,7 @@ function buildCookieOptions(path: string, maxAge: number) {
 
 export async function encryptPayload(
   payload: Record<string, string>,
-  maxAgeSeconds: number
+  maxAgeSeconds: number,
 ): Promise<string> {
   return new EncryptJWT(payload)
     .setProtectedHeader({
@@ -44,7 +49,7 @@ export async function encryptPayload(
 }
 
 export async function decryptPayload(
-  value: string | undefined
+  value: string | undefined,
 ): Promise<Record<string, unknown> | null> {
   if (value === undefined) {
     return null;
@@ -70,7 +75,7 @@ export async function createSession(accessToken: string): Promise<void> {
   store.set(
     SESSION_COOKIE,
     value,
-    buildCookieOptions(SESSION_COOKIE_PATH, SESSION_MAX_AGE_SECONDS)
+    buildCookieOptions(SESSION_COOKIE_PATH, SESSION_MAX_AGE_SECONDS),
   );
 }
 
@@ -88,26 +93,17 @@ export async function deleteSession(): Promise<void> {
   store.delete({ name: SESSION_COOKIE, path: SESSION_COOKIE_PATH });
 }
 
-export async function setOAuthState(value: OAuthState): Promise<void> {
+export async function setOAuthState(value: TOAuthState): Promise<void> {
   const store = await cookies();
   const encrypted = await encryptPayload(value, OAUTH_MAX_AGE_SECONDS);
-  store.set(
-    OAUTH_COOKIE,
-    encrypted,
-    buildCookieOptions(OAUTH_COOKIE_PATH, OAUTH_MAX_AGE_SECONDS)
-  );
+  store.set(OAUTH_COOKIE, encrypted, buildCookieOptions(OAUTH_COOKIE_PATH, OAUTH_MAX_AGE_SECONDS));
 }
 
-export function isMatchingState(
-  stored: OAuthState | null,
-  received: string | null
-): boolean {
+export function isMatchingState(stored: TOAuthState | null, received: string | null): boolean {
   return stored !== null && received !== null && stored.state === received;
 }
 
-export async function consumeOAuthState(
-  receivedState: string | null
-): Promise<OAuthState | null> {
+export async function consumeOAuthState(receivedState: string | null): Promise<TOAuthState | null> {
   const store = await cookies();
   const payload = await decryptPayload(store.get(OAUTH_COOKIE)?.value);
 

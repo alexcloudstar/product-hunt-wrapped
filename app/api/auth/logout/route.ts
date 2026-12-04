@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getEnv } from '@/lib/env';
-import { isSameOriginRequest } from '@/lib/oauth';
-import { deleteSession } from '@/lib/session';
+import { isSameOriginRequest, revokeAccessToken } from '@/lib/oauth';
+import { deleteSession, getSessionToken } from '@/lib/session';
 
 const HTTP_SEE_OTHER = 303;
 const HTTP_FORBIDDEN = 403;
@@ -19,6 +19,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   if (!isSameOrigin) {
     return new NextResponse(null, { status: HTTP_FORBIDDEN });
+  }
+
+  const token = await getSessionToken();
+  if (token !== null) {
+    await revokeAccessToken(token);
   }
 
   await deleteSession();

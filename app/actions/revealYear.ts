@@ -1,24 +1,18 @@
 'use server';
 
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { updateTag } from 'next/cache';
 
 import { db, wrap_snapshots } from '@/db';
-import { LEADERBOARD_TAG } from '@/lib/leaderboard';
-import type { GetUserDataError } from '@/lib/ph-response';
 import { isRevealableYear } from '@/lib/reveal';
-import { deleteSession, getSessionToken } from '@/lib/session';
-import { fetchViewerUsername } from '@/lib/viewer-username';
+import { writeLeaderboardAsViewer } from '@/lib/server/viewer';
+import type { TViewerWriteResult } from '@/lib/viewer-write';
 import { WRAP_YEAR } from '@/lib/year';
 
-export type RevealYearResult =
-  | { ok: true }
-  | { ok: false; error: GetUserDataError | 'invalid_year' | 'db_error' };
+type TRevealYearResult = TViewerWriteResult | { ok: false; error: 'invalid_year' };
 
-const markYearRevealed = async (
-  username: string,
-  year: number,
-): Promise<void> => {
+const REVEAL_FAILED_MESSAGE = 'Failed to reveal wrap year';
+
+const markYearRevealed = async (username: string, year: number): Promise<void> => {
   await db
     .update(wrap_snapshots)
     .set({ revealedAt: sql`now()` })
@@ -31,33 +25,12 @@ const markYearRevealed = async (
     );
 };
 
-export const revealYear = async (year: number): Promise<RevealYearResult> => {
+export const revealYear = async (year: number): Promise<TRevealYearResult> => {
   if (!isRevealableYear(year, WRAP_YEAR)) {
     return { ok: false, error: 'invalid_year' };
   }
-
-  const token = await getSessionToken();
-
-  if (token === null) {
-    return { ok: false, error: 'unauthenticated' };
-  }
-
-  const viewer = await fetchViewerUsername(token);
-
-  if (!viewer.ok) {
-    if (viewer.error === 'unauthenticated') {
-      await deleteSession();
-    }
-    return viewer;
-  }
-
-  try {
-    await markYearRevealed(viewer.username, year);
-  } catch (error) {
-    console.error('Failed to reveal wrap year', error);
-    return { ok: false, error: 'db_error' };
-  }
-
-  updateTag(LEADERBOARD_TAG);
-  return { ok: true };
+  return writeLeaderboardAsViewer(
+    username => markYearRevealed(username, year),
+    REVEAL_FAILED_MESSAGE,
+  );
 };

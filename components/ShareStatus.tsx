@@ -1,8 +1,8 @@
-import type { ShareMessage } from '@/lib/share-message';
+import type { TShareMessage } from '@/lib/share-message';
 import { cn } from '@/lib/utils';
 
 type TShareStatusProps = {
-  message: ShareMessage;
+  message: TShareMessage;
   className?: string;
 };
 
@@ -10,9 +10,9 @@ const ShareStatus = ({ message, className }: TShareStatusProps) => (
   <p
     role='status'
     className={cn(
-      'text-center text-label font-bold text-persona-ink/70',
+      'text-center text-label font-bold text-persona-muted',
       message.text === null && 'sr-only',
-      className
+      className,
     )}
   >
     <span key={message.id}>{message.text}</span>

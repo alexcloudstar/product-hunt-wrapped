@@ -1,6 +1,6 @@
 import { DEFAULT_LEADERBOARD_SORT, buildLeaderboardHref } from './leaderboard-links';
 
-export type FinalCardNav = {
+type TFinalCardNav = {
   profileLabel: string;
   leaderboardLabel: string;
   leaderboardHref: string;
@@ -9,7 +9,7 @@ export type FinalCardNav = {
 const PROFILE_LABEL = 'My profile';
 const LEADERBOARD_LABEL_SUFFIX = 'leaderboard';
 
-export function getFinalCardNav(year: number): FinalCardNav {
+export function getFinalCardNav(year: number): TFinalCardNav {
   return {
     profileLabel: PROFILE_LABEL,
     leaderboardLabel: `${year} ${LEADERBOARD_LABEL_SUFFIX}`,

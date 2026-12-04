@@ -1,18 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  getLaunchListToggleLabel,
-  getLaunchMetaLabel,
-  getLaunchRows,
-} from './launch-list';
-import { getYearStats, type Launch } from './year-stats';
+import { buildLaunch } from '@/test-support/test-fixtures';
+
+import { getLaunchListToggleLabel, getLaunchMetaLabel, getLaunchRows } from './launch-list';
+import { getYearStats } from './year-stats';
 
 describe('getLaunchMetaLabel', () => {
   it('reads upvotes and comments as one line', () => {
     assert.equal(
       getLaunchMetaLabel({ upvotes: 1234, comments: 56 }),
-      '1,234 upvotes · 56 comments'
+      '1,234 upvotes · 56 comments',
     );
   });
 
@@ -26,26 +24,6 @@ describe('getLaunchMetaLabel', () => {
 });
 
 const YEAR = 2025;
-
-function buildLaunch(overrides: Partial<Launch>): Launch {
-  return {
-    id: 'launch',
-    name: 'Launch',
-    tagline: 'tagline',
-    slug: 'launch',
-    url: 'https://www.producthunt.com/products/launch',
-    featuredAt: '2025-06-15T12:00:00Z',
-    scheduledAt: null,
-    createdAt: '2025-06-14T12:00:00Z',
-    votesCount: 0,
-    commentsCount: 0,
-    dailyRank: null,
-    weeklyRank: null,
-    monthlyRank: null,
-    yearlyRank: null,
-    ...overrides,
-  };
-}
 
 const launches = [
   buildLaunch({ id: 'a', name: 'Alpha', votesCount: 1200, commentsCount: 30, dailyRank: 3 }),
@@ -87,8 +65,8 @@ describe('getLaunchRows', () => {
     const rows = getLaunchRows(getYearStats(launches, YEAR).launches);
 
     assert.deepEqual(
-      rows.map((row) => row.id),
-      ['c', 'a', 'b']
+      rows.map(row => row.id),
+      ['c', 'a', 'b'],
     );
   });
 
@@ -103,11 +81,11 @@ describe('getLaunchRows', () => {
     assert.equal(rows.length, stats.launchCount);
     assert.equal(
       rows.reduce((total, row) => total + row.upvotes, 0),
-      stats.upvotesReceived
+      stats.upvotesReceived,
     );
     assert.equal(
       rows.reduce((total, row) => total + row.comments, 0),
-      stats.comments
+      stats.comments,
     );
   });
 });

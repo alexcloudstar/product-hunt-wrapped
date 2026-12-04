@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  getCanonicalComparePath,
   getCompareDescription,
   getCompareHeading,
   getComparePath,
@@ -19,11 +20,12 @@ import {
   resolveCompareState,
   selectCompareYear,
 } from './compare';
-import type { Persona } from './personas';
-import type { PublicMaker, PublicProfileResult } from './public-profile';
-import type { YearSummary } from './year-summary';
+import type { TPersona } from './personas';
+import type { TPublicMaker, TPublicProfileResult } from './public-profile';
+import { SITE_SHARE_DESCRIPTION } from './site-metadata';
+import type { TYearSummary } from './year-summary';
 
-const makeSummary = (overrides: Partial<YearSummary> = {}): YearSummary => ({
+const makeSummary = (overrides: Partial<TYearSummary> = {}): TYearSummary => ({
   year: 2026,
   launches: 2,
   upvotes: 300,
@@ -35,16 +37,16 @@ const makeSummary = (overrides: Partial<YearSummary> = {}): YearSummary => ({
   ...overrides,
 });
 
-const makeMaker = (username: string, years: number[]): PublicMaker => ({
+const makeMaker = (username: string, years: number[]): TPublicMaker => ({
   username,
   name: null,
   headline: null,
   avatarUrl: null,
-  years: years.map((year) => makeSummary({ year })),
+  years: years.map(year => makeSummary({ year })),
 });
 
-const found = (maker: PublicMaker): PublicProfileResult => ({ status: 'found', maker });
-const NOT_FOUND: PublicProfileResult = { status: 'not_found' };
+const found = (maker: TPublicMaker): TPublicProfileResult => ({ status: 'found', maker });
+const NOT_FOUND: TPublicProfileResult = { status: 'not_found' };
 const USERNAMES = { left: 'alice', right: 'bob' };
 
 describe('resolveCompareParams', () => {
@@ -94,7 +96,12 @@ describe('getStatWinner', () => {
 describe('getCompareRows', () => {
   it('formats the four stats and marks each winner', () => {
     const left = makeSummary({ launches: 3, upvotes: 1200, bestDailyRank: 2, numberOneCount: 1 });
-    const right = makeSummary({ launches: 3, upvotes: 900, bestDailyRank: null, numberOneCount: 2 });
+    const right = makeSummary({
+      launches: 3,
+      upvotes: 900,
+      bestDailyRank: null,
+      numberOneCount: 2,
+    });
 
     assert.deepEqual(getCompareRows(left, right), [
       { label: 'Launches', values: { left: '3', right: '3' }, winner: null },
@@ -107,8 +114,8 @@ describe('getCompareRows', () => {
 
 describe('getSharedYears', () => {
   it('returns the years both makers have, newest first', () => {
-    const left = [2024, 2026, 2025].map((year) => makeSummary({ year }));
-    const right = [2023, 2024, 2026].map((year) => makeSummary({ year }));
+    const left = [2024, 2026, 2025].map(year => makeSummary({ year }));
+    const right = [2023, 2024, 2026].map(year => makeSummary({ year }));
     assert.deepEqual(getSharedYears(left, right), [2026, 2024]);
   });
 
@@ -156,24 +163,22 @@ describe('resolveCompareState', () => {
   it('reports when both are public but share no year', () => {
     const alice = makeMaker('alice', [2025]);
     const bob = makeMaker('bob', [2026]);
-    assert.deepEqual(
-      resolveCompareState(USERNAMES, { left: found(alice), right: found(bob) }),
-      { status: 'no_shared_year', usernames: USERNAMES, makers: { left: alice, right: bob } },
-    );
+    assert.deepEqual(resolveCompareState(USERNAMES, { left: found(alice), right: found(bob) }), {
+      status: 'no_shared_year',
+      usernames: USERNAMES,
+      makers: { left: alice, right: bob },
+    });
   });
 
   it('is ready with the shared years when both are public', () => {
     const alice = makeMaker('Alice', [2026, 2025, 2024]);
     const bob = makeMaker('bob', [2026, 2024]);
-    assert.deepEqual(
-      resolveCompareState(USERNAMES, { left: found(alice), right: found(bob) }),
-      {
-        status: 'ready',
-        usernames: { left: 'Alice', right: 'bob' },
-        makers: { left: alice, right: bob },
-        sharedYears: [2026, 2024],
-      },
-    );
+    assert.deepEqual(resolveCompareState(USERNAMES, { left: found(alice), right: found(bob) }), {
+      status: 'ready',
+      usernames: { left: 'Alice', right: 'bob' },
+      makers: { left: alice, right: bob },
+      sharedYears: [2026, 2024],
+    });
   });
 });
 
@@ -210,7 +215,7 @@ describe('getFriendCompareTarget', () => {
 });
 
 describe('compare copy', () => {
-  const personas: Record<'left' | 'right', Persona> = {
+  const personas: Record<'left' | 'right', TPersona> = {
     left: { key: 'SERIAL', name: 'The Serial Shipper', desc: 'Ships a lot.' },
     right: { key: 'CHAMPION', name: 'The Champion', desc: 'Won a day.' },
   };
@@ -218,6 +223,15 @@ describe('compare copy', () => {
   it('builds the paths', () => {
     assert.equal(getComparePath('alice', 'bob'), '/compare/alice/bob');
     assert.equal(getCompareYearPath('alice', 'bob', 2025), '/compare/alice/bob?year=2025');
+  });
+
+  it('builds one canonical path for both orders of the same pair', () => {
+    assert.equal(getCanonicalComparePath({ left: 'bob', right: 'alice' }), '/compare/alice/bob');
+    assert.equal(getCanonicalComparePath(USERNAMES), '/compare/alice/bob');
+  });
+
+  it('orders the canonical pair without regard to case', () => {
+    assert.equal(getCanonicalComparePath({ left: 'bob', right: 'Alice' }), '/compare/Alice/bob');
   });
 
   it('builds the title, heading and description', () => {
@@ -230,10 +244,31 @@ describe('compare copy', () => {
   });
 
   it('keeps a not-ready pair out of search results but follows its links', () => {
-    assert.deepEqual(getNotReadyMetadata(USERNAMES), {
-      title: '@alice vs @bob',
-      robots: { index: false, follow: true },
+    const metadata = getNotReadyMetadata(USERNAMES);
+    assert.equal(metadata.title, '@alice vs @bob');
+    assert.deepEqual(metadata.robots, { index: false, follow: true });
+  });
+
+  it('shares a not-ready pair under its own title and url instead of the home page', () => {
+    const { openGraph, twitter } = getNotReadyMetadata(USERNAMES);
+    assert.deepEqual(openGraph, {
+      siteName: 'PH Wrapped',
+      locale: 'en_US',
+      type: 'website',
+      title: '@alice vs @bob | PH Wrapped',
+      description: SITE_SHARE_DESCRIPTION,
+      url: '/compare/alice/bob',
     });
+    assert.deepEqual(twitter, {
+      card: 'summary_large_image',
+      creator: '@alexcloudstar',
+      title: '@alice vs @bob | PH Wrapped',
+      description: SITE_SHARE_DESCRIPTION,
+    });
+  });
+
+  it('gives a not-ready pair no canonical so it stays a plain noindex page', () => {
+    assert.equal('alternates' in getNotReadyMetadata(USERNAMES), false);
   });
 
   it('explains who still has to wrap or go public', () => {

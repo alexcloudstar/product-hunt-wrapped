@@ -12,7 +12,10 @@ import {
 const LAUNCH_IDS = ['1', '2'];
 const ALL_NULL_THUMBNAILS = { '1': null, '2': null };
 const GOOD_BODY = {
-  data: { p0: { thumbnail: { url: 'https://ph-files.imgix.net/a.png' } }, p1: { thumbnail: { url: 'b' } } },
+  data: {
+    p0: { thumbnail: { url: 'https://ph-files.imgix.net/a.png' } },
+    p1: { thumbnail: { url: 'b' } },
+  },
 };
 
 describe('buildThumbnailsQuery', () => {
@@ -53,7 +56,11 @@ describe('readThumbnailUrls', () => {
 
   it('gives null for a malformed thumbnail', () => {
     const body = {
-      data: { p0: { thumbnail: { url: 5 } }, p1: { thumbnail: null }, p2: { thumbnail: { url: '' } } },
+      data: {
+        p0: { thumbnail: { url: 5 } },
+        p1: { thumbnail: null },
+        p2: { thumbnail: { url: '' } },
+      },
     };
     assert.deepEqual(readThumbnailUrls(['1', '2', '3'], body), { '1': null, '2': null, '3': null });
   });
@@ -104,6 +111,14 @@ describe('classifyThumbnailResponse', () => {
     const body = { data: { p0: { thumbnail: { url: 'a' } }, p1: null } };
     assert.deepEqual(classifyThumbnailResponse(LAUNCH_IDS, 200, body), {
       thumbnails: { '1': 'a', '2': null },
+      isFetchOk: true,
+    });
+  });
+
+  it('succeeds on a 200 whose post has a null thumbnail and gives that id null', () => {
+    const body = { data: { p0: { thumbnail: null }, p1: { thumbnail: { url: 'b' } } } };
+    assert.deepEqual(classifyThumbnailResponse(LAUNCH_IDS, 200, body), {
+      thumbnails: { '1': null, '2': 'b' },
       isFetchOk: true,
     });
   });

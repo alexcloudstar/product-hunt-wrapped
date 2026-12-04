@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useId, useState, type ChangeEvent, type FormEvent } from 'react';
 
-import { getFriendCompareTarget, type FriendCompareTarget } from '@/lib/compare';
-import { ERROR_TEXT_CLASS } from '@/lib/profile-styles';
-import { MAIN_ACTION_WIDTH_CLASS } from '@/lib/profile-ui';
-import { FOCUS_RING_CLASS, getButtonClass } from '@/lib/ui-styles';
+import { getFriendCompareTarget, type TFriendCompareTarget } from '@/lib/compare';
+import { ERROR_TEXT_CLASS } from '@/lib/styles/profile-styles';
+import { MAIN_ACTION_WIDTH_CLASS } from '@/lib/styles/profile-ui';
+import { FOCUS_RING_CLASS, getButtonClass } from '@/lib/styles/ui-styles';
 import { cn } from '@/lib/utils';
 
 type TCompareWithFriendProps = {
@@ -14,19 +14,19 @@ type TCompareWithFriendProps = {
   className?: string;
 };
 
-type RejectedStatus = Exclude<FriendCompareTarget['status'], 'ready'>;
+type TRejectedStatus = Exclude<TFriendCompareTarget['status'], 'ready'>;
 
 const OPEN_LABEL = 'Compare with a friend';
 const INPUT_LABEL = "Friend's Product Hunt username";
 const INPUT_PLACEHOLDER = '@friend';
 const SUBMIT_LABEL = 'Go';
-const ERROR_MESSAGES: Record<RejectedStatus, string> = {
+const ERROR_MESSAGES: Record<TRejectedStatus, string> = {
   invalid: 'Enter a valid Product Hunt username.',
   self: 'Pick someone other than yourself.',
 };
 const INPUT_CLASS = cn(
   'h-10 min-w-0 flex-1 rounded-xl border border-persona-ink/15 bg-white px-3 text-control font-bold text-persona-ink placeholder:text-persona-ink/50 lg:h-9',
-  FOCUS_RING_CLASS
+  FOCUS_RING_CLASS,
 );
 
 const CompareWithFriend = ({ username, className }: TCompareWithFriendProps) => {
@@ -59,7 +59,7 @@ const CompareWithFriend = ({ username, className }: TCompareWithFriendProps) => 
         type='button'
         aria-expanded={isOpen}
         aria-controls={formId}
-        onClick={() => setIsOpen(open => !open)}
+        onClick={() => setIsOpen(wasOpen => !wasOpen)}
         className={cn(getButtonClass('secondary'), MAIN_ACTION_WIDTH_CLASS, 'lg:self-start')}
       >
         {OPEN_LABEL}

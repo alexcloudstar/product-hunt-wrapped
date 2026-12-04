@@ -5,8 +5,6 @@ const THEME_FONT_SIZES = [
   'stat',
   'rank',
   'display',
-  'card-stat',
-  'card-stat-long',
   'hero',
   'fine',
   'micro',

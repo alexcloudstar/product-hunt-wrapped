@@ -1,27 +1,30 @@
-import { BRAND_SCOPE_PROPS, getPersonaDataProps } from './persona-theme';
-import type { Persona, PersonaKey } from './personas';
+import { BRAND_SCOPE_PROPS, getPersonaDataProps } from '@/lib/styles/persona-theme';
 
-type YearPersonaInput = {
-  persona: Persona | null;
+import type { TPersona, TPersonaKey } from './personas';
+
+type TYearPersonaInput = {
+  persona: TPersona | null;
   isTeased: boolean;
 };
 
-type SelectableYear = YearPersonaInput & { summary: { year: number } };
+type TSelectableYear = TYearPersonaInput & { summary: { year: number } };
 
-type YearCardScopeProps = { 'data-persona'?: PersonaKey | typeof BRAND_SCOPE_PROPS['data-persona'] };
+type TYearCardScopeProps = {
+  'data-persona'?: TPersonaKey | (typeof BRAND_SCOPE_PROPS)['data-persona'];
+};
 
-export const getYearCardPersona = ({ persona, isTeased }: YearPersonaInput): PersonaKey | null =>
+export const getYearCardPersona = ({ persona, isTeased }: TYearPersonaInput): TPersonaKey | null =>
   isTeased || persona === null ? null : persona.key;
 
-export const getYearCardScopeProps = (model: YearPersonaInput): YearCardScopeProps => {
+export const getYearCardScopeProps = (model: TYearPersonaInput): TYearCardScopeProps => {
   const personaKey = getYearCardPersona(model);
   return personaKey === null ? BRAND_SCOPE_PROPS : getPersonaDataProps(personaKey);
 };
 
 export const getSelectedYearPersona = (
-  models: SelectableYear[],
+  models: TSelectableYear[],
   selectedYear: number,
-): PersonaKey | null => {
-  const selectedModel = models.find((model) => model.summary.year === selectedYear) ?? models[0];
+): TPersonaKey | null => {
+  const selectedModel = models.find(model => model.summary.year === selectedYear) ?? models[0];
   return selectedModel === undefined ? null : getYearCardPersona(selectedModel);
 };

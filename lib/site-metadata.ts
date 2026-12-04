@@ -3,26 +3,27 @@ import type { Metadata } from 'next';
 import { SITE_ROOT_PATH } from './site-url';
 import { WRAP_YEAR } from './year';
 
-type OpenGraphMetadata = NonNullable<Metadata['openGraph']>;
-type TwitterMetadata = NonNullable<Metadata['twitter']>;
+type TOpenGraphMetadata = NonNullable<Metadata['openGraph']>;
+type TTwitterMetadata = NonNullable<Metadata['twitter']>;
 
-type PageMetadataInput = {
+type TPageMetadataInput = {
   title: string;
   description: string;
   url: string;
 };
 
-type PageMetadata = {
+type TPageMetadata = {
   title: string;
   description: string;
   alternates: { canonical: string };
-  openGraph: OpenGraphMetadata;
-  twitter: TwitterMetadata;
+  openGraph: TOpenGraphMetadata;
+  twitter: TTwitterMetadata;
 };
 
 const SITE_NAME = 'PH Wrapped';
 const SITE_LOCALE = 'en_US';
 const SITE_CREATOR = '@alexcloudstar';
+const SITE_AUTHOR = 'Alex Cloudstar';
 const LARGE_IMAGE_CARD = 'summary_large_image';
 const TITLE_PLACEHOLDER = '%s';
 const SITE_OG_IMAGE_ROUTE = '/opengraph-image';
@@ -52,6 +53,10 @@ export const SITE_IMAGE_SIZE = { width: 1200, height: 630 };
 export const SITE_IMAGE_TAGLINE = 'Your maker year, ranked.';
 export const SITE_IMAGE_ALT = `${SITE_TITLE}. ${SITE_IMAGE_TAGLINE}`;
 
+export const NOT_FOUND_TITLE = 'Page not found';
+
+export const NOT_FOUND_METADATA = { title: NOT_FOUND_TITLE } satisfies Metadata;
+
 export const HOME_PAGE_METADATA = {
   alternates: { canonical: SITE_ROOT_PATH },
 } satisfies Metadata;
@@ -63,24 +68,43 @@ export const SITE_OPEN_GRAPH_BASE = {
   siteName: SITE_NAME,
   locale: SITE_LOCALE,
   type: 'website',
-} satisfies OpenGraphMetadata;
+} satisfies TOpenGraphMetadata;
 
 export const SITE_OPEN_GRAPH = {
   ...SITE_OPEN_GRAPH_BASE,
   images: [{ url: SITE_OG_IMAGE_ROUTE, ...SITE_IMAGE_SIZE, alt: SITE_IMAGE_ALT }],
-} satisfies OpenGraphMetadata;
+} satisfies TOpenGraphMetadata;
 
 export const SITE_TWITTER_BASE = {
   card: LARGE_IMAGE_CARD,
   creator: SITE_CREATOR,
-} satisfies TwitterMetadata;
+} satisfies TTwitterMetadata;
 
 export const SITE_TWITTER = {
   ...SITE_TWITTER_BASE,
   images: [{ url: SITE_TWITTER_IMAGE_ROUTE, ...SITE_IMAGE_SIZE, alt: SITE_IMAGE_ALT }],
-} satisfies TwitterMetadata;
+} satisfies TTwitterMetadata;
 
-export const getPageMetadata = ({ title, description, url }: PageMetadataInput): PageMetadata => {
+export const getRootLayoutMetadata = (siteUrl: URL): Metadata => ({
+  metadataBase: siteUrl,
+  title: SITE_ROOT_TITLE,
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  authors: [{ name: SITE_AUTHOR }],
+  openGraph: {
+    ...SITE_OPEN_GRAPH_BASE,
+    title: SITE_TITLE,
+    description: SITE_SHARE_DESCRIPTION,
+    url: SITE_ROOT_PATH,
+  },
+  twitter: {
+    ...SITE_TWITTER_BASE,
+    title: SITE_TITLE,
+    description: SITE_SHARE_DESCRIPTION,
+  },
+});
+
+export const getPageMetadata = ({ title, description, url }: TPageMetadataInput): TPageMetadata => {
   const brandedTitle = getBrandedTitle(title);
   return {
     title,
@@ -95,7 +119,7 @@ export const getPageMetadataWithOwnImages = ({
   title,
   description,
   url,
-}: PageMetadataInput): PageMetadata => {
+}: TPageMetadataInput): TPageMetadata => {
   const brandedTitle = getBrandedTitle(title);
   return {
     title,

@@ -1,27 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { buildLaunch } from '@/test-support/test-fixtures';
+
 import { getNicheCopy, getTopTopic, LAUNCH_TOPIC_LIMIT } from './launch-topics';
 import { WRAP_QUERY } from './ph-query';
-import type { Launch } from './year-stats';
+import type { TLaunch } from './year-stats';
 
-const makeLaunch = (id: string, topicNames?: string[]): Launch => ({
-  id,
-  name: `Launch ${id}`,
-  tagline: 'A product',
-  slug: id,
-  url: `https://example.com/${id}`,
-  featuredAt: '2025-06-15T12:00:00Z',
-  scheduledAt: null,
-  createdAt: '2025-06-01T12:00:00Z',
-  votesCount: 10,
-  commentsCount: 2,
-  dailyRank: null,
-  weeklyRank: null,
-  monthlyRank: null,
-  yearlyRank: null,
-  ...(topicNames && { topics: { nodes: topicNames.map((name) => ({ name })) } }),
-});
+const makeLaunch = (id: string, topicNames?: string[]): TLaunch =>
+  buildLaunch({
+    id,
+    name: `Launch ${id}`,
+    slug: id,
+    ...(topicNames && { topics: { nodes: topicNames.map(name => ({ name })) } }),
+  });
 
 test('getTopTopic is null without topics', () => {
   assert.equal(getTopTopic([]), null);
@@ -74,6 +66,9 @@ test('getNicheCopy names the topic and how many launches carried it', () => {
 test('the wrap query asks for a few topics on launches only', () => {
   assert.ok(WRAP_QUERY.includes(`topics(first: ${LAUNCH_TOPIC_LIMIT})`));
   assert.equal(WRAP_QUERY.split('topics(').length, 2);
-  const votedPosts = WRAP_QUERY.slice(WRAP_QUERY.indexOf('votedPosts'), WRAP_QUERY.indexOf('submittedPosts'));
+  const votedPosts = WRAP_QUERY.slice(
+    WRAP_QUERY.indexOf('votedPosts'),
+    WRAP_QUERY.indexOf('submittedPosts'),
+  );
   assert.ok(!votedPosts.includes('topics'));
 });

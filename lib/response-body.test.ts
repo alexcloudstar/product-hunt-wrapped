@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { releaseResponseBody } from './response-body';
 
 const makeTrackedResponse = () => {
@@ -25,7 +26,7 @@ test('releaseResponseBody resolves for a response without a body', async () => {
   await assert.doesNotReject(releaseResponseBody(new Response(null)));
 });
 
-test('releaseResponseBody logs and resolves when the body cannot be cancelled', async (t) => {
+test('releaseResponseBody logs and resolves when the body cannot be cancelled', async t => {
   const logError = t.mock.method(console, 'error', () => {});
   const { response } = makeTrackedResponse();
   response.body?.getReader();

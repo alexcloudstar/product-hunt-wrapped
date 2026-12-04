@@ -2,7 +2,7 @@ import { WRAP_YEAR } from './year';
 
 export const ROADMAP_PATH = '/roadmap';
 
-export type RoadmapSuggestion = {
+export type TRoadmapSuggestion = {
   id: string;
   title: string;
   code: string;

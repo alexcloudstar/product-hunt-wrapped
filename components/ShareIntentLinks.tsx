@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { SHARE_CHIP_CLASS, SHARE_CHIP_ROW_CLASS } from '@/lib/final-card-styles';
+import { SHARE_CHIP_CLASS, SHARE_CHIP_ROW_CLASS } from '@/lib/styles/final-card-styles';
 import { SHARE_NETWORKS, getIntentUrl } from '@/lib/share-intents';
 import { cn } from '@/lib/utils';
 
@@ -17,12 +17,8 @@ const SHARE_GROUP_LABEL = 'Share on social networks';
 const NEW_TAB_LABEL_SUFFIX = '(opens in a new tab)';
 
 const ShareIntentLinks = ({ text, url, children, className }: TShareIntentLinksProps) => (
-  <div
-    role='group'
-    aria-label={SHARE_GROUP_LABEL}
-    className={cn(SHARE_CHIP_ROW_CLASS, className)}
-  >
-    {SHARE_NETWORKS.map((network) => (
+  <div role='group' aria-label={SHARE_GROUP_LABEL} className={cn(SHARE_CHIP_ROW_CLASS, className)}>
+    {SHARE_NETWORKS.map(network => (
       <a
         key={network.id}
         href={getIntentUrl(network.id, { text, url })}

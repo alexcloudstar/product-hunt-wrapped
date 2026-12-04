@@ -1,20 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+
 import {
   buildPublicProfile,
   isPublicSnapshotVisible,
   normalizeUsername,
   toYearSummary,
-  type PublicSnapshotRow,
+  type TPublicSnapshotRow,
 } from './public-profile';
 
 const USERNAME = 'alex';
 const CURRENT_YEAR = 2026;
 const CONSENT_DATE = new Date('2026-11-01T00:00:00Z');
 const REVEAL_DATE = new Date('2026-12-01T00:00:00Z');
-const consentedMaker = { optedOut: false, publicConsentAt: CONSENT_DATE };
+const UNEXPECTED_DECODE_FAILURE = 'unexpected decode failure';
+const consentedMaker = { hasOptedOut: false, publicConsentAt: CONSENT_DATE };
 
-const makeRow = (overrides: Partial<PublicSnapshotRow> = {}): PublicSnapshotRow => ({
+const makeRow = (overrides: Partial<TPublicSnapshotRow> = {}): TPublicSnapshotRow => ({
   year: 2025,
   launches: 3,
   votesReceived: 420,
@@ -43,7 +45,7 @@ test('no maker is not found', () => {
 test('opted-out maker is not found', () => {
   const result = buildPublicProfile({
     username: USERNAME,
-    maker: { optedOut: true, publicConsentAt: CONSENT_DATE },
+    maker: { hasOptedOut: true, publicConsentAt: CONSENT_DATE },
     rows: [makeRow()],
     currentYear: CURRENT_YEAR,
   });
@@ -53,7 +55,7 @@ test('opted-out maker is not found', () => {
 test('maker without public consent is not found', () => {
   const result = buildPublicProfile({
     username: USERNAME,
-    maker: { optedOut: false, publicConsentAt: null },
+    maker: { hasOptedOut: false, publicConsentAt: null },
     rows: [makeRow()],
     currentYear: CURRENT_YEAR,
   });
@@ -70,8 +72,8 @@ test('unrevealed current year is hidden and past years stay', () => {
   assert.equal(result.status, 'found');
   if (result.status !== 'found') return;
   assert.deepEqual(
-    result.maker.years.map((summary) => summary.year),
-    [2025]
+    result.maker.years.map(summary => summary.year),
+    [2025],
   );
 });
 
@@ -85,8 +87,8 @@ test('revealed current year is shown newest first', () => {
   assert.equal(result.status, 'found');
   if (result.status !== 'found') return;
   assert.deepEqual(
-    result.maker.years.map((summary) => summary.year),
-    [2026, 2025]
+    result.maker.years.map(summary => summary.year),
+    [2026, 2025],
   );
 });
 
@@ -151,8 +153,8 @@ test('identity comes from the newest visible row, not a hidden one', () => {
   assert.equal(result.maker.headline, 'New');
   assert.equal(result.maker.avatarUrl, 'new.png');
   assert.deepEqual(
-    result.maker.years.map((summary) => summary.year),
-    [2025, 2024]
+    result.maker.years.map(summary => summary.year),
+    [2025, 2024],
   );
 });
 
@@ -215,6 +217,13 @@ test('normalizeUsername rejects malformed percent encoding', () => {
   assert.equal(normalizeUsername('%'), null);
 });
 
+test('normalizeUsername rethrows a decode failure that is not a URIError', t => {
+  t.mock.method(globalThis, 'decodeURIComponent', () => {
+    throw new TypeError(UNEXPECTED_DECODE_FAILURE);
+  });
+  assert.throws(() => normalizeUsername(USERNAME), { message: UNEXPECTED_DECODE_FAILURE });
+});
+
 test('normalizeUsername rejects names over 255 characters', () => {
   assert.equal(normalizeUsername('a'.repeat(255)), 'a'.repeat(255));
   assert.equal(normalizeUsername('a'.repeat(256)), null);
@@ -234,14 +243,14 @@ test('isPublicSnapshotVisible shows a consented past year without a reveal', () 
 test('isPublicSnapshotVisible hides an opted-out maker', () => {
   assert.equal(
     isPublicSnapshotVisible({ ...visibleSnapshot, isMakerOptedOut: true }, CURRENT_YEAR),
-    false
+    false,
   );
 });
 
 test('isPublicSnapshotVisible hides a maker without consent', () => {
   assert.equal(
     isPublicSnapshotVisible({ ...visibleSnapshot, hasPublicConsent: false }, CURRENT_YEAR),
-    false
+    false,
   );
 });
 
@@ -250,7 +259,7 @@ test('isPublicSnapshotVisible needs a reveal for the current year', () => {
   assert.equal(isPublicSnapshotVisible(currentYearSnapshot, CURRENT_YEAR), false);
   assert.equal(
     isPublicSnapshotVisible({ ...currentYearSnapshot, isRevealed: true }, CURRENT_YEAR),
-    true
+    true,
   );
 });
 
@@ -266,7 +275,7 @@ test('toYearSummary maps snapshot stats and the given thumbnail', () => {
         bestDailyRank: null,
         bestYearlyRank: 700,
       },
-      null
+      null,
     ),
     {
       year: 2024,
@@ -277,6 +286,6 @@ test('toYearSummary maps snapshot stats and the given thumbnail', () => {
       bestDailyRank: null,
       bestYearlyRank: 700,
       bestLaunchThumbnailUrl: null,
-    }
+    },
   );
 });

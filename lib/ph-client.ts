@@ -1,21 +1,20 @@
-import type { GetUserDataError } from './ph-response';
+import type { TGetUserDataError } from './ph-response';
 
 export const PH_GRAPHQL_URL = 'https://api.producthunt.com/v2/api/graphql';
 
-type PhGraphqlPayload = {
+type TPhGraphqlPayload = {
   query: string;
   variables?: Record<string, unknown>;
 };
 
-export type PhGraphqlResult =
-  | { ok: true; status: number; body: unknown }
-  | { ok: false; error: GetUserDataError };
+type TPhGraphqlResult =
+  { ok: true; status: number; body: unknown } | { ok: false; error: TGetUserDataError };
 
 export const postPhGraphql = async (
   token: string,
-  payload: PhGraphqlPayload,
+  payload: TPhGraphqlPayload,
   fetchImpl: typeof fetch = fetch,
-): Promise<PhGraphqlResult> => {
+): Promise<TPhGraphqlResult> => {
   let response: Response;
   try {
     response = await fetchImpl(PH_GRAPHQL_URL, {

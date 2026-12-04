@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
 
-import {
-  SLIDE_GAP_CLASS,
-  SLIDE_KICKER_CLASS,
-  SLIDE_SPACER_CLASS,
-} from '@/lib/story-styles';
-import { getPersonaIconTileClass } from '@/lib/ui-block-styles';
+import { SLIDE_GAP_CLASS, SLIDE_KICKER_CLASS, SLIDE_SPACER_CLASS } from '@/lib/styles/story-styles';
+import { getPersonaIconTileClass } from '@/lib/styles/ui-block-styles';
 import { cn } from '@/lib/utils';
 
 type TBigStatProps = {
@@ -25,7 +21,7 @@ const BigStat = ({ label, val, sub, icon, children }: TBigStatProps) => (
     <div
       className={cn(
         'text-stat font-extrabold leading-none tracking-tighter tabular-nums',
-        SLIDE_GAP_CLASS
+        SLIDE_GAP_CLASS,
       )}
     >
       {val}

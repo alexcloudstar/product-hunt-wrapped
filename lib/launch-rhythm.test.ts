@@ -1,27 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { buildLaunchOn } from '@/test-support/test-fixtures';
+
 import { getLaunchRhythm, getLaunchRhythmCopy } from './launch-rhythm';
-import type { Launch } from './year-stats';
+import type { TLaunch } from './year-stats';
 
-const makeLaunch = (featuredAt: string): Launch => ({
-  id: featuredAt,
-  name: 'Launch',
-  tagline: 'A product',
-  slug: 'launch',
-  url: 'https://example.com/launch',
-  featuredAt,
-  scheduledAt: null,
-  createdAt: featuredAt,
-  votesCount: 10,
-  commentsCount: 2,
-  dailyRank: null,
-  weeklyRank: null,
-  monthlyRank: null,
-  yearlyRank: null,
-});
-
-const launchesOn = (...dates: string[]): Launch[] => dates.map(makeLaunch);
+const launchesOn = (...dates: string[]): TLaunch[] => dates.map(date => buildLaunchOn(date));
 
 test('getLaunchRhythm needs at least two launches', () => {
   assert.equal(getLaunchRhythm([]), null);

@@ -2,22 +2,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  getFocusInsideStoryAfterBlur,
+  isFocusInsideStoryAfterBlur,
   isOutsideStory,
   shouldRestoreStoryFocus,
 } from './story-focus';
 
 test('focus stays inside when it moves to another story control', () => {
-  assert.equal(getFocusInsideStoryAfterBlur({ wasInside: true, movedInside: true }), true);
+  assert.equal(isFocusInsideStoryAfterBlur({ wasInside: true, hasMovedInside: true }), true);
 });
 
 test('focus is outside once it moves to something outside the story', () => {
-  assert.equal(getFocusInsideStoryAfterBlur({ wasInside: true, movedInside: false }), false);
+  assert.equal(isFocusInsideStoryAfterBlur({ wasInside: true, hasMovedInside: false }), false);
 });
 
 test('a blur with no target keeps the previous answer', () => {
-  assert.equal(getFocusInsideStoryAfterBlur({ wasInside: true, movedInside: null }), true);
-  assert.equal(getFocusInsideStoryAfterBlur({ wasInside: false, movedInside: null }), false);
+  assert.equal(isFocusInsideStoryAfterBlur({ wasInside: true, hasMovedInside: null }), true);
+  assert.equal(isFocusInsideStoryAfterBlur({ wasInside: false, hasMovedInside: null }), false);
 });
 
 test('focus is restored only when it was inside the story before', () => {

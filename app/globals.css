@@ -2,27 +2,23 @@
 @import './persona-theme.css';
 
 @theme inline {
-  --font-sans: var(--font-sora), system-ui, -apple-system, BlinkMacSystemFont,
-    sans-serif;
+  --font-sans: var(--font-sora), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --color-persona: var(--persona);
   --color-persona-ink: var(--persona-ink);
+  --color-persona-muted: color-mix(in oklab, var(--persona-ink) 70%, transparent);
   --color-persona-tint: var(--persona-tint);
   --color-persona-on: var(--persona-on);
 }
 
 @theme {
-  --color-ph: #FF6154;
-  --color-ph-ink: #2A1210;
+  --color-ph: #ff6154;
+  --color-ph-ink: #2a1210;
   --text-stat: clamp(3.5rem, min(22vw, 16dvh), 8rem);
   --text-stat--line-height: 1;
   --text-rank: clamp(3rem, min(20vw, 14dvh), 6rem);
   --text-rank--line-height: 1;
   --text-display: clamp(2.5rem, min(15vw, 11dvh), 4.5rem);
   --text-display--line-height: 1;
-  --text-card-stat: clamp(2.75rem, min(16vw, 10dvh), 6rem);
-  --text-card-stat--line-height: 1;
-  --text-card-stat-long: clamp(2rem, min(12vw, 7.5dvh), 4.5rem);
-  --text-card-stat-long--line-height: 1;
   --text-hero: clamp(3.5rem, 14vw, 10rem);
   --text-hero--line-height: 1;
   --text-fine: 0.5rem;

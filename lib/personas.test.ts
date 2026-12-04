@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getNarrative, getPersonaLabel, selectPersona, type PersonaKey } from './personas';
-import type { YearSummary } from './year-summary';
 
-const EM_DASH = String.fromCharCode(0x2014);
+import { EM_DASH } from '@/test-support/test-helpers';
 
-const emptySummary: YearSummary = {
+import { getNarrative, getPersonaLabel, selectPersona, type TPersonaKey } from './personas';
+import type { TYearSummary } from './year-summary';
+
+const emptySummary: TYearSummary = {
   year: 2026,
   launches: 0,
   upvotes: 0,
@@ -16,12 +17,12 @@ const emptySummary: YearSummary = {
   bestLaunchThumbnailUrl: null,
 };
 
-const withSummary = (overrides: Partial<YearSummary>): YearSummary => ({
+const withSummary = (overrides: Partial<TYearSummary>): TYearSummary => ({
   ...emptySummary,
   ...overrides,
 });
 
-const keyOf = (overrides: Partial<YearSummary>): PersonaKey =>
+const keyOf = (overrides: Partial<TYearSummary>): TPersonaKey =>
   selectPersona(withSummary(overrides)).key;
 
 test('LEGEND is a yearly rank under 100', () => {
@@ -107,13 +108,15 @@ test('RISING is no launches, and its line uses the summary year', () => {
 });
 
 test('null ranks never match a rank rule', () => {
-  assert.equal(
-    keyOf({ launches: 1, bestDailyRank: null, bestYearlyRank: null }),
-    'ARCHITECT'
-  );
+  assert.equal(keyOf({ launches: 1, bestDailyRank: null, bestYearlyRank: null }), 'ARCHITECT');
 });
 
-const EXPECTED_COPY: { overrides: Partial<YearSummary>; key: PersonaKey; name: string; desc: string }[] = [
+const EXPECTED_COPY: {
+  overrides: Partial<TYearSummary>;
+  key: TPersonaKey;
+  name: string;
+  desc: string;
+}[] = [
   {
     overrides: { launches: 1, bestYearlyRank: 50 },
     key: 'LEGEND',
@@ -201,8 +204,8 @@ test('every persona name and card line matches the spec table', () => {
 const ALL_PERSONA_KEYS = EXPECTED_COPY.map(({ key }) => key);
 const USERNAMES = ['a', 'ab', 'abc', 'abcd', 'abcde', 'abcdef', 'abcdefg', 'abcdefgh'];
 
-const narrativesFor = (key: PersonaKey): Set<string> =>
-  new Set(USERNAMES.map((username) => getNarrative(key, username, 2025)));
+const narrativesFor = (key: TPersonaKey): Set<string> =>
+  new Set(USERNAMES.map(username => getNarrative(key, username, 2025)));
 
 test('getNarrative never mentions another year and has no em dash', () => {
   for (const key of ALL_PERSONA_KEYS) {
@@ -216,7 +219,7 @@ test('getNarrative never mentions another year and has no em dash', () => {
 });
 
 test('getNarrative gives every persona its own lines', () => {
-  const lineOwners = new Map<string, PersonaKey>();
+  const lineOwners = new Map<string, TPersonaKey>();
   for (const key of ALL_PERSONA_KEYS) {
     for (const line of narrativesFor(key)) {
       assert.equal(lineOwners.get(line) ?? key, key, `"${line}" is shared`);
@@ -237,8 +240,8 @@ test('getNarrative is deterministic for the same persona and username length', (
 });
 
 test('getNarrative fills in the story year where a line uses it', () => {
-  const lines = ALL_PERSONA_KEYS.flatMap((key) => [...narrativesFor(key)]);
-  assert.ok(lines.some((line) => line.includes('2025')));
+  const lines = ALL_PERSONA_KEYS.flatMap(key => [...narrativesFor(key)]);
+  assert.ok(lines.some(line => line.includes('2025')));
 });
 
 test('getPersonaLabel drops the leading article', () => {

@@ -25,7 +25,12 @@ const FORM_CONTENT_TYPE = 'application/x-www-form-urlencoded';
 const JSON_CONTENT_TYPE = 'application/json';
 const STATUS_OK = 200;
 const STATUS_BAD_REQUEST = 400;
+const STATUS_UNSUPPORTED_MEDIA_TYPE = 415;
 const STATUS_SERVER_ERROR = 500;
+const MISSING_PARAMETER_BODY = {
+  error: 'invalid_request',
+  error_description: 'Missing required parameter: grant_type.',
+};
 const FORBIDDEN_LOG_VALUES = ['abc', 'ver', TEST_CLIENT_SECRET, 'tok'];
 const FIRST_CALL = 0;
 const SECOND_CALL = 1;
@@ -35,12 +40,12 @@ process.env.PH_CLIENT_SECRET = TEST_CLIENT_SECRET;
 process.env.APP_URL = TEST_APP_URL;
 process.env.SESSION_SECRET = randomBytes(TEST_SESSION_SECRET_BYTES).toString('base64');
 
-type FetchCall = { url: string; init: RequestInit };
+type TFetchCall = { url: string; init: RequestInit };
 
 const originalFetch = globalThis.fetch;
 
-function stubFetch(responses: Array<() => Response | Promise<Response>>): FetchCall[] {
-  const calls: FetchCall[] = [];
+function stubFetch(responses: Array<() => Response | Promise<Response>>): TFetchCall[] {
+  const calls: TFetchCall[] = [];
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     calls.push({ url: String(input), init: init ?? {} });
     const respond = responses[calls.length - 1];
@@ -60,7 +65,7 @@ function jsonResponse(body: unknown, status: number): Response {
 }
 
 function serializeLoggedArguments(args: unknown[]): string {
-  return args.map((arg) => inspect(arg, { depth: null })).join(' ');
+  return args.map(arg => inspect(arg, { depth: null })).join(' ');
 }
 
 function assertNoSecretsLogged(logged: string): void {
@@ -142,35 +147,39 @@ describe('isSameOriginRequest', () => {
   it('accepts a same-origin Sec-Fetch-Site header', () => {
     assert.equal(
       isSameOriginRequest({ origin: null, secFetchSite: 'same-origin', appOrigin: APP_ORIGIN }),
-      true
+      true,
     );
   });
 
   it('accepts a matching Origin header', () => {
     assert.equal(
       isSameOriginRequest({ origin: APP_ORIGIN, secFetchSite: null, appOrigin: APP_ORIGIN }),
-      true
+      true,
     );
   });
 
   it('rejects a foreign Origin header', () => {
     assert.equal(
       isSameOriginRequest({ origin: FOREIGN_ORIGIN, secFetchSite: null, appOrigin: APP_ORIGIN }),
-      false
+      false,
     );
   });
 
   it('rejects a request with neither header', () => {
     assert.equal(
       isSameOriginRequest({ origin: null, secFetchSite: null, appOrigin: APP_ORIGIN }),
-      false
+      false,
     );
   });
 
   it('lets a matching Origin win over a cross-site Sec-Fetch-Site', () => {
     assert.equal(
-      isSameOriginRequest({ origin: APP_ORIGIN, secFetchSite: 'cross-site', appOrigin: APP_ORIGIN }),
-      true
+      isSameOriginRequest({
+        origin: APP_ORIGIN,
+        secFetchSite: 'cross-site',
+        appOrigin: APP_ORIGIN,
+      }),
+      true,
     );
   });
 });
@@ -198,13 +207,15 @@ describe('exchangeCodeForToken', () => {
     assert.equal(body.get('code_verifier'), 'ver');
   });
 
-  it('retries once with a JSON body after a 400', async () => {
+  it('retries once with a JSON body after a 400 that could not read the form', async () => {
+    const errorLog = mock.method(console, 'error', () => undefined);
     const calls = stubFetch([
-      () => jsonResponse({ error: 'invalid_request' }, STATUS_BAD_REQUEST),
+      () => jsonResponse(MISSING_PARAMETER_BODY, STATUS_BAD_REQUEST),
       () => jsonResponse({ access_token: 'tok' }, STATUS_OK),
     ]);
 
     const token = await exchangeCodeForToken({ code: 'abc', codeVerifier: 'ver' });
+    errorLog.mock.restore();
 
     assert.equal(token, 'tok');
     assert.equal(calls.length, 2);
@@ -218,6 +229,52 @@ describe('exchangeCodeForToken', () => {
       code: 'abc',
       code_verifier: 'ver',
     });
+  });
+
+  it('retries once with a JSON body after a 415', async () => {
+    const errorLog = mock.method(console, 'error', () => undefined);
+    const calls = stubFetch([
+      () => jsonResponse({}, STATUS_UNSUPPORTED_MEDIA_TYPE),
+      () => jsonResponse({ access_token: 'tok' }, STATUS_OK),
+    ]);
+
+    const token = await exchangeCodeForToken({ code: 'abc', codeVerifier: 'ver' });
+    errorLog.mock.restore();
+
+    assert.equal(token, 'tok');
+    assert.equal(calls.length, 2);
+    assert.equal(readHeader(calls[SECOND_CALL].init, 'content-type'), JSON_CONTENT_TYPE);
+  });
+
+  it('logs the first failure status and error before retrying', async () => {
+    const errorLog = mock.method(console, 'error', () => undefined);
+    stubFetch([
+      () => jsonResponse(MISSING_PARAMETER_BODY, STATUS_BAD_REQUEST),
+      () => jsonResponse({ access_token: 'tok' }, STATUS_OK),
+    ]);
+
+    await exchangeCodeForToken({ code: 'abc', codeVerifier: 'ver' });
+
+    assert.equal(errorLog.mock.callCount(), 1);
+    const logged = serializeLoggedArguments(errorLog.mock.calls[FIRST_CALL].arguments);
+    assert.ok(logged.includes(String(STATUS_BAD_REQUEST)));
+    assert.ok(logged.includes('invalid_request'));
+    assertNoSecretsLogged(logged);
+    errorLog.mock.restore();
+  });
+
+  it('does not retry a 400 that rejects the code', async () => {
+    const errorLog = mock.method(console, 'error', () => undefined);
+    const calls = stubFetch([() => jsonResponse({ error: 'invalid_grant' }, STATUS_BAD_REQUEST)]);
+
+    const token = await exchangeCodeForToken({ code: 'abc', codeVerifier: 'ver' });
+
+    assert.equal(token, null);
+    assert.equal(calls.length, 1);
+    assert.equal(errorLog.mock.callCount(), 1);
+    const logged = serializeLoggedArguments(errorLog.mock.calls[FIRST_CALL].arguments);
+    assert.ok(logged.includes('invalid_grant'));
+    errorLog.mock.restore();
   });
 
   it('returns null when the response has no access_token', async () => {
@@ -241,7 +298,7 @@ describe('exchangeCodeForToken', () => {
       () =>
         jsonResponse(
           { error: 'invalid_grant', error_description: 'code abc verifier ver tok' },
-          STATUS_SERVER_ERROR
+          STATUS_SERVER_ERROR,
         ),
     ]);
 
@@ -258,9 +315,7 @@ describe('exchangeCodeForToken', () => {
 
   it('logs when a 200 response has no access_token', async () => {
     const errorLog = mock.method(console, 'error', () => undefined);
-    stubFetch([
-      () => jsonResponse({ token_type: 'bearer', note: 'abc ver sec tok' }, STATUS_OK),
-    ]);
+    stubFetch([() => jsonResponse({ token_type: 'bearer', note: 'abc ver sec tok' }, STATUS_OK)]);
 
     const token = await exchangeCodeForToken({ code: 'abc', codeVerifier: 'ver' });
 

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { INITIAL_SHARE_MESSAGE, nextShareMessage } from './share-message';
 
 test('starts with no message', () => {

@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { getEnv } from '@/lib/env';
-import {
-  buildAuthorizeUrl,
-  createPkcePair,
-  createState,
-  LOGIN_PATH,
-} from '@/lib/oauth';
+import { buildAuthorizeUrl, createPkcePair, createState, LOGIN_PATH } from '@/lib/oauth';
 import { setOAuthState } from '@/lib/session';
 
 const HOST_HEADER = 'host';

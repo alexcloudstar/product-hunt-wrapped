@@ -1,11 +1,10 @@
 import { createHmac } from 'node:crypto';
-import { isIPv4, isIPv6 } from 'node:net';
+import { isIP, isIPv4, isIPv6 } from 'node:net';
 
-export const UNKNOWN_CLIENT_IP = 'unknown';
-
-const FORWARDED_FOR_HEADER = 'x-forwarded-for';
-const REAL_IP_HEADER = 'x-real-ip';
+const TRUSTED_IP_HEADERS = ['x-vercel-forwarded-for', 'x-real-ip', 'x-forwarded-for'];
 const FORWARDED_FOR_SEPARATOR = ',';
+const BRACKETED_IPV6_PATTERN = /^\[([^\]]+)\](?::\d+)?$/;
+const IPV4_WITH_PORT_PATTERN = /^([\d.]+):\d+$/;
 const IPV4_MAPPED_PREFIX = '::ffff:';
 const IPV6_ZONE_SEPARATOR = '%';
 const IPV6_COMPRESSION = '::';
@@ -20,28 +19,41 @@ const HASH_ALGORITHM = 'sha256';
 const HASH_ENCODING = 'hex';
 const HASH_CONTEXT = 'roadmap-client:v1:';
 
-type HeaderReader = Pick<Headers, 'get'>;
+type THeaderReader = Pick<Headers, 'get'>;
 
-function firstForwardedFor(value: string | null): string | null {
-  const first = value?.split(FORWARDED_FOR_SEPARATOR)[0]?.trim();
-  return first ? first : null;
+function stripPort(address: string): string {
+  const bracketed = BRACKETED_IPV6_PATTERN.exec(address);
+  if (bracketed) {
+    return bracketed[1];
+  }
+  const ipv4WithPort = IPV4_WITH_PORT_PATTERN.exec(address);
+  if (ipv4WithPort) {
+    return ipv4WithPort[1];
+  }
+  return address;
 }
 
-export function getClientIp(headers: HeaderReader): string {
-  const forwardedFor = firstForwardedFor(headers.get(FORWARDED_FOR_HEADER));
-  if (forwardedFor) {
-    return forwardedFor;
+export function parseClientIp(value: string | null): string | null {
+  const first = value?.split(FORWARDED_FOR_SEPARATOR)[0]?.trim();
+  if (!first) {
+    return null;
   }
+  const address = stripPort(first);
+  return isIP(address) ? address : null;
+}
 
-  const realIp = headers.get(REAL_IP_HEADER)?.trim();
-  return realIp ? realIp : UNKNOWN_CLIENT_IP;
+export function getClientIp(headers: THeaderReader): string | null {
+  for (const header of TRUSTED_IP_HEADERS) {
+    const ip = parseClientIp(headers.get(header));
+    if (ip) {
+      return ip;
+    }
+  }
+  return null;
 }
 
 function countGroups(parts: string[]): number {
-  return parts.reduce(
-    (total, part) => total + (isIPv4(part) ? EMBEDDED_IPV4_GROUP_COUNT : 1),
-    0,
-  );
+  return parts.reduce((total, part) => total + (isIPv4(part) ? EMBEDDED_IPV4_GROUP_COUNT : 1), 0);
 }
 
 function splitGroups(section: string): string[] {
@@ -90,7 +102,5 @@ export function getRateLimitKey(ip: string): string {
 }
 
 export function hashClientKey(key: string, secret: Uint8Array): string {
-  return createHmac(HASH_ALGORITHM, secret)
-    .update(`${HASH_CONTEXT}${key}`)
-    .digest(HASH_ENCODING);
+  return createHmac(HASH_ALGORITHM, secret).update(`${HASH_CONTEXT}${key}`).digest(HASH_ENCODING);
 }

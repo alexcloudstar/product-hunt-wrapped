@@ -1,19 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  getRankedRows,
-  getStaleDeleteScope,
-  hasPublicPageAfterSave,
-  planSnapshotWrite,
-  toSavedAccount,
-  toSnapshotRows,
-} from './snapshot';
-import type { SavedSnapshot, SnapshotRow } from './snapshot';
-import type { WrapProfile } from './ph-response';
-import { WRAP_YEAR } from './year';
-import type { Launch } from './year-stats';
 
-const profile: WrapProfile = {
+import { buildLaunch } from '@/test-support/test-fixtures';
+
+import { getRankedRows, hasPublicPageAfterSave, toSavedAccount, toSnapshotRows } from './snapshot';
+import type { TSavedSnapshot, TSnapshotRow } from './snapshot';
+import type { TWrapProfile } from './ph-response';
+import { WRAP_YEAR } from './year';
+import type { TLaunch } from './year-stats';
+
+const makeLaunch = (overrides: Partial<TLaunch>): TLaunch =>
+  buildLaunch({
+    featuredAt: '2026-06-10T12:00:00Z',
+    createdAt: '2026-06-01T00:00:00Z',
+    votesCount: 10,
+    commentsCount: 2,
+    ...overrides,
+  });
+
+const profile: TWrapProfile = {
   username: 'maker',
   name: 'Maker Name',
   headline: 'Builds things',
@@ -22,24 +27,6 @@ const profile: WrapProfile = {
   votedCount: 120,
   huntedCount: 7,
 };
-
-const makeLaunch = (overrides: Partial<Launch>): Launch => ({
-  id: 'launch',
-  name: 'Launch',
-  tagline: 'Tagline',
-  slug: 'launch',
-  url: 'https://example.com/launch',
-  featuredAt: '2026-06-10T12:00:00Z',
-  scheduledAt: null,
-  createdAt: '2026-06-01T00:00:00Z',
-  votesCount: 10,
-  commentsCount: 2,
-  dailyRank: null,
-  weeklyRank: null,
-  monthlyRank: null,
-  yearlyRank: null,
-  ...overrides,
-});
 
 const launch2024 = makeLaunch({
   id: 'launch-2024',
@@ -73,7 +60,7 @@ const thumbnails: Record<string, string | null> = {
   'launch-2026-best': 'https://example.com/2026.png',
 };
 
-const makeRow = (year: number): SnapshotRow => ({
+const makeRow = (year: number): TSnapshotRow => ({
   username: 'maker',
   year,
   name: 'Maker Name',
@@ -90,16 +77,13 @@ const makeRow = (year: number): SnapshotRow => ({
 
 test('toSnapshotRows gives one row per year with launches', () => {
   const rows = toSnapshotRows(profile, launches, thumbnails);
-  assert.deepEqual(
-    rows.map((row) => row.year).sort(),
-    [2024, 2026],
-  );
+  assert.deepEqual(rows.map(row => row.year).sort(), [2024, 2026]);
 });
 
 test('toSnapshotRows maps each year stats, profile fields and thumbnail', () => {
   const rows = toSnapshotRows(profile, launches, thumbnails);
-  const row2026 = rows.find((row) => row.year === 2026);
-  const row2024 = rows.find((row) => row.year === 2024);
+  const row2026 = rows.find(row => row.year === 2026);
+  const row2024 = rows.find(row => row.year === 2024);
 
   assert.deepEqual(row2026, {
     username: 'maker',
@@ -166,73 +150,9 @@ test('toSnapshotRows ignores launches after the current wrap year', () => {
   });
   const rows = toSnapshotRows(profile, [...launches, futureLaunch], thumbnails);
   assert.deepEqual(
-    rows.map((row) => row.year),
+    rows.map(row => row.year),
     [2026, 2024],
   );
-});
-
-test('planSnapshotWrite is null when launches are truncated', () => {
-  assert.equal(
-    planSnapshotWrite({
-      isTruncated: true,
-      optedOut: false,
-      isThumbnailFetchOk: true,
-      rows: [makeRow(2026)],
-    }),
-    null,
-  );
-});
-
-test('planSnapshotWrite is null when the maker opted out', () => {
-  assert.equal(
-    planSnapshotWrite({
-      isTruncated: false,
-      optedOut: true,
-      isThumbnailFetchOk: true,
-      rows: [makeRow(2026)],
-    }),
-    null,
-  );
-});
-
-test('planSnapshotWrite keeps the rows and lists their years as the stale cutoff', () => {
-  const rows = [makeRow(2026), makeRow(2024)];
-  assert.deepEqual(
-    planSnapshotWrite({ isTruncated: false, optedOut: false, isThumbnailFetchOk: true, rows }),
-    {
-      rows,
-      staleYearsCutoff: [2026, 2024],
-      shouldUpdateThumbnails: true,
-    },
-  );
-});
-
-test('planSnapshotWrite with zero rows marks every saved row stale', () => {
-  assert.deepEqual(
-    planSnapshotWrite({
-      isTruncated: false,
-      optedOut: false,
-      isThumbnailFetchOk: true,
-      rows: [],
-    }),
-    {
-      rows: [],
-      staleYearsCutoff: [],
-      shouldUpdateThumbnails: true,
-    },
-  );
-});
-
-test('planSnapshotWrite keeps saved thumbnails when the thumbnail fetch failed', () => {
-  const rows = [makeRow(2026)];
-  const plan = planSnapshotWrite({
-    isTruncated: false,
-    optedOut: false,
-    isThumbnailFetchOk: false,
-    rows,
-  });
-  assert.equal(plan?.shouldUpdateThumbnails, false);
-  assert.deepEqual(plan?.rows, rows);
 });
 
 test('hasPublicPageAfterSave is true when rows were written', () => {
@@ -247,13 +167,25 @@ test('hasPublicPageAfterSave is true when rows were written', () => {
   );
 });
 
-test('hasPublicPageAfterSave is false when the write had zero rows', () => {
+test('hasPublicPageAfterSave keeps the page of saved rows after a write with zero rows', () => {
   assert.equal(
     hasPublicPageAfterSave({
       hasOptedOut: false,
       hasConsent: true,
       writtenRows: [],
       hasExistingRows: true,
+    }),
+    true,
+  );
+});
+
+test('hasPublicPageAfterSave is false after a write with zero rows and nothing saved', () => {
+  assert.equal(
+    hasPublicPageAfterSave({
+      hasOptedOut: false,
+      hasConsent: true,
+      writtenRows: [],
+      hasExistingRows: false,
     }),
     false,
   );
@@ -307,21 +239,10 @@ test('hasPublicPageAfterSave is false without consent', () => {
   );
 });
 
-test('getStaleDeleteScope deletes every row when the cutoff is empty', () => {
-  assert.deepEqual(getStaleDeleteScope([]), { kind: 'all' });
-});
-
-test('getStaleDeleteScope deletes only years outside a non-empty cutoff', () => {
-  assert.deepEqual(getStaleDeleteScope([2026, 2024]), {
-    kind: 'years_not_in',
-    years: [2026, 2024],
-  });
-});
-
 const consentingMaker = { hasOptedOut: false };
 const optedOutMaker = { hasOptedOut: true };
 const revealedAt = new Date('2026-12-01T00:00:00Z');
-const savedSnapshots: SavedSnapshot[] = [
+const savedSnapshots: TSavedSnapshot[] = [
   { year: 2026, revealedAt, launchGoal: 3 },
   { year: 2024, revealedAt: null, launchGoal: null },
 ];
@@ -349,24 +270,37 @@ test('toSavedAccount reports an opt-out seen inside the save with no page and no
 });
 
 test('toSavedAccount hides revealed years and goals of an opted-out maker even when rows remain', () => {
-  assert.deepEqual(
-    toSavedAccount({ maker: optedOutMaker, writtenRows: null, savedSnapshots }),
-    { hasOptedOut: true, hasPublicPage: false, revealedYears: [], launchGoals: {} },
-  );
+  assert.deepEqual(toSavedAccount({ maker: optedOutMaker, writtenRows: null, savedSnapshots }), {
+    hasOptedOut: true,
+    hasPublicPage: false,
+    revealedYears: [],
+    launchGoals: {},
+  });
 });
 
 test('toSavedAccount keeps the page, revealed years and goals when a truncated wrap skipped the write', () => {
-  assert.deepEqual(
-    toSavedAccount({ maker: consentingMaker, writtenRows: null, savedSnapshots }),
-    { hasOptedOut: false, hasPublicPage: true, revealedYears: [2026], launchGoals: { 2026: 3 } },
-  );
+  assert.deepEqual(toSavedAccount({ maker: consentingMaker, writtenRows: null, savedSnapshots }), {
+    hasOptedOut: false,
+    hasPublicPage: true,
+    revealedYears: [2026],
+    launchGoals: { 2026: 3 },
+  });
 });
 
-test('toSavedAccount has no page after a write with zero rows', () => {
+test('toSavedAccount has no page after a write with zero rows and nothing saved', () => {
   assert.deepEqual(
     toSavedAccount({ maker: consentingMaker, writtenRows: [], savedSnapshots: [] }),
     { hasOptedOut: false, hasPublicPage: false, revealedYears: [], launchGoals: {} },
   );
+});
+
+test('toSavedAccount keeps the page, revealed years and goals after a write with zero rows', () => {
+  assert.deepEqual(toSavedAccount({ maker: consentingMaker, writtenRows: [], savedSnapshots }), {
+    hasOptedOut: false,
+    hasPublicPage: true,
+    revealedYears: [2026],
+    launchGoals: { 2026: 3 },
+  });
 });
 
 test('toSavedAccount has no page without a consent row', () => {
