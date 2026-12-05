@@ -19,7 +19,7 @@
 - 🔑 **Sign in with Product Hunt:** One click, read-only. You approve access on Product Hunt's own page.
 - 🛡️ **No stored token:** Your access token is kept only in an encrypted, httpOnly cookie for 1 hour. It is never written to a database or logs, and browser JavaScript can't read it.
 - 🗄️ **What is saved:** Your public username, name, headline and profile picture link, plus a stats snapshot for each year you wrap: launches, upvotes received, comments, #1 finishes, best ranks and the thumbnail of your best launch. This powers the leaderboard, the "Top makers" marquee and your public page. Your login, private upvotes and hunts are never saved.
-- 🌐 **What is public:** A year only appears on your public page (`/@username`) and the leaderboard after you reveal it. Teased years stay private.
+- 🌐 **What is public:** The current year only appears on the leaderboard and your public page (`/@username`) after you reveal it.
 - 🧹 **Remove it anytime:** Tap "Remove my stats" on the final card. It deletes your saved stats and takes you off the leaderboard and your public page, and stops future wraps from saving them.
 - 🔎 **Open Source:** Audit the code yourself privacy is built-in, not a promise.
 
