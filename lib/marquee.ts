@@ -23,9 +23,8 @@ export function pickMarqueeYear(
   currentYearCount: number,
   previousYearCount: number,
 ): number | null {
-  if (currentYearCount >= MIN_MARQUEE_MAKERS) return currentYear;
-  if (previousYearCount > EMPTY_YEAR_COUNT) return currentYear - PREVIOUS_YEAR_OFFSET;
   if (currentYearCount > EMPTY_YEAR_COUNT) return currentYear;
+  if (previousYearCount > EMPTY_YEAR_COUNT) return currentYear - PREVIOUS_YEAR_OFFSET;
   return null;
 }
 

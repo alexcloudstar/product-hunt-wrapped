@@ -44,12 +44,13 @@ test('pickMarqueeYear uses the current year once it has enough makers', () => {
   assert.equal(pickMarqueeYear(CURRENT_YEAR, MIN_MARQUEE_MAKERS, 500), CURRENT_YEAR);
 });
 
-test('pickMarqueeYear falls back to the previous year while the current one is thin', () => {
-  assert.equal(pickMarqueeYear(CURRENT_YEAR, MIN_MARQUEE_MAKERS - 1, 1), PREVIOUS_YEAR);
+test('pickMarqueeYear keeps the current year even while it is thin', () => {
+  assert.equal(pickMarqueeYear(CURRENT_YEAR, MIN_MARQUEE_MAKERS - 1, 500), CURRENT_YEAR);
+  assert.equal(pickMarqueeYear(CURRENT_YEAR, 3, 0), CURRENT_YEAR);
 });
 
-test('pickMarqueeYear keeps a thin current year when the previous one is empty', () => {
-  assert.equal(pickMarqueeYear(CURRENT_YEAR, 3, 0), CURRENT_YEAR);
+test('pickMarqueeYear falls back to the previous year only when the current one is empty', () => {
+  assert.equal(pickMarqueeYear(CURRENT_YEAR, 0, 1), PREVIOUS_YEAR);
 });
 
 test('pickMarqueeYear hides the marquee when both years are empty', () => {

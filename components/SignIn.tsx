@@ -10,7 +10,7 @@ import SignInButton from '@/components/SignInButton';
 import TrustList from '@/components/TrustList';
 import Card from '@/components/ui/Card';
 import WrappedMark from '@/components/ui/WrappedMark';
-import { getLeaderboardYearPath } from '@/lib/leaderboard-links';
+import { CURRENT_LEADERBOARD_PATH } from '@/lib/leaderboard-links';
 import type { TMarqueeMakers } from '@/lib/marquee';
 import { FADE_HIDDEN, FADE_SHOWN } from '@/lib/motion/motion-config';
 import {
@@ -81,8 +81,8 @@ const SignIn = ({ topMakers, loginPath }: TSignInProps) => (
           </h2>
           <UserMarquee items={topMakers.usernames} />
           <div className={LEADERBOARD_LINK_ROW_CLASS}>
-            <Link href={getLeaderboardYearPath(topMakers.year)} className={LEADERBOARD_LINK_CLASS}>
-              {SEE_LEADERBOARD_LABEL}
+            <Link href={CURRENT_LEADERBOARD_PATH} className={LEADERBOARD_LINK_CLASS}>
+              {SEE_LEADERBOARD_LABEL} {WRAP_YEAR}
               <ArrowRight
                 size={ICON_SIZE_PX.xs}
                 aria-hidden='true'
