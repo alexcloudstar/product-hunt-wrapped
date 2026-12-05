@@ -18,7 +18,7 @@ const CompareShell = ({ heading, children }: TCompareShellProps) => (
   <main className={PROFILE_PAGE_CLASS}>
     <div className='mx-auto flex w-full max-w-md flex-col gap-6 sm:max-w-2xl lg:max-w-4xl lg:gap-8'>
       <header className='flex flex-col gap-5'>
-        <WrappedMark year={WRAP_YEAR} />
+        <WrappedMark year={WRAP_YEAR} href={HOME_PATH} />
         <h1 className='break-words text-3xl font-black italic leading-none tracking-tighter lg:text-5xl'>
           {heading}
         </h1>

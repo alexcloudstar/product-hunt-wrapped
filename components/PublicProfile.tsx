@@ -73,7 +73,7 @@ const PublicProfile = ({ maker }: TPublicProfileProps) => {
       <div className={PROFILE_LAYOUT_CLASS}>
         <div className={PROFILE_SIDEBAR_CLASS}>
           <header className='order-1 flex flex-col gap-5 lg:order-none lg:gap-6'>
-            <WrappedMark year={WRAP_YEAR} />
+            <WrappedMark year={WRAP_YEAR} href={HOME_PATH} />
             <div className='flex items-center gap-4 lg:flex-col lg:items-start lg:gap-4'>
               <Avatar src={avatarUrl} size='xl' />
               <div className='min-w-0'>
