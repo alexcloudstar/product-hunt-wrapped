@@ -5,6 +5,7 @@ coverage/
 node_modules/
 certificates/
 .superpowers/
+video/
 .vercel/
 bun.lock
 next-env.d.ts
