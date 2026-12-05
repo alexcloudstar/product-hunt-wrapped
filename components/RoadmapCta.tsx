@@ -7,7 +7,7 @@ import { FOCUS_RING_CLASS, ICON_SIZE_PX } from '@/lib/styles/ui-styles';
 import { cn } from '@/lib/utils';
 import { WRAP_YEAR } from '@/lib/year';
 
-const ROADMAP_EYEBROW = `System_Update: ${WRAP_YEAR}_Protocols`;
+const ROADMAP_EYEBROW = `What's next after ${WRAP_YEAR}`;
 const ROADMAP_LINK_LABEL = 'Influence the Roadmap';
 const ROADMAP_CTA_CLASS = cn('flex flex-col items-center gap-3 pt-6', DIVIDER_CLASS);
 const ROADMAP_LINK_CLASS = cn(
