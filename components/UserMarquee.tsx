@@ -21,6 +21,7 @@ type TUserMarqueeProps = {
 
 const HIDDEN_TAB_INDEX = -1;
 const LOOP_COPY_COUNT = 3;
+const SINGLE_RECAP_COUNT = 1;
 const RECAP_LABEL = `${WRAP_YEAR} RECAP`;
 const HANDLE_PREFIX = '@';
 const MAKER_LINK_CLASS = cn(
@@ -53,7 +54,9 @@ const UserMarquee = ({ items, isReversed = false }: TUserMarqueeProps) => {
   const rowGapClass = isReversed ? RECAP_ROW_GAP_CLASS : NAME_ROW_GAP_CLASS;
   const renderedItems = isAnimated
     ? Array.from({ length: LOOP_COPY_COUNT }, () => items).flat()
-    : items;
+    : isReversed && layout === 'wrapped'
+      ? items.slice(0, SINGLE_RECAP_COUNT)
+      : items;
   const duration = getMarqueeDurationSeconds(
     items.length,
     isReversed ? RECAP_MARQUEE_SECONDS_PER_ITEM : NAME_MARQUEE_SECONDS_PER_ITEM,
