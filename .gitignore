@@ -44,6 +44,11 @@ next-env.d.ts
 # next dev --experimental-https
 certificates
 
+# launch video renders
+/video/out/
+/video/dist/
+/video/node_modules/
+
 # planning notes
 features.md
 
