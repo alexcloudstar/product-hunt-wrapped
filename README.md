@@ -1,4 +1,4 @@
-<a href="https://www.producthunt.com/products/product-hunt-wrapped-2025?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-product-hunt-wrapped-2026" target="_blank" rel="noopener noreferrer"><img alt="Product Hunt Wrapped 2026 - Your year as a maker on Product Hunt, as a story | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1343153&amp;theme=light&amp;t=1798364298148"></a>
+<a href="https://www.producthunt.com/products/product-hunt-wrapped-2025?embed=true&amp;utm_source=badge-top-post-badge&amp;utm_medium=badge&amp;utm_campaign=badge-product-hunt-wrapped-2026" target="_blank" rel="noopener noreferrer"><img alt="Product Hunt Wrapped 2026 - Your year as a maker on Product Hunt, as a story | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1343153&amp;theme=light&amp;period=daily&amp;t=1798445463038"></a>
 
 # 🚀 Product Hunt Wrapped 2026
 

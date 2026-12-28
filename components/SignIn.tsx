@@ -36,9 +36,9 @@ const SEE_LEADERBOARD_LABEL = 'See the leaderboard';
 const HEADLINE_LEAD = 'Find Your';
 const HEADLINE_ACCENT = 'Rank.';
 const BADGE_URL =
-  'https://www.producthunt.com/products/product-hunt-wrapped-2025?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-product-hunt-wrapped-2026';
+  'https://www.producthunt.com/products/product-hunt-wrapped-2025?embed=true&utm_source=badge-top-post-badge&utm_medium=badge&utm_campaign=badge-product-hunt-wrapped-2026';
 const BADGE_IMAGE_URL =
-  'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1343153&theme=light&t=1798364298148';
+  'https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1343153&theme=light&period=daily&t=1798445463038';
 const BADGE_ALT =
   'Product Hunt Wrapped 2026 - Your year as a maker on Product Hunt, as a story | Product Hunt';
 const BADGE_WIDTH_PX = 250;
